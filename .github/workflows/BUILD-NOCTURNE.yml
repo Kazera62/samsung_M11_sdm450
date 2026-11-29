@@ -49,6 +49,10 @@ on:
         options:
           - performance
           - schedutil
+          - ondemand
+          - conservative
+          - userspace
+          - powersave
       io_default_scheduler:
         description: "Block I/O scheduler"
         required: true
@@ -615,7 +619,7 @@ jobs:
                     # Re-apply CPU governor and timer choices to the final output config
                     # after defconfig and any optional config merges.
                     case "$CPU_DEFAULT_GOVERNOR" in
-                      performance|schedutil) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+                      performance|powersave|userspace|ondemand|conservative|schedutil) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
                       *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
                     esac
                     sed -i -E '/^(CONFIG_CPU_FREQ_DEFAULT_GOV_(PERFORMANCE|POWERSAVE|USERSPACE|ONDEMAND|CONSERVATIVE|SCHEDUTIL)=y|# CONFIG_CPU_FREQ_DEFAULT_GOV_(PERFORMANCE|POWERSAVE|USERSPACE|ONDEMAND|CONSERVATIVE|SCHEDUTIL) is not set)$/d' "$config"
@@ -640,7 +644,7 @@ jobs:
                     }
 
                     case "$CPU_DEFAULT_GOVERNOR" in
-                      performance|schedutil) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+                      performance|powersave|userspace|ondemand|conservative|schedutil) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
                       *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
                     esac
                     require_config "CONFIG_CPU_FREQ_GOV_$cpu_gov_upper=y"
@@ -1347,6 +1351,10 @@ jobs:
 
           governor_map = {
               "performance": "PERFORMANCE",
+              "powersave": "POWERSAVE",
+              "userspace": "USERSPACE",
+              "ondemand": "ONDEMAND",
+              "conservative": "CONSERVATIVE",
               "schedutil": "SCHEDUTIL",
           }
           governor = os.environ.get("CPU_DEFAULT_GOVERNOR", "")
@@ -1697,7 +1705,7 @@ jobs:
           }
 
           case "$CPU_DEFAULT_GOVERNOR" in
-            performance|schedutil) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+            performance|powersave|userspace|ondemand|conservative|schedutil) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
             *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
           esac
 

@@ -256,18 +256,6 @@ config CPU_FREQ_GOV_SCHEDUTIL
 
 	  If in doubt, say N.
 
-config CPU_FREQ_GOV_NOCTURNE
-	bool "'noct_perf' and 'noct_balance' cpufreq governors"
-	depends on CPU_FREQ_GOV_SCHEDUTIL
-	default n
-	help
-	  Two additional governors that share the schedutil code with
-	  different default tunables. noct_perf favors responsiveness and
-	  noct_balance asks for more load before raising the frequency.
-	  Neither changes the frequency table or the policy limits.
-
-	  If in doubt, say N.
-
 comment "CPU frequency scaling drivers"
 
 config CPUFREQ_DT

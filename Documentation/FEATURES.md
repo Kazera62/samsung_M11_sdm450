@@ -122,37 +122,10 @@ Relevant defconfig options:
 - `CONFIG_CPU_FREQ_GOV_PERFORMANCE=y` (available for manual selection)
 - `CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y` (default governor)
 - `CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y`
-- `CONFIG_CPU_FREQ_GOV_NOCTURNE=y` (see [NOCTURNE CPU governors](#nocturne-cpu-governors))
-- `ondemand`, `conservative`, `userspace` and `powersave` are disabled; `interactive` was already disabled
 - `CONFIG_DEVFREQ_BOOST=y`
 - `CONFIG_QCOM_DEVFREQ_DEVBW=y`
 
 `schedutil` is the kernel default. GitHub Actions can override it for a build when explicitly requested. The `performance` governor remains available for manual testing, but is not recommended as the sustained default because it requests the maximum policy frequency. See [BUILD.md](BUILD.md).
-
-## NOCTURNE CPU governors
-
-Source: `kernel/sched/cpufreq_schedutil.c`. Two governors share the schedutil code and differ only in default tunables. `schedutil` remains the kernel default and keeps its previous behavior. Neither governor changes the frequency table, voltages or policy limits; both can still reach the policy maximum. RT and deadline tasks still request the maximum frequency.
-
-| Tunable | schedutil | noct_perf | noct_balance |
-|---|---:|---:|---:|
-| `target_load` (%, 50-95) | 80 (fixed) | 70 | 90 |
-| `up_rate_limit_us` | 0 | 0 | 2000 |
-| `down_rate_limit_us` | 0 | 20000 | 1000 |
-| `hispeed_load` (%) | 85 | 75 | 95 |
-| `hispeed_freq` (kHz) | 1708800 | 2208000 | 1401600 |
-| `pl` (predicted load) | 1 | 1 | 0 |
-| `iowait_boost` | on (fixed) | 1 | 0 |
-
-`target_load` sets the headroom: the requested frequency is proportional to `utilization * 100 / target_load`.
-
-```sh
-cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors
-for p in /sys/devices/system/cpu/cpufreq/policy*; do echo noct_balance > $p/scaling_governor; done
-```
-
-Tunables appear in a directory named after the active governor, either under each `cpufreq/policy*` directory or under `/sys/devices/system/cpu/cpufreq/`. ROM services and kernel manager apps can override the governor or tunables, and settings do not persist across reboots.
-
-The values are starting points. Performance, battery use and temperature have not been measured on this device.
 
 ## Devfreq high-priority workqueue
 
