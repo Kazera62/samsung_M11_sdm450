@@ -178,6 +178,20 @@ This is a lookup-order optimization only. It does not add or remove pixel format
 - `CONFIG_DEBUG_KERNEL=y` remains enabled.
 - Removing optional audit features does not disable kernel debugging or `dmesg`.
 
+### Disabled hardware and IPC tracing
+
+`a11q_open_defconfig` disables these tracing facilities:
+
+| Option | What is no longer available |
+|---|---|
+| `CONFIG_QCOM_RTB` (and `CONFIG_QCOM_RTB_SEPARATE_CPUS`) | The uncached register trace buffer that records register accesses for post-reset analysis |
+| `CONFIG_CORESIGHT` (and all `CONFIG_CORESIGHT_*` drivers) | ARM CoreSight / Qualcomm QDSS hardware tracing: STM, TMC, CTI, TPDA, TPDM and their sysfs nodes |
+| `CONFIG_IPC_LOGGING` | The in-memory IPC log buffers used by Qualcomm drivers, readable through debugfs |
+
+`dmesg`, `last_kmsg` support (`CONFIG_SEC_LOG_LAST_KMSG`), debugfs and ftrace are not changed by this.
+
+Risk: a crash, hang or reboot in a Qualcomm driver leaves less information to diagnose it. Re-enable the three options before investigating such a problem. No performance, memory or battery gain has been measured on this device.
+
 ## Build-time optional integrations
 
 Selected by the CI workflow; these are not unconditional kernel features:
