@@ -122,10 +122,38 @@ Relevant defconfig options:
 - `CONFIG_CPU_FREQ_GOV_PERFORMANCE=y` (available for manual selection)
 - `CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y` (default governor)
 - `CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y`
+- `CONFIG_CPU_FREQ_GOV_BLU_ACTIVE=y` and `CONFIG_CPU_FREQ_GOV_ZZMOOVE=y` (see [below](#blu_active-and-zzmoove-governors))
+- `ondemand`, `conservative`, `userspace` and `powersave` are disabled; `interactive` was already disabled
 - `CONFIG_DEVFREQ_BOOST=y`
 - `CONFIG_QCOM_DEVFREQ_DEVBW=y`
 
 `schedutil` is the kernel default. GitHub Actions can override it for a build when explicitly requested. The `performance` governor remains available for manual testing, but is not recommended as the sustained default because it requests the maximum policy frequency. See [BUILD.md](BUILD.md).
+
+## blu_active and zzmoove governors
+
+Both have their own source files and do not use the schedutil code. `schedutil` remains the default; either governor can be selected at runtime or as the build default (`cpu_default_governor`). They do not change the frequency table, voltages or policy limits.
+
+### blu_active (performance)
+
+- Source: `drivers/cpufreq/cpufreq_blu_active.c`.
+- Origin: `interactive` as modified by engstk, from [Oct-mm/cpufreq](https://github.com/Oct-mm/cpufreq) commit `89f9275`.
+- The 4.9 port keeps the frequency selection and tunables. The surrounding code was rewritten: sampling uses the scheduler utilization hook and a slack timer, and each policy has its own real-time thread. The idle notifier and per-CPU timers of the original are not used.
+- Between `low_load_down_threshold` and `go_hispeed_load` the target is `min + load * (max - min) / 100`. At or below the threshold the target is the minimum.
+- `input_boost_freq` defaults to 1401600 kHz in this tree (0 originally) and applies for `boostpulse_duration` (80000 us) after an input event. `CPU_BOOST` is a separate mechanism and remains enabled.
+
+### zzmoove (balanced)
+
+- Source: `drivers/cpufreq/cpufreq_zzmoove.c`.
+- Origin: [zanezam/cpufreq-governor-zzmoove](https://github.com/zanezam/cpufreq-governor-zzmoove) branch `bLE-develop-k49x`, commit `d6bd7f4`. Local fixes are listed in the file header.
+- Based on `conservative`: above `up_threshold` (80) it steps up one table entry, or two above `smooth_up` (75); below `down_threshold` (40) it steps down one entry. Upstream defaults are unchanged.
+- Stepping makes the ramp to the maximum slower than with `blu_active` or `schedutil`. `fast_scaling_up` (0-4) adds steps.
+
+```sh
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors
+for p in /sys/devices/system/cpu/cpufreq/policy*; do echo zzmoove > $p/scaling_governor; done
+```
+
+Tunables appear in a directory named after the active governor, either under each `cpufreq/policy*` directory or under `/sys/devices/system/cpu/cpufreq/`. Neither governor is aware of scheduler task placement the way `schedutil` is. Behavior, battery use and temperature have not been measured on this device.
 
 ## Devfreq high-priority workqueue
 

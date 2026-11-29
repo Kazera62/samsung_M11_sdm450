@@ -130,6 +130,23 @@ config CPU_FREQ_DEFAULT_GOV_SCHEDUTIL
 	  have a look at the help section of that governor. The fallback
 	  governor will be 'performance'.
 
+config CPU_FREQ_DEFAULT_GOV_BLU_ACTIVE
+	bool "blu_active"
+	depends on INPUT=y
+	select CPU_FREQ_GOV_BLU_ACTIVE
+	select CPU_FREQ_GOV_PERFORMANCE
+	help
+	  Use the 'blu_active' CPUFreq governor by default. The fallback
+	  governor will be 'performance'.
+
+config CPU_FREQ_DEFAULT_GOV_ZZMOOVE
+	bool "zzmoove"
+	select CPU_FREQ_GOV_ZZMOOVE
+	select CPU_FREQ_GOV_PERFORMANCE
+	help
+	  Use the 'zzmoove' CPUFreq governor by default. The fallback
+	  governor will be 'performance'.
+
 endchoice
 
 config CPU_FREQ_GOV_PERFORMANCE
@@ -201,6 +218,27 @@ config CPU_FREQ_GOV_INTERACTIVE
 	  module will be called cpufreq_interactive.
 
 	  For details, take a look at linux/Documentation/cpu-freq.
+
+	  If in doubt, say N.
+
+config CPU_FREQ_GOV_BLU_ACTIVE
+	bool "'blu_active' cpufreq policy governor"
+	depends on INPUT=y
+	select CPU_FREQ_GOV_ATTR_SET
+	select IRQ_WORK
+	help
+	  'blu_active' - A performance oriented governor derived from
+	  'interactive'. The frequency follows the CPU load between the
+	  policy limits, with a frequency floor after input events.
+
+	  If in doubt, say N.
+
+config CPU_FREQ_GOV_ZZMOOVE
+	bool "'zzmoove' cpufreq governor"
+	select CPU_FREQ_GOV_COMMON
+	help
+	  'zzmoove' - A governor derived from 'conservative' that moves
+	  through the frequency table in steps.
 
 	  If in doubt, say N.
 
