@@ -1546,6 +1546,16 @@ config CC_OPTIMIZE_FOR_PERFORMANCE
 	  with the "-O2" compiler flag for best performance and most
 	  helpful compile-time warnings.
 
+config CC_OPTIMIZE_FOR_PERFORMANCE_O3
+	bool "Optimize more for performance (-O3)"
+	help
+	  Build the kernel with the "-O3" compiler flag. This allows more
+	  aggressive inlining and loop optimizations than "-O2". The image
+	  and per-function stack usage can grow, and a speed gain is not
+	  guaranteed.
+
+	  If unsure, say N.
+
 config CC_OPTIMIZE_FOR_SIZE
 	bool "Optimize for size"
 	help

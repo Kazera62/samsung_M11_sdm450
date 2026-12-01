@@ -98,6 +98,19 @@ on:
           - "250"
           - "300"
           - "1000"
+      optimization_level:
+        description: "Compiler optimization level"
+        required: true
+        type: choice
+        default: O2
+        options:
+          - O2
+          - O3
+      tune_cortex_a53:
+        description: "Tune the build for Cortex-A53 (-mcpu=cortex-a53)"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -117,6 +130,8 @@ env:
   ZRAM_COMPRESSION: "${{ inputs.compression_algorithm }}"
   TCP_DEFAULT_CONGESTION: "${{ inputs.tcp_default_congestion }}"
   CONFIG_HZ_VALUE: "${{ inputs.config_hz }}"
+  OPTIMIZATION_LEVEL: "${{ inputs.optimization_level }}"
+  TUNE_CORTEX_A53: "${{ inputs.tune_cortex_a53 && 'true' || 'false' }}"
 
   # Required for this kernel's Samsung DTB and overlay generation.
   CUSTOM_CMDS: "CLANG_TRIPLE=aarch64-linux-gnu-"
@@ -690,6 +705,18 @@ jobs:
                     hz_count="$(grep -Ec '^CONFIG_HZ_[0-9]+=y$' "$config" || true)"
                     if [[ "$hz_count" != "1" ]]; then
                       echo "::error::Expected exactly one enabled CONFIG_HZ choice, found $hz_count."
+                      exit 1
+                    fi
+
+                    case "$OPTIMIZATION_LEVEL" in
+                      O2) require_config "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y" ;;
+                      O3) require_config "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3=y" ;;
+                      *) echo "::error::Invalid optimization level: $OPTIMIZATION_LEVEL"; exit 1 ;;
+                    esac
+                    if [[ "$TUNE_CORTEX_A53" == "true" ]]; then
+                      require_config "CONFIG_ARM64_TUNE_CORTEX_A53=y"
+                    elif grep -Fqx "CONFIG_ARM64_TUNE_CORTEX_A53=y" "$config"; then
+                      echo "::error::Cortex-A53 tuning is enabled although it was not selected."
                       exit 1
                     fi
 
@@ -1433,6 +1460,23 @@ jobs:
           if not declared(config_text, f"CONFIG_HZ_{hz_value}"):
               fail(f"CONFIG_HZ_{hz_value} is not defined by this branch's defconfig/Kconfig.")
 
+          opt_map = {
+              "O2": "CC_OPTIMIZE_FOR_PERFORMANCE",
+              "O3": "CC_OPTIMIZE_FOR_PERFORMANCE_O3",
+          }
+          opt_value = os.environ.get("OPTIMIZATION_LEVEL", "")
+          if opt_value not in opt_map:
+              fail(f"Unsupported optimization level input: {opt_value}")
+          opt_symbol = opt_map[opt_value]
+          if f"config {opt_symbol}\n" not in Path("init/Kconfig").read_text():
+              fail(f"Optimization level choice is missing: {opt_symbol}")
+
+          tune_value = os.environ.get("TUNE_CORTEX_A53", "")
+          if tune_value not in {"true", "false"}:
+              fail(f"Unsupported Cortex-A53 tuning input: {tune_value}")
+          if tune_value == "true" and "config ARM64_TUNE_CORTEX_A53\n" not in Path("arch/arm64/Kconfig").read_text():
+              fail("CONFIG_ARM64_TUNE_CORTEX_A53 is not defined by this branch's Kconfig.")
+
           def replace_choice(current_lines, pattern, replacement_lines):
               matcher = re.compile(pattern)
               kept = [line for line in current_lines if matcher.match(line) is None]
@@ -1461,6 +1505,16 @@ jobs:
               [f"CONFIG_HZ_{hz_value}=y"],
           )
           lines = replace_choice(lines, r"^CONFIG_HZ=.*$", [])
+          lines = replace_choice(
+              lines,
+              r"^(?:# )?CONFIG_CC_OPTIMIZE_FOR_(?:PERFORMANCE|PERFORMANCE_O3|SIZE)(?:=.*| is not set)$",
+              [f"CONFIG_{opt_symbol}=y"],
+          )
+          lines = replace_choice(
+              lines,
+              r"^(?:# )?CONFIG_ARM64_TUNE_CORTEX_A53(?:=.*| is not set)$",
+              ["CONFIG_ARM64_TUNE_CORTEX_A53=y" if tune_value == "true" else "# CONFIG_ARM64_TUNE_CORTEX_A53 is not set"],
+          )
 
           config_path.write_text("\n".join(lines) + "\n")
 
@@ -1485,6 +1539,8 @@ jobs:
           print(f"  zRAM compression: {compression}")
           print(f"  TCP congestion: {tcp_value}")
           print(f"  CONFIG_HZ: {hz_value}")
+          print(f"  Optimization level: {opt_value}")
+          print(f"  Cortex-A53 tuning: {tune_value}")
           PY
 
       - name: Prepare modern Neutron Clang assembler compatibility
@@ -1741,7 +1797,27 @@ jobs:
             exit 1
           fi
 
+          case "$OPTIMIZATION_LEVEL" in
+            O2) opt_config="CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y" ;;
+            O3) opt_config="CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3=y" ;;
+            *) echo "::error::Invalid optimization level: $OPTIMIZATION_LEVEL"; exit 1 ;;
+          esac
+          if ! grep -Fqx "$opt_config" "$embedded_config"; then
+            echo "::error::Embedded kernel config does not match optimization level $OPTIMIZATION_LEVEL."
+            exit 1
+          fi
+          tune_embedded=false
+          if grep -Fqx "CONFIG_ARM64_TUNE_CORTEX_A53=y" "$embedded_config"; then
+            tune_embedded=true
+          fi
+          if [[ "$tune_embedded" != "$TUNE_CORTEX_A53" ]]; then
+            echo "::error::Embedded kernel config does not match Cortex-A53 tuning selection: $TUNE_CORTEX_A53"
+            exit 1
+          fi
+
           echo "Compiled and embedded kernel config confirmed:"
+          echo "  Optimization level: $OPTIMIZATION_LEVEL"
+          echo "  Cortex-A53 tuning: $TUNE_CORTEX_A53"
           echo "  Default CPU governor: $CPU_DEFAULT_GOVERNOR"
           echo "  CONFIG_HZ: $CONFIG_HZ_VALUE"
       - name: Validate kernel image and DTB output
@@ -1959,6 +2035,8 @@ jobs:
             echo "| zRAM compression | $ZRAM_COMPRESSION |"
             echo "| TCP congestion | $TCP_DEFAULT_CONGESTION |"
             echo "| CONFIG_HZ | $CONFIG_HZ_VALUE |"
+            echo "| Optimization level | $OPTIMIZATION_LEVEL |"
+            echo "| Cortex-A53 tuning | $TUNE_CORTEX_A53 |"
             echo "| Package method | $PACK_METHOD |"
             echo "| ZIP | $PACK_NAME |"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -1997,6 +2075,7 @@ jobs:
           SUSFS: $SUSFS_SUMMARY
           Clang: $CLANG_PROFILE
           HZ: $CONFIG_HZ_VALUE
+          Optimization: $OPTIMIZATION_LEVEL (A53 tuning: $TUNE_CORTEX_A53)
           ZRAM: $ZRAM_COMPRESSION
           I/O Scheduler: $IO_DEFAULT_SCHEDULER
           TCP Congestion: $TCP_DEFAULT_CONGESTION

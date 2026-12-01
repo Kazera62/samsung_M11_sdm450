@@ -294,6 +294,15 @@ endmenu
 
 menu "Kernel Features"
 
+config ARM64_TUNE_CORTEX_A53
+	bool "Optimize code generation for Cortex-A53"
+	help
+	  Pass "-mcpu=cortex-a53" to the C compiler. Use this only for
+	  kernels that run on Cortex-A53 CPUs, such as SDM450. The compiler
+	  may use instructions that other ARMv8 CPUs do not implement.
+
+	  If unsure, say N.
+
 menu "ARM errata workarounds via the alternatives framework"
 
 config ARM64_ERRATUM_826319

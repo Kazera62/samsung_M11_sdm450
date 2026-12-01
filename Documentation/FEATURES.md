@@ -173,6 +173,25 @@ File: `drivers/video/fbdev/msm/mdss_mdp_util.c`
 
 This is a lookup-order optimization only. It does not add or remove pixel formats, change UBWC capability checks, alter buffer layout, or modify display bandwidth votes. It is independent of Devfreq boost and workqueue scheduling.
 
+## Compiler optimization options
+
+Two optional build settings change how the compiler generates kernel code. Both are off by default, so a default build is unchanged.
+
+| Workflow input | Kconfig symbol | Effect |
+|---|---|---|
+| `optimization_level` = `O3` | `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3` | Builds with `-O3` instead of `-O2` |
+| `tune_cortex_a53` = true | `CONFIG_ARM64_TUNE_CORTEX_A53` | Adds `-mcpu=cortex-a53`, matching the SDM450 CPU cores |
+
+The two settings are independent.
+
+Risks and limits:
+
+- A speed gain is not guaranteed and has not been measured on this device.
+- `-O3` can increase image size and per-function stack usage, and can expose latent bugs in driver code.
+- A kernel built with `-mcpu=cortex-a53` is intended only for Cortex-A53 devices.
+- `-mcpu` is added through `cc-option`, so a compiler that rejects the flag silently builds without it.
+- Test one setting at a time against a default build of the same commit.
+
 ## Debugging
 
 - `CONFIG_DEBUG_KERNEL=y` remains enabled.

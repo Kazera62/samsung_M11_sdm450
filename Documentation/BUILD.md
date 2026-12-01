@@ -18,6 +18,8 @@ Trigger: `workflow_dispatch` only. Select the source branch/ref before starting 
 | `compression_algorithm` | lz4 (default), lzo, zstd, lz4hc |
 | `tcp_default_congestion` | bbr (default), cubic, westwood, htcp, hybla, veno, vegas, cdg, dctcp, bic, reno |
 | `config_hz` | 100 (default; matches defconfig), 250, 300, 1000 |
+| `optimization_level` | O2 (default; matches defconfig), O3 ([details](FEATURES.md#compiler-optimization-options)) |
+| `tune_cortex_a53` | Boolean; default false ([details](FEATURES.md#compiler-optimization-options)) |
 
 ## Build environment
 
@@ -44,7 +46,7 @@ The workflow uses the selected Git ref as `KERNEL_BRANCH`. The kernel name is va
 4. Prepare build environment and fetch toolchains/source.
 5. Apply selected kernel defaults and compatibility adjustments.
 6. Compile the kernel.
-7. Verify selected NetHunter options, CPU governor, and timer tick configuration.
+7. Verify selected NetHunter options, CPU governor, timer tick, and compiler optimization configuration.
 8. Validate `Image.gz`, `Image.gz-dtb`, and rebuilt external DTB.
 9. Package and test the AnyKernel3 ZIP.
 10. Collect build metadata and upload the ZIP artifact.
