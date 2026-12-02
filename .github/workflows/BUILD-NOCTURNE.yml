@@ -111,6 +111,14 @@ on:
         required: true
         type: boolean
         default: false
+      lto:
+        description: "Link-time optimization (experimental; needs ld.gold and LLVMgold.so)"
+        required: true
+        type: choice
+        default: none
+        options:
+          - none
+          - clang
 
 permissions:
   contents: read
@@ -132,6 +140,7 @@ env:
   CONFIG_HZ_VALUE: "${{ inputs.config_hz }}"
   OPTIMIZATION_LEVEL: "${{ inputs.optimization_level }}"
   TUNE_CORTEX_A53: "${{ inputs.tune_cortex_a53 && 'true' || 'false' }}"
+  LTO_MODE: "${{ inputs.lto }}"
 
   # Required for this kernel's Samsung DTB and overlay generation.
   CUSTOM_CMDS: "CLANG_TRIPLE=aarch64-linux-gnu-"
@@ -712,6 +721,36 @@ jobs:
                       O2) require_config "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y" ;;
                       O3) require_config "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3=y" ;;
                       *) echo "::error::Invalid optimization level: $OPTIMIZATION_LEVEL"; exit 1 ;;
+                    esac
+                    case "$LTO_MODE" in
+                      none)
+                        require_config "CONFIG_LTO_NONE=y"
+                        if grep -Eq '^CONFIG_(LTO_CLANG|CFI_CLANG)=y$' "$config"; then
+                          echo "::error::LTO or CFI is enabled although LTO was not selected."
+                          exit 1
+                        fi
+                        ;;
+                      clang)
+                        require_config "CONFIG_LTO_CLANG=y"
+                        if grep -Fqx "CONFIG_CFI_CLANG=y" "$config"; then
+                          echo "::error::CFI must stay disabled for the LTO option."
+                          exit 1
+                        fi
+                        # Fail now instead of after a long compile if the LTO link tools are missing.
+                        lto_missing=""
+                        for tool in aarch64-linux-gnu-ld.gold llvm-ar llvm-dis; do
+                          command -v "$tool" >/dev/null 2>&1 || lto_missing="$lto_missing $tool"
+                        done
+                        if [[ -z "$(find "$GITHUB_WORKSPACE/clang-custom" -name LLVMgold.so -print -quit 2>/dev/null)" ]]; then
+                          lto_missing="$lto_missing LLVMgold.so"
+                        fi
+                        if [[ -n "$lto_missing" ]]; then
+                          echo "::error::LTO needs these tools, which this toolchain setup does not provide:$lto_missing"
+                          echo "::error::Run again with lto=none, or choose a toolchain that ships them."
+                          exit 1
+                        fi
+                        ;;
+                      *) echo "::error::Invalid LTO selection: $LTO_MODE"; exit 1 ;;
                     esac
                     if [[ "$TUNE_CORTEX_A53" == "true" ]]; then
                       require_config "CONFIG_ARM64_TUNE_CORTEX_A53=y"
@@ -1489,6 +1528,14 @@ jobs:
           if tune_value == "true" and "config ARM64_TUNE_CORTEX_A53\n" not in Path("arch/arm64/Kconfig").read_text():
               fail("CONFIG_ARM64_TUNE_CORTEX_A53 is not defined by this branch's Kconfig.")
 
+          lto_map = {"none": "LTO_NONE", "clang": "LTO_CLANG"}
+          lto_value = os.environ.get("LTO_MODE", "")
+          if lto_value not in lto_map:
+              fail(f"Unsupported LTO input: {lto_value}")
+          lto_symbol = lto_map[lto_value]
+          if f"config {lto_symbol}\n" not in Path("arch/Kconfig").read_text():
+              fail(f"LTO choice is missing: {lto_symbol}")
+
           def replace_choice(current_lines, pattern, replacement_lines):
               matcher = re.compile(pattern)
               kept = [line for line in current_lines if matcher.match(line) is None]
@@ -1524,6 +1571,11 @@ jobs:
           )
           lines = replace_choice(
               lines,
+              r"^(?:# )?CONFIG_(?:LTO_NONE|LTO_CLANG|CFI_CLANG|CFI_PERMISSIVE|CFI_CLANG_SHADOW)(?:=.*| is not set)$",
+              [f"CONFIG_{lto_symbol}=y"],
+          )
+          lines = replace_choice(
+              lines,
               r"^(?:# )?CONFIG_ARM64_TUNE_CORTEX_A53(?:=.*| is not set)$",
               ["CONFIG_ARM64_TUNE_CORTEX_A53=y" if tune_value == "true" else "# CONFIG_ARM64_TUNE_CORTEX_A53 is not set"],
           )
@@ -1553,6 +1605,7 @@ jobs:
           print(f"  CONFIG_HZ: {hz_value}")
           print(f"  Optimization level: {opt_value}")
           print(f"  Cortex-A53 tuning: {tune_value}")
+          print(f"  LTO: {lto_value}")
           PY
 
       - name: Prepare modern Neutron Clang assembler compatibility
@@ -1818,6 +1871,12 @@ jobs:
             echo "::error::Embedded kernel config does not match optimization level $OPTIMIZATION_LEVEL."
             exit 1
           fi
+          lto_expected="CONFIG_LTO_NONE=y"
+          [[ "$LTO_MODE" == "clang" ]] && lto_expected="CONFIG_LTO_CLANG=y"
+          if ! grep -Fqx "$lto_expected" "$embedded_config"; then
+            echo "::error::Embedded kernel config does not match LTO selection: $LTO_MODE"
+            exit 1
+          fi
           tune_embedded=false
           if grep -Fqx "CONFIG_ARM64_TUNE_CORTEX_A53=y" "$embedded_config"; then
             tune_embedded=true
@@ -1830,6 +1889,7 @@ jobs:
           echo "Compiled and embedded kernel config confirmed:"
           echo "  Optimization level: $OPTIMIZATION_LEVEL"
           echo "  Cortex-A53 tuning: $TUNE_CORTEX_A53"
+          echo "  LTO: $LTO_MODE"
           echo "  Default CPU governor: $CPU_DEFAULT_GOVERNOR"
           echo "  CONFIG_HZ: $CONFIG_HZ_VALUE"
       - name: Validate kernel image and DTB output
@@ -2049,6 +2109,7 @@ jobs:
             echo "| CONFIG_HZ | $CONFIG_HZ_VALUE |"
             echo "| Optimization level | $OPTIMIZATION_LEVEL |"
             echo "| Cortex-A53 tuning | $TUNE_CORTEX_A53 |"
+            echo "| LTO | $LTO_MODE |"
             echo "| Package method | $PACK_METHOD |"
             echo "| ZIP | $PACK_NAME |"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -2087,7 +2148,7 @@ jobs:
           SUSFS: $SUSFS_SUMMARY
           Clang: $CLANG_PROFILE
           HZ: $CONFIG_HZ_VALUE
-          Optimization: $OPTIMIZATION_LEVEL (A53 tuning: $TUNE_CORTEX_A53)
+          Optimization: $OPTIMIZATION_LEVEL (A53 tuning: $TUNE_CORTEX_A53, LTO: $LTO_MODE)
           ZRAM: $ZRAM_COMPRESSION
           I/O Scheduler: $IO_DEFAULT_SCHEDULER
           TCP Congestion: $TCP_DEFAULT_CONGESTION

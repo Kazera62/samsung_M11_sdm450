@@ -20,6 +20,7 @@ Trigger: `workflow_dispatch` only. Select the source branch/ref before starting 
 | `config_hz` | 100 (default; matches defconfig), 250, 300, 1000 |
 | `optimization_level` | O2 (default; matches defconfig), O3 ([details](FEATURES.md#compiler-optimization-options)) |
 | `tune_cortex_a53` | Boolean; default false ([details](FEATURES.md#compiler-optimization-options)) |
+| `lto` | none (default), clang ([details](FEATURES.md#compiler-optimization-options)) |
 
 ## Build environment
 

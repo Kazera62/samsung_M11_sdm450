@@ -181,8 +181,16 @@ Two optional build settings change how the compiler generates kernel code. Both 
 |---|---|---|
 | `optimization_level` = `O3` | `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3` | Builds with `-O3` instead of `-O2` |
 | `tune_cortex_a53` = true | `CONFIG_ARM64_TUNE_CORTEX_A53` | Adds `-mcpu=cortex-a53`, matching the SDM450 CPU cores |
+| `lto` = `clang` | `CONFIG_LTO_CLANG` | Full clang link-time optimization (experimental) |
 
-The two settings are independent.
+The settings are independent.
+
+LTO notes:
+
+- The tree carries the LTO backport that links with GNU gold and the LLVMgold plugin. CFI stays off.
+- The workflow checks for `aarch64-linux-gnu-ld.gold`, `llvm-ar`, `llvm-dis` and `LLVMgold.so` before compiling and stops with a clear error if one is missing.
+- The final link is much slower and uses much more memory than a normal build. Drivers or assembly that depend on exact code layout can fail to build or crash at runtime.
+- Test LTO as its own build, after the O2/O3 build is known to boot.
 
 Risks and limits:
 
