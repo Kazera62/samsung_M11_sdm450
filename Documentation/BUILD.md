@@ -9,7 +9,7 @@ Trigger: `workflow_dispatch` only. Select the source branch/ref before starting 
 | Input | Options / default |
 |---|---|
 | `kernel_name` | String; default `NOCTURNE-LIMITED-OC`; 1–32 chars, letters/digits/dot/underscore/hyphen |
-| `clang_profile` | Clang r416183b (default), Neutron Clang 24.0.0git, Neutron Clang 19.0.0git, Neutron Clang 14.0.0, ZyC Clang 14.0.6, ZyC Clang 12.0.1, Proton Clang |
+| `clang_profile` | Neutron Clang 24.0.0git (default), Neutron Clang 19.0.0git |
 | `root` | Non-root (default), BakaSU without SUSFS, BakaSU + SUSFS |
 | `enable_nethunter` | Boolean; default false |
 | `send_zip_to_telegram` | Boolean; default true |
