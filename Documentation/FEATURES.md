@@ -120,18 +120,17 @@ Relevant defconfig options:
 - `CONFIG_CPU_FREQ=y`
 - `CONFIG_CPU_BOOST=y`
 - `CONFIG_CPU_FREQ_GOV_PERFORMANCE=y` (available for manual selection)
-- `CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y` (default governor)
-- `CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y`
-- `CONFIG_CPU_FREQ_GOV_BLU_ACTIVE=y` and `CONFIG_CPU_FREQ_GOV_ZZMOOVE=y` (see [below](#blu_active-and-zzmoove-governors))
+- `CONFIG_CPU_FREQ_GOV_BLU_ACTIVE=y` (default governor, `CONFIG_CPU_FREQ_DEFAULT_GOV_BLU_ACTIVE=y`) and `CONFIG_CPU_FREQ_GOV_ZZMOOVE=y` (see [below](#blu_active-and-zzmoove-governors))
+- `schedutil` is disabled (`CONFIG_CPU_FREQ_GOV_SCHEDUTIL` is not set)
 - `ondemand`, `conservative`, `userspace` and `powersave` are disabled; `interactive` was already disabled
 - `CONFIG_DEVFREQ_BOOST=y`
 - `CONFIG_QCOM_DEVFREQ_DEVBW=y`
 
-`schedutil` is the kernel default. GitHub Actions can override it for a build when explicitly requested. The `performance` governor remains available for manual testing, but is not recommended as the sustained default because it requests the maximum policy frequency. See [BUILD.md](BUILD.md).
+`blu_active` is the kernel default. GitHub Actions can override it for a build when explicitly requested. The `performance` governor remains available for manual testing, but is not recommended as the sustained default because it requests the maximum policy frequency. See [BUILD.md](BUILD.md).
 
 ## blu_active and zzmoove governors
 
-Both have their own source files and do not use the schedutil code. `schedutil` remains the default; either governor can be selected at runtime or as the build default (`cpu_default_governor`). They do not change the frequency table, voltages or policy limits.
+Both have their own source files. `blu_active` is the default; either governor can be selected at runtime or as the build default (`cpu_default_governor`). They do not change the frequency table, voltages or policy limits.
 
 ### blu_active (performance)
 
@@ -146,14 +145,14 @@ Both have their own source files and do not use the schedutil code. `schedutil` 
 - Source: `drivers/cpufreq/cpufreq_zzmoove.c`.
 - Origin: [zanezam/cpufreq-governor-zzmoove](https://github.com/zanezam/cpufreq-governor-zzmoove) branch `bLE-develop-k49x`, commit `d6bd7f4`. Local fixes are listed in the file header.
 - Based on `conservative`: above `up_threshold` (80) it steps up one table entry, or two above `smooth_up` (75); below `down_threshold` (40) it steps down one entry. Upstream defaults are unchanged.
-- Stepping makes the ramp to the maximum slower than with `blu_active` or `schedutil`. `fast_scaling_up` (0-4) adds steps.
+- Stepping makes the ramp to the maximum slower than with `blu_active`. `fast_scaling_up` (0-4) adds steps.
 
 ```sh
 cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors
 for p in /sys/devices/system/cpu/cpufreq/policy*; do echo zzmoove > $p/scaling_governor; done
 ```
 
-Tunables appear in a directory named after the active governor, either under each `cpufreq/policy*` directory or under `/sys/devices/system/cpu/cpufreq/`. Neither governor is aware of scheduler task placement the way `schedutil` is. Behavior, battery use and temperature have not been measured on this device.
+Tunables appear in a directory named after the active governor, either under each `cpufreq/policy*` directory or under `/sys/devices/system/cpu/cpufreq/`.
 
 ## Devfreq high-priority workqueue
 

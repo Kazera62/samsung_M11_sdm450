@@ -40,10 +40,9 @@ on:
         description: "Default CPU governor"
         required: true
         type: choice
-        default: schedutil
+        default: blu_active
         options:
           - performance
-          - schedutil
           - blu_active
           - zzmoove
       io_default_scheduler:
@@ -637,7 +636,7 @@ jobs:
                     # Re-apply CPU governor and timer choices to the final output config
                     # after defconfig and any optional config merges.
                     case "$CPU_DEFAULT_GOVERNOR" in
-                      performance|schedutil|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+                      performance|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
                       *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
                     esac
                     sed -i -E '/^(CONFIG_CPU_FREQ_DEFAULT_GOV_(PERFORMANCE|POWERSAVE|USERSPACE|ONDEMAND|CONSERVATIVE|INTERACTIVE|SCHEDUTIL|BLU_ACTIVE|ZZMOOVE)=y|# CONFIG_CPU_FREQ_DEFAULT_GOV_(PERFORMANCE|POWERSAVE|USERSPACE|ONDEMAND|CONSERVATIVE|INTERACTIVE|SCHEDUTIL|BLU_ACTIVE|ZZMOOVE) is not set)$/d' "$config"
@@ -662,7 +661,7 @@ jobs:
                     }
 
                     case "$CPU_DEFAULT_GOVERNOR" in
-                      performance|schedutil|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+                      performance|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
                       *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
                     esac
                     require_config "CONFIG_CPU_FREQ_GOV_$cpu_gov_upper=y"
@@ -1424,7 +1423,6 @@ jobs:
 
           governor_map = {
               "performance": "PERFORMANCE",
-              "schedutil": "SCHEDUTIL",
               "blu_active": "BLU_ACTIVE",
               "zzmoove": "ZZMOOVE",
           }
@@ -1819,7 +1817,7 @@ jobs:
           }
 
           case "$CPU_DEFAULT_GOVERNOR" in
-            performance|schedutil|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+            performance|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
             *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
           esac
 
