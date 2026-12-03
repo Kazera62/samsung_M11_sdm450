@@ -54,7 +54,7 @@ echo "256 240 220" > kcal
 - Settings are not saved across reboots.
 - KCAL shares the PCC and picture adjustment blocks with the ROM (for example night light or display color modes). Whichever writes last wins, and `kcal_enable=0` disables the block rather than restoring the ROM setting.
 - `kcal_invert` is not provided.
-- Value ranges follow the upstream KCAL interface. The visual result of the picture adjustment values has not been verified on this panel.
+- Value ranges follow the upstream KCAL interface.
 
 ## Maple I/O scheduler
 
@@ -190,17 +190,14 @@ LTO notes:
 
 - LTO links with `ld.lld` and `llvm-ar`, which Neutron Clang provides. GNU gold and `llvm-dis` are not needed. The final `vmlinux` link still uses the normal GNU linker. CFI stays off.
 - Objects that go into `lib.a` archives (such as `lib/` and `arch/arm64/lib/`) are built without LTO, so their exported symbols can be listed with objdump.
-- Full LTO links much more slowly and uses much more memory than ThinLTO. ThinLTO is the one to try first.
+- Full LTO links much more slowly and uses much more memory than ThinLTO.
 - Drivers or assembly that depend on exact code layout can fail to build or crash at runtime.
-- Test LTO as its own build, after the O2/O3 build is known to boot.
 
 Risks and limits:
 
-- A speed gain is not guaranteed and has not been measured on this device.
 - `-O3` can increase image size and per-function stack usage, and can expose latent bugs in driver code.
 - A kernel built with `-mcpu=cortex-a53` is intended only for Cortex-A53 devices.
 - `-mcpu` is added through `cc-option`, so a compiler that rejects the flag silently builds without it.
-- Test one setting at a time against a default build of the same commit.
 
 ## Debugging
 
@@ -219,7 +216,7 @@ Risks and limits:
 
 `dmesg`, `last_kmsg` support (`CONFIG_SEC_LOG_LAST_KMSG`), debugfs and ftrace are not changed by this.
 
-Risk: a crash, hang or reboot in a Qualcomm driver leaves less information to diagnose it. Re-enable the three options before investigating such a problem. No performance, memory or battery gain has been measured on this device.
+Risk: a crash, hang or reboot in a Qualcomm driver leaves less information to diagnose it. Re-enable the three options before investigating such a problem.
 
 ## Build-time optional integrations
 

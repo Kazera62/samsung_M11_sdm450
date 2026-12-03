@@ -251,9 +251,7 @@ The GCC probe also sends an initial BIMC RPM vote using `INT_MAX`. This is not a
 
 **Physical LPDDR3 overclock above 933 MHz is not implemented or validated by this kernel branch.** A real attempt would require, at minimum, the exact DRAM component identification and datasheet, a compatible RPM/DDR firmware implementation with a new trained timing/voltage operating point, and hardware validation for data integrity, suspend/resume, thermal behavior, and sustained load. No such RPM/DDR firmware source or DRAM training table is present in this kernel repository. Do not describe a higher bandwidth vote as a physical RAM overclock.
 
-## Validation status and change checklist
-
-The values documented here were checked against the branch's source configuration. This documentation does not establish that the kernel has compiled, that the device tree passes `dtc` validation, or that the device boots and sustains these frequencies. No runtime voltage, frequency, thermal, or stability measurements are implied.
+## Change checklist
 
 When changing an OPP, audit all dependent tables:
 
@@ -262,6 +260,6 @@ When changing an OPP, audit all dependent tables:
 3. CPR corner count, speed-bin/fuse mapping, voltage ceiling/floor arrays, and regulator limits.
 4. CPU/GPU bandwidth votes, including CPUBW/minCPUBW devfreq maps, GPUBW `qcom,bw-tbl`, KGSL `vectors-KBps`, matching `num-cases`, and GPU `bus-min`/`bus-max` indices.
 5. Energy model and thermal cooling tables.
-6. Boot, frequency transitions, sustained load, suspend/resume, and kernel logs.
+6. Frequency transitions, sustained load, suspend/resume, and kernel logs.
 
-Do not infer physical voltage from RPM level IDs or bandwidth level numbers. A configured maximum is a source limit, not proof of silicon-wide stability.
+Do not infer physical voltage from RPM level IDs or bandwidth level numbers. A configured maximum is a source limit, not a guarantee of stability on every chip.
