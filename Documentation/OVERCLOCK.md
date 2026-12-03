@@ -95,6 +95,19 @@ These values are software ceilings (1.170, 1.205, 1.240, and 1.280 V), not fixed
 
 The CPR open-loop-voltage-as-ceiling options are disabled in this node so that the explicit DT ceiling arrays are used rather than the scaled open-loop value being substituted as the ceiling. Fuse-derived CPR data and silicon binning still participate in the actual runtime voltage calculation.
 
+### CPR voltage ceiling trim
+
+The workflow input `cpu_voltage_trim_mv` (0, 10, 20, 30, 40 or 50; default 30) subtracts the selected value in millivolts from the `qcom,cpr-voltage-ceiling` entries of corners 11–15 (2,611.2–3,014.4 MHz) in all four active speed bins before the kernel is compiled. The default of 30 mV gives the ceilings in the 30 mV row below. With 0 the device tree is not modified and the source ceilings listed in the previous section apply.
+
+| Trim | Corner 11 | Corner 12 | Corner 13 | Corner 14 | Corner 15 |
+|---:|---:|---:|---:|---:|---:|
+| 0 mV | 1,140,000 | 1,170,000 | 1,205,000 | 1,240,000 | 1,280,000 |
+| 20 mV | 1,120,000 | 1,150,000 | 1,185,000 | 1,220,000 | 1,260,000 |
+| 30 mV | 1,120,000 | 1,140,000 | 1,175,000 | 1,210,000 | 1,250,000 |
+| 50 mV | 1,120,000 | 1,120,000 | 1,155,000 | 1,190,000 | 1,230,000 |
+
+Values are in µV. A ceiling is never set below the ceiling of the previous corner, so the table stays non-decreasing. CPU frequencies, OPP tables, corner mapping and the PMIC S5 limit are unchanged; only the maximum voltage the CPR may request for these corners is lowered. Because CPR runs closed-loop, the voltage actually applied can be lower than the ceiling; the trim limits how high it can go. If a ceiling is below the voltage a CPU needs at a given frequency, that frequency can become unstable, so choose the smallest trim that gives the wanted result.
+
 ### PMIC regulator constraints
 
 The PM8953 S5 CPU supply and its S5 limit constraint are extended to 1,280,000 µV in the device tree. The APC CPR logical regulator maximum is set to corner 15.

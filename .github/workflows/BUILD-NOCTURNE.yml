@@ -114,6 +114,18 @@ on:
           - none
           - thin
           - full
+      cpu_voltage_trim_mv:
+        description: "CPU CPR voltage ceiling reduction for 2.6112-3.0144 GHz (mV)"
+        required: true
+        type: choice
+        default: "30"
+        options:
+          - "0"
+          - "10"
+          - "20"
+          - "30"
+          - "40"
+          - "50"
 
 permissions:
   contents: read
@@ -136,6 +148,7 @@ env:
   OPTIMIZATION_LEVEL: "${{ inputs.optimization_level }}"
   TUNE_CORTEX_A53: "${{ inputs.tune_cortex_a53 && 'true' || 'false' }}"
   LTO_MODE: "${{ inputs.lto }}"
+  CPU_VOLTAGE_TRIM_MV: "${{ inputs.cpu_voltage_trim_mv }}"
 
   # Required for this kernel's Samsung DTB and overlay generation.
   CUSTOM_CMDS: "CLANG_TRIPLE=aarch64-linux-gnu-"
@@ -1603,6 +1616,55 @@ jobs:
           print(f"  LTO: {lto_value}")
           PY
 
+      - name: Apply CPU voltage ceiling trim
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/device_kernel"
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          def fail(message):
+              raise SystemExit(f"::error::{message}")
+
+          trim_text = os.environ.get("CPU_VOLTAGE_TRIM_MV", "")
+          if trim_text not in {"0", "10", "20", "30", "40", "50"}:
+              fail(f"Invalid CPU voltage trim: {trim_text}")
+          trim_uv = int(trim_text) * 1000
+
+          path = Path("arch/arm64/boot/dts/samsung/msm8953-regulator.dtsi")
+          text = path.read_text()
+          match = re.search(r"qcom,cpr-voltage-ceiling\s*=(.*?);", text, re.S)
+          if match is None:
+              fail("APC CPR voltage ceiling property not found.")
+          body = match.group(1)
+          rows = re.findall(r"<([^>]*)>", body)
+          if len(rows) != 4 or any(len(row.split()) != 15 for row in rows):
+              fail("APC CPR voltage ceiling layout changed; expected 4 speed-bin rows of 15 corners.")
+
+          trimmed_rows = []
+          for row in rows:
+              values = [int(v) for v in row.split()]
+              for index in range(10, 15):
+                  # Ceilings stay non-decreasing: never below the previous corner.
+                  values[index] = max(values[index] - trim_uv, values[index - 1])
+              trimmed_rows.append(values)
+
+          if trim_uv:
+              new_body = body
+              for row, values in zip(rows, trimmed_rows):
+                  new_row = " ".join(str(v) for v in values)
+                  new_body = new_body.replace(f"<{row}>", f"<{new_row}>", 1)
+              text = text[:match.start(1)] + new_body + text[match.end(1):]
+              path.write_text(text)
+
+          top = trimmed_rows[0]
+          print(f"CPU voltage ceiling trim: {trim_text} mV")
+          print("  Corner 11-15 ceilings (uV): " + " ".join(str(v) for v in top[10:15]))
+          PY
+
       - name: Prepare modern Neutron Clang assembler compatibility
         if: inputs.clang_profile == 'Neutron Clang 19.0.0git' || inputs.clang_profile == 'Neutron Clang 24.0.0git'
         shell: bash
@@ -2109,6 +2171,7 @@ jobs:
             echo "| Optimization level | $OPTIMIZATION_LEVEL |"
             echo "| Cortex-A53 tuning | $TUNE_CORTEX_A53 |"
             echo "| LTO | $LTO_MODE |"
+            echo "| CPU voltage ceiling trim | $CPU_VOLTAGE_TRIM_MV mV |"
             echo "| Package method | $PACK_METHOD |"
             echo "| ZIP | $PACK_NAME |"
           } >> "$GITHUB_STEP_SUMMARY"

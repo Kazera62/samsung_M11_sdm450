@@ -21,6 +21,7 @@ Trigger: `workflow_dispatch` only. Select the source branch/ref before starting 
 | `optimization_level` | O2 (default; matches defconfig), O3 ([details](FEATURES.md#compiler-optimization-options)) |
 | `tune_cortex_a53` | Boolean; default false ([details](FEATURES.md#compiler-optimization-options)) |
 | `lto` | none (default), thin, full ([details](FEATURES.md#compiler-optimization-options)) |
+| `cpu_voltage_trim_mv` | 30 (default), 0, 10, 20, 40, 50 ([details](OVERCLOCK.md#cpr-voltage-ceiling-trim)) |
 
 ## Build environment
 
