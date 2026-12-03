@@ -223,10 +223,8 @@ cmd_modversions_c =								\
 			    > $(@D)/$(@F).symversions;				\
 		fi;								\
 	else									\
-		if $(LLVM_DIS) -o=- $(@D)/.tmp_$(@F) | grep -q __ksymtab; then	\
-			$(call cmd_gensymtypes_c,$(KBUILD_SYMTYPES),$(@:.o=.symtypes)) \
-			    > $(@D)/$(@F).symversions;				\
-		fi;								\
+		$(call cmd_gensymtypes_c,$(KBUILD_SYMTYPES),$(@:.o=.symtypes))	\
+		    > $(@D)/$(@F).symversions;					\
 	fi;									\
 	mv -f $(@D)/.tmp_$(@F) $@;
 else
@@ -547,6 +545,12 @@ else
   cmd_link_l_target = rm -f $@; $(AR) rcs$(KBUILD_ARFLAGS) $@ $(lib-y)
 endif
 
+ifdef CONFIG_LTO_CLANG
+# Members of lib.a stay regular objects: their exported symbols are listed
+# below with objdump, and neither lld nor llvm-dis is needed for that.
+$(lib-y): KBUILD_CFLAGS += $(DISABLE_LTO_CLANG)
+endif
+
 $(lib-target): $(lib-y) FORCE
 	$(call if_changed,link_l_target)
 
@@ -569,21 +573,8 @@ link_export_list = rm -f $(dummy-object);\
 quiet_cmd_export_list = EXPORTS $@
 
 ifdef CONFIG_LTO_CLANG
-# objdump doesn't understand IR files and llvm-dis doesn't support archives,
-# so we'll walk through each file in the archive separately
-cmd_export_list = 					\
-	rm -f $(ksyms-lds);				\
-	for o in $$($(AR) t $<); do			\
-		if $(OBJDUMP) -h $$o >/dev/null 2>/dev/null; then \
-			$(OBJDUMP) -h $$o | 		\
-				$(filter_export_list) 	\
-				>>$(ksyms-lds);		\
-		else					\
-			$(LLVM_DIS) -o=- $$o |		\
-				$(filter_export_list) 	\
-				>>$(ksyms-lds);		\
-		fi; 					\
-	done;						\
+# objdump can read the archive, because its members are not IR files
+cmd_export_list = $(OBJDUMP) -h $< | $(filter_export_list) >$(ksyms-lds); \
 	$(link_export_list)
 else
 cmd_export_list = $(OBJDUMP) -h $< | $(filter_export_list) >$(ksyms-lds); \

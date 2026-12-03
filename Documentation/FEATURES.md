@@ -181,15 +181,17 @@ Two optional build settings change how the compiler generates kernel code. Both 
 |---|---|---|
 | `optimization_level` = `O3` | `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3` | Builds with `-O3` instead of `-O2` |
 | `tune_cortex_a53` = true | `CONFIG_ARM64_TUNE_CORTEX_A53` | Adds `-mcpu=cortex-a53`, matching the SDM450 CPU cores |
-| `lto` = `clang` | `CONFIG_LTO_CLANG` | Full clang link-time optimization (experimental) |
+| `lto` = `thin` | `CONFIG_LTO_CLANG_THIN` | Clang ThinLTO, linked in parallel with lld (experimental) |
+| `lto` = `full` | `CONFIG_LTO_CLANG_FULL` | Clang full LTO, linked with lld (experimental) |
 
-The settings are independent.
+The settings are independent. `lto` is `none` by default.
 
 LTO notes:
 
-- The tree carries the LTO backport that links with GNU gold and the LLVMgold plugin. CFI stays off.
-- The workflow checks for `aarch64-linux-gnu-ld.gold`, `llvm-ar`, `llvm-dis` and `LLVMgold.so` before compiling and stops with a clear error if one is missing.
-- The final link is much slower and uses much more memory than a normal build. Drivers or assembly that depend on exact code layout can fail to build or crash at runtime.
+- LTO links with `ld.lld` and `llvm-ar`, which Neutron Clang provides. GNU gold and `llvm-dis` are not needed. The final `vmlinux` link still uses the normal GNU linker. CFI stays off.
+- Objects that go into `lib.a` archives (such as `lib/` and `arch/arm64/lib/`) are built without LTO, so their exported symbols can be listed with objdump.
+- Full LTO links much more slowly and uses much more memory than ThinLTO. ThinLTO is the one to try first.
+- Drivers or assembly that depend on exact code layout can fail to build or crash at runtime.
 - Test LTO as its own build, after the O2/O3 build is known to boot.
 
 Risks and limits:

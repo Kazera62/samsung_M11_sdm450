@@ -526,26 +526,42 @@ choice
 config LTO_NONE
 	bool "None"
 
-config LTO_CLANG
-	bool "Use clang Link Time Optimization (LTO) (EXPERIMENTAL)"
+config LTO_CLANG_THIN
+	bool "Clang ThinLTO (EXPERIMENTAL)"
 	depends on ARCH_SUPPORTS_LTO_CLANG
 	depends on !FTRACE_MCOUNT_RECORD || HAVE_C_RECORDMCOUNT
 	depends on !KASAN
+	select LTO_CLANG
+	help
+	  Use clang's ThinLTO. The compiler writes LLVM bitcode instead of
+	  object files and lld optimizes it at link time, in parallel and
+	  with a cache. This is faster to build and uses less memory than
+	  full LTO, and optimizes slightly less across files.
+
+	  Requires clang and the LLVM lld linker (ld.lld), and llvm-ar from a recent LLVM.
+
+config LTO_CLANG_FULL
+	bool "Clang full LTO (EXPERIMENTAL)"
+	depends on ARCH_SUPPORTS_LTO_CLANG
+	depends on !FTRACE_MCOUNT_RECORD || HAVE_C_RECORDMCOUNT
+	depends on !KASAN
+	select LTO_CLANG
+	help
+	  Use clang's full LTO. The whole kernel is merged into one module
+	  and optimized at link time. This can optimize the most, but the
+	  link step is very slow and needs a lot of memory.
+
+	  Requires clang and the LLVM lld linker (ld.lld), and llvm-ar from a recent LLVM.
+
+endchoice
+
+config LTO_CLANG
+	bool
 	select LTO
 	select THIN_ARCHIVES
 	select LD_DEAD_CODE_DATA_ELIMINATION
 	help
-          This option enables clang's Link Time Optimization (LTO), which allows
-          the compiler to optimize the kernel globally at link time. If you
-          enable this option, the compiler generates LLVM IR instead of object
-          files, and the actual compilation from IR occurs at the LTO link step,
-          which may take several minutes.
-
-          If you select this option, you must compile the kernel with clang >=
-          5.0 (make CC=clang) and GNU gold from binutils >= 2.27, and have the
-          LLVMgold plug-in in LD_LIBRARY_PATH.
-
-endchoice
+	  Selected by the clang LTO choices above.
 
 config CFI
 	bool

@@ -107,13 +107,14 @@ on:
         type: boolean
         default: false
       lto:
-        description: "Link-time optimization (experimental; needs ld.gold and LLVMgold.so)"
+        description: "Link-time optimization (experimental; uses ld.lld)"
         required: true
         type: choice
         default: none
         options:
           - none
-          - clang
+          - thin
+          - full
 
 permissions:
   contents: read
@@ -725,7 +726,9 @@ jobs:
                           exit 1
                         fi
                         ;;
-                      clang)
+                      thin|full)
+                        lto_symbol="CONFIG_LTO_CLANG_$(printf '%s' "$LTO_MODE" | tr '[:lower:]' '[:upper:]')"
+                        require_config "$lto_symbol=y"
                         require_config "CONFIG_LTO_CLANG=y"
                         if grep -Fqx "CONFIG_CFI_CLANG=y" "$config"; then
                           echo "::error::CFI must stay disabled for the LTO option."
@@ -733,12 +736,11 @@ jobs:
                         fi
                         # Fail now instead of after a long compile if the LTO link tools are missing.
                         lto_missing=""
-                        for tool in aarch64-linux-gnu-ld.gold llvm-ar llvm-dis; do
-                          command -v "$tool" >/dev/null 2>&1 || lto_missing="$lto_missing $tool"
+                        for tool in ld.lld llvm-ar; do
+                          if ! command -v "$tool" >/dev/null 2>&1 && [[ ! -x "$GITHUB_WORKSPACE/clang-custom/bin/$tool" ]]; then
+                            lto_missing="$lto_missing $tool"
+                          fi
                         done
-                        if [[ -z "$(find "$GITHUB_WORKSPACE/clang-custom" -name LLVMgold.so -print -quit 2>/dev/null)" ]]; then
-                          lto_missing="$lto_missing LLVMgold.so"
-                        fi
                         if [[ -n "$lto_missing" ]]; then
                           echo "::error::LTO needs these tools, which this toolchain setup does not provide:$lto_missing"
                           echo "::error::Run again with lto=none, or choose a toolchain that ships them."
@@ -1523,7 +1525,7 @@ jobs:
           if tune_value == "true" and "config ARM64_TUNE_CORTEX_A53\n" not in Path("arch/arm64/Kconfig").read_text():
               fail("CONFIG_ARM64_TUNE_CORTEX_A53 is not defined by this branch's Kconfig.")
 
-          lto_map = {"none": "LTO_NONE", "clang": "LTO_CLANG"}
+          lto_map = {"none": "LTO_NONE", "thin": "LTO_CLANG_THIN", "full": "LTO_CLANG_FULL"}
           lto_value = os.environ.get("LTO_MODE", "")
           if lto_value not in lto_map:
               fail(f"Unsupported LTO input: {lto_value}")
@@ -1566,7 +1568,7 @@ jobs:
           )
           lines = replace_choice(
               lines,
-              r"^(?:# )?CONFIG_(?:LTO_NONE|LTO_CLANG|CFI_CLANG|CFI_PERMISSIVE|CFI_CLANG_SHADOW)(?:=.*| is not set)$",
+              r"^(?:# )?CONFIG_(?:LTO|LTO_NONE|LTO_CLANG|LTO_CLANG_THIN|LTO_CLANG_FULL|CFI_CLANG|CFI_PERMISSIVE|CFI_CLANG_SHADOW)(?:=.*| is not set)$",
               [f"CONFIG_{lto_symbol}=y"],
           )
           lines = replace_choice(
@@ -1866,8 +1868,12 @@ jobs:
             echo "::error::Embedded kernel config does not match optimization level $OPTIMIZATION_LEVEL."
             exit 1
           fi
-          lto_expected="CONFIG_LTO_NONE=y"
-          [[ "$LTO_MODE" == "clang" ]] && lto_expected="CONFIG_LTO_CLANG=y"
+          case "$LTO_MODE" in
+            none) lto_expected="CONFIG_LTO_NONE=y" ;;
+            thin) lto_expected="CONFIG_LTO_CLANG_THIN=y" ;;
+            full) lto_expected="CONFIG_LTO_CLANG_FULL=y" ;;
+            *) echo "::error::Invalid LTO selection: $LTO_MODE"; exit 1 ;;
+          esac
           if ! grep -Fqx "$lto_expected" "$embedded_config"; then
             echo "::error::Embedded kernel config does not match LTO selection: $LTO_MODE"
             exit 1
