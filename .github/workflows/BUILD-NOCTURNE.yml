@@ -1,0 +1,160 @@
+name: BUILD NOCTURNE 4.19
+
+on:
+  workflow_dispatch:
+    inputs:
+      clang_profile:
+        description: "Clang profile"
+        required: true
+        type: choice
+        default: Neutron Clang 24.0.0git
+        options:
+          - Neutron Clang 24.0.0git
+          - Neutron Clang 19.0.0git
+      defconfig:
+        description: "Defconfig under arch/arm64/configs/vendor"
+        required: true
+        type: string
+        default: a11q_open_defconfig
+      kernel_name:
+        description: "Kernel name used as LOCALVERSION suffix"
+        required: true
+        type: string
+        default: NOCTURNE
+
+permissions:
+  contents: read
+
+env:
+  CLANG_SOURCE: "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
+  CLANG_NEUTRON_TAG: "${{ inputs.clang_profile == 'Neutron Clang 24.0.0git' && '06092026' || '10032024' }}"
+  AK3_SOURCE: "https://github.com/Kazera62/AnyKernel3.git"
+  AK3_BRANCH: "master"
+  DEFCONFIG: "vendor/${{ inputs.defconfig }}"
+  KERNEL_NAME: "${{ inputs.kernel_name }}"
+  KBUILD_BUILD_USER: "Kazera62"
+  KBUILD_BUILD_HOST: "github-actions"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build packages
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y \
+            bc bison build-essential ccache cpio curl flex git libelf-dev \
+            libssl-dev lz4 python3 rsync xz-utils zip zstd
+
+      - name: Setup Neutron Clang
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/clang-custom"
+          cd "$GITHUB_WORKSPACE/clang-custom"
+          curl -fsSL "$CLANG_SOURCE" -o antman
+          python3 -c "from pathlib import Path; p=Path('antman'); s=p.read_text(); q=chr(39); old='ldd --version | head -n1 | grep -oE '+q+'[^ ]+$'+q; new='getconf GNU_LIBC_VERSION | sed '+q+'s/glibc //'+q; assert s.count(old)==2; s=s.replace(old,new); marker='msg_warn '+chr(34)+'Host glibc'; assert s.count(marker)==1; s=s.replace(marker,'msg_info '+chr(34)+'Host glibc',1); p.write_text(s)"
+          bash antman -S="$CLANG_NEUTRON_TAG"
+          bash antman --patch=glibc
+          echo "$GITHUB_WORKSPACE/clang-custom/bin" >> "$GITHUB_PATH"
+          "$GITHUB_WORKSPACE/clang-custom/bin/clang" --version | head -n1
+          test -x "$GITHUB_WORKSPACE/clang-custom/bin/ld.lld"
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-nocturne-419-${{ inputs.clang_profile }}-${{ github.sha }}
+          restore-keys: |
+            ccache-nocturne-419-${{ inputs.clang_profile }}-
+
+      - name: Configure kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "arch/arm64/configs/$DEFCONFIG" || {
+            echo "::error::Defconfig arch/arm64/configs/$DEFCONFIG was not found."
+            exit 1
+          }
+          ccache --max-size=2G
+          make O=out ARCH=arm64 "$DEFCONFIG" \
+            CC="ccache clang" HOSTCC=clang LD=ld.lld \
+            CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+          ./scripts/config --file out/.config --set-str LOCALVERSION "-$KERNEL_NAME"
+          make O=out ARCH=arm64 olddefconfig \
+            CC="ccache clang" HOSTCC=clang LD=ld.lld
+
+      - name: Build kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          make -j"$(nproc --all)" O=out ARCH=arm64 \
+            CC="ccache clang" HOSTCC=clang LD=ld.lld \
+            LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang-custom/lib64" \
+            CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            Image.gz-dtb
+          end=$(date +%s)
+          echo "BUILD_SECONDS=$((end - start))" >> "$GITHUB_ENV"
+          test -s out/arch/arm64/boot/Image.gz
+          test -s out/arch/arm64/boot/Image.gz-dtb
+          ccache -s | head -n 6
+
+      - name: Package AnyKernel3 ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth=1 --branch "$AK3_BRANCH" "$AK3_SOURCE" AnyKernel3
+          test -s AnyKernel3/anykernel.sh || {
+            echo "::error::AnyKernel3 repository is missing anykernel.sh."
+            exit 1
+          }
+          rm -f AnyKernel3/Image* AnyKernel3/*.zip
+          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/Image.gz-dtb
+          version="$(make -s O=out ARCH=arm64 kernelrelease 2>/dev/null | tail -n1)"
+          zip_name="${KERNEL_NAME}-4.19-$(date +%Y%m%d-%H%M).zip"
+          (cd AnyKernel3 && zip -r9 "../$zip_name" . -x '.git*' >/dev/null)
+          echo "ZIP_NAME=$zip_name" >> "$GITHUB_ENV"
+          echo "KERNEL_RELEASE=$version" >> "$GITHUB_ENV"
+
+      - name: Build summary
+        shell: bash
+        run: |
+          {
+            echo "## NOCTURNE 4.19 build"
+            echo ""
+            echo "| Item | Value |"
+            echo "|---|---|"
+            echo "| Clang | ${{ inputs.clang_profile }} |"
+            echo "| Defconfig | $DEFCONFIG |"
+            echo "| Kernel release | $KERNEL_RELEASE |"
+            echo "| Build time | $((BUILD_SECONDS / 60)) min |"
+            echo "| Image.gz | $(stat -c %s out/arch/arm64/boot/Image.gz) bytes |"
+            echo "| Image.gz-dtb | $(stat -c %s out/arch/arm64/boot/Image.gz-dtb) bytes |"
+            echo "| ZIP | $ZIP_NAME |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload AnyKernel3 ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.KERNEL_NAME }}-4.19-zip
+          path: ${{ env.ZIP_NAME }}
+          if-no-files-found: error
+
+      - name: Upload kernel image
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.KERNEL_NAME }}-4.19-image
+          path: |
+            out/arch/arm64/boot/Image.gz
+            out/arch/arm64/boot/Image.gz-dtb
+          if-no-files-found: error
