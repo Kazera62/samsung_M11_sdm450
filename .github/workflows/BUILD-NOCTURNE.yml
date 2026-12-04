@@ -34,6 +34,7 @@ env:
   KERNEL_NAME: "${{ inputs.kernel_name }}"
   KBUILD_BUILD_USER: "Kazera62"
   KBUILD_BUILD_HOST: "github-actions"
+  LLVM_TOOLS: "AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip"
 
 jobs:
   build:
@@ -85,12 +86,14 @@ jobs:
           }
           ccache --max-size=2G
           make O=out ARCH=arm64 "$DEFCONFIG" \
-            CC="ccache clang" HOSTCC=clang LD=ld.lld \
+            CC="ccache clang" HOSTCC=clang LD=ld.lld $LLVM_TOOLS \
             CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi-
           ./scripts/config --file out/.config --set-str LOCALVERSION "-$KERNEL_NAME"
           make O=out ARCH=arm64 olddefconfig \
-            CC="ccache clang" HOSTCC=clang LD=ld.lld
+            CC="ccache clang" HOSTCC=clang LD=ld.lld $LLVM_TOOLS \
+            CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
 
       - name: Build kernel
         shell: bash
@@ -98,7 +101,7 @@ jobs:
           set -euo pipefail
           start=$(date +%s)
           make -j"$(nproc --all)" O=out ARCH=arm64 \
-            CC="ccache clang" HOSTCC=clang LD=ld.lld \
+            CC="ccache clang" HOSTCC=clang LD=ld.lld $LLVM_TOOLS \
             LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang-custom/lib64" \
             CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
@@ -120,7 +123,7 @@ jobs:
           }
           rm -f AnyKernel3/Image* AnyKernel3/*.zip
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/Image.gz-dtb
-          version="$(make -s O=out ARCH=arm64 kernelrelease 2>/dev/null | tail -n1)"
+          version="$(cat out/include/config/kernel.release)"
           zip_name="${KERNEL_NAME}-4.19-$(date +%Y%m%d-%H%M).zip"
           (cd AnyKernel3 && zip -r9 "../$zip_name" . -x '.git*' >/dev/null)
           echo "ZIP_NAME=$zip_name" >> "$GITHUB_ENV"
