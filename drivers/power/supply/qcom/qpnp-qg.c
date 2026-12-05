@@ -2974,6 +2974,11 @@ static int get_batt_id_ohm(struct qpnp_qg *chip, u32 *batt_id_ohm)
 	rc = iio_read_channel_processed(chip->batt_id_chan, &batt_id_mv);
 	if (rc < 0) {
 		pr_err("Failed to read BATT_ID over ADC, rc=%d\n", rc);
+		if (chip->batt_id_ohm_default) {
+			*batt_id_ohm = chip->batt_id_ohm_default;
+			pr_err("Using default BATT_ID %d Ohm\n", *batt_id_ohm);
+			return 0;
+		}
 		return rc;
 	}
 
@@ -3956,6 +3961,9 @@ static int qg_parse_s2_dt(struct qpnp_qg *chip)
 	u32 temp;
 
 	/* S2 state params */
+	of_property_read_u32(node, "qcom,batt_id_ohm_default",
+					&chip->batt_id_ohm_default);
+
 	rc = of_property_read_u32(node, "qcom,s2-fifo-length", &temp);
 	if (rc < 0)
 		chip->dt.s2_fifo_length = DEFAULT_S2_FIFO_LENGTH;
