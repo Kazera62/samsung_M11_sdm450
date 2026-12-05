@@ -1364,4 +1364,21 @@ config TOUCHSCREEN_DOUBLETAP2WAKE
 	bool "DoubleTap2Wake for touchscreens"
 	default n
 
+source "drivers/input/touchscreen/focaltech_touch_1871/Kconfig"
+
+config TOUCHSCREEN_ILI
+	bool "Ilitek ILI7807G / ILI7806S SPI touchscreen"
+	depends on SPI
+	help
+	  Say Y here if you have an Ilitek ILI7807G or ILI7806S
+	  SPI touchscreen controller.
+
+config TOUCHSCREEN_HIMAX_CHIPSET
+	bool "Himax touchpanel CHIPSET"
+	depends on I2C
+	help
+	  Say Y here if you have a Himax touchscreen controller.
+
+source "drivers/input/touchscreen/hxchipset/Kconfig"
+
 endif

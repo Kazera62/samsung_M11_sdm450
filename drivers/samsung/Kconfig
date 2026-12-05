@@ -1,0 +1,9 @@
+menu "Samsung Drivers"
+
+config DRV_SAMSUNG
+	tristate "Samsung sec class/sysfs Feature"
+	default n
+	help
+	  Samsung sysfs name 'sec' directory create
+
+endmenu
