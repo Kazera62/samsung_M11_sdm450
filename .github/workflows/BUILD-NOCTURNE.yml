@@ -52,7 +52,7 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y \
             bc bison build-essential ccache cpio curl flex git libelf-dev \
-            libssl-dev lz4 python3 rsync xz-utils zip zstd
+            device-tree-compiler libssl-dev lz4 python3 rsync xz-utils zip zstd
 
       - name: Setup Neutron Clang
         shell: bash
@@ -105,12 +105,49 @@ jobs:
             LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang-custom/lib64" \
             CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
-            Image.gz-dtb
+            DTC_FLAGS=-@ \
+            Image.gz vendor/qcom/sdm450-pmi632.dtb
           end=$(date +%s)
           echo "BUILD_SECONDS=$((end - start))" >> "$GITHUB_ENV"
           test -s out/arch/arm64/boot/Image.gz
-          test -s out/arch/arm64/boot/Image.gz-dtb
           ccache -s | head -n 6
+
+      - name: Verify M11 overlays apply to the SDM450 + PMI632 DTB
+        shell: bash
+        run: |
+          set -euo pipefail
+          dts_dir=arch/arm64/boot/dts/vendor/qcom
+          base_dtb="out/arch/arm64/boot/dts/vendor/qcom/sdm450-pmi632.dtb"
+          test -s "$base_dtb" || {
+            echo "::error::Required SDM450 + PMI632 DTB is missing: $base_dtb"
+            exit 1
+          }
+          work="$(mktemp -d)"
+          failed=0
+          for overlay in "$dts_dir"/samsung-sdm450-qrd-*-overlay.dts; do
+            name="$(basename "$overlay" .dts)"
+            cpp -nostdinc -I "$dts_dir" -I include -I arch/arm64/boot/dts \
+              -I scripts/dtc/include-prefixes -undef -D__DTS__ \
+              -x assembler-with-cpp -o "$work/$name.pp" "$overlay"
+            dtc -@ -I dts -O dtb -i "$dts_dir" -o "$work/$name.dtbo" "$work/$name.pp" 2>/dev/null
+            if fdtoverlay -i "$base_dtb" -o "$work/$name.dtb" "$work/$name.dtbo" 2>"$work/$name.log"; then
+              echo "OK    $name"
+            else
+              echo "FAIL  $name: $(head -n1 "$work/$name.log")"
+              failed=1
+            fi
+          done
+          test "$failed" = 0
+
+      - name: Build Image.gz-dtb for M11
+        shell: bash
+        run: |
+          set -euo pipefail
+          boot=out/arch/arm64/boot
+          dtb="$boot/dts/vendor/qcom/sdm450-pmi632.dtb"
+          cat "$boot/Image.gz" "$dtb" > "$boot/Image.gz-dtb"
+          cp -f "$dtb" "$boot/dtb"
+          ls -l "$boot/Image.gz" "$boot/Image.gz-dtb" "$boot/dtb"
 
       - name: Package AnyKernel3 ZIP
         shell: bash
@@ -121,8 +158,9 @@ jobs:
             echo "::error::AnyKernel3 repository is missing anykernel.sh."
             exit 1
           }
-          rm -f AnyKernel3/Image* AnyKernel3/*.zip
+          rm -f AnyKernel3/Image* AnyKernel3/dtb AnyKernel3/*.zip
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/Image.gz-dtb
+          cp out/arch/arm64/boot/dtb AnyKernel3/dtb
           version="$(cat out/include/config/kernel.release)"
           zip_name="${KERNEL_NAME}-4.19-$(date +%Y%m%d-%H%M).zip"
           (cd AnyKernel3 && zip -r9 "../$zip_name" . -x '.git*' >/dev/null)

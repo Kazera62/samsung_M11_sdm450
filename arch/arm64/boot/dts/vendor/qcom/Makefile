@@ -471,6 +471,28 @@ dtbo-$(CONFIG_ARCH_SDM450) += msm8953-mtp-overlay.dtbo \
 	sdm450-mtp-s3-overlay.dtbo \
 	sdm450-qrd-sku4-overlay.dtbo
 
+dtbo-$(CONFIG_ARCH_SDM450) += samsung-sdm450-qrd-r00-default-overlay.dtbo \
+	samsung-sdm450-qrd-r01-overlay.dtbo \
+	samsung-sdm450-qrd-r02-overlay.dtbo \
+	samsung-sdm450-qrd-r03-overlay.dtbo \
+	samsung-sdm450-qrd-r04-overlay.dtbo \
+	samsung-sdm450-qrd-r05-overlay.dtbo \
+	samsung-sdm450-qrd-r06-overlay.dtbo \
+	samsung-sdm450-qrd-r07-overlay.dtbo \
+	samsung-sdm450-qrd-r08-overlay.dtbo \
+	samsung-sdm450-qrd-r09-overlay.dtbo
+
+samsung-sdm450-qrd-r00-default-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r01-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r02-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r03-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r04-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r05-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r06-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r07-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r08-overlay.dtbo-base := sdm450-pmi632.dtb
+samsung-sdm450-qrd-r09-overlay.dtbo-base := sdm450-pmi632.dtb
+
 dtbo-$(CONFIG_ARCH_SDM632) += sdm632-rumi-overlay.dtbo \
 	sdm450-cdp-s2-overlay.dtbo \
 	sdm450-mtp-s3-overlay.dtbo \
