@@ -221,9 +221,9 @@ void mdss_dsi_panel_cmds_send(struct mdss_dsi_ctrl_pdata *ctrl,
 	mdss_dsi_cmdlist_put(ctrl, &cmdreq);
 }
 
-static char led_pwm1[2] = {0x51, 0x0};	/* DTYPE_DCS_WRITE1 */
+static char led_pwm1[3] = {0x51, 0x0, 0x0};
 static struct dsi_cmd_desc backlight_cmd = {
-	{DTYPE_DCS_WRITE1, 1, 0, 0, 1, sizeof(led_pwm1)},
+	{DTYPE_DCS_LWRITE, 1, 0, 0, 1, sizeof(led_pwm1)},
 	led_pwm1
 };
 
@@ -240,7 +240,13 @@ static void mdss_dsi_panel_bklt_dcs(struct mdss_dsi_ctrl_pdata *ctrl, int level)
 
 	pr_debug("%s: level=%d\n", __func__, level);
 
-	led_pwm1[1] = (unsigned char)level;
+	if (pinfo->bklt_dcs_ctrl_mode == CTRL_MODE_0XFF0F) {
+		led_pwm1[1] = (unsigned char)((level >> 4) & 0x00ff);
+		led_pwm1[2] = (unsigned char)(level & 0x000f);
+	} else {
+		led_pwm1[1] = (unsigned char)((level & 0x0f00) >> 8);
+		led_pwm1[2] = (unsigned char)(level & 0x00ff);
+	}
 
 	memset(&cmdreq, 0, sizeof(cmdreq));
 	cmdreq.cmds = &backlight_cmd;
@@ -393,6 +399,8 @@ static const bool pullDownReset = true;
 extern int panel_suspend_reset_flag;
 #endif
 
+bool g_system_is_shutdown;
+
 int mdss_dsi_panel_reset(struct mdss_panel_data *pdata, int enable)
 {
     struct mdss_dsi_ctrl_pdata *ctrl_pdata = NULL;
@@ -542,7 +550,10 @@ int mdss_dsi_panel_reset(struct mdss_panel_data *pdata, int enable)
             mdelay(10);
         } else
 #endif
-        if (!is_vince || pullDownReset)
+        if (ctrl_pdata->panel_data.panel_info.reset_keephigh &&
+            !g_system_is_shutdown)
+            gpio_set_value((ctrl_pdata->rst_gpio), 1);
+        else if (!is_vince || pullDownReset)
             gpio_set_value((ctrl_pdata->rst_gpio), 0);
         gpio_free(ctrl_pdata->rst_gpio);
         if (gpio_is_valid(ctrl_pdata->lcd_mode_sel_gpio)) {
@@ -2951,6 +2962,15 @@ static int mdss_panel_parse_dt(struct device_node *np,
 	rc = of_property_read_u32(np, "qcom,mdss-dsi-bl-max-level", &tmp);
 	pinfo->bl_max = (!rc ? tmp : 255);
 	ctrl_pdata->bklt_max = pinfo->bl_max;
+
+	rc = of_property_read_u32(np, "qcom,bklt-dcs-ctrl-mode", &tmp);
+	pinfo->bklt_dcs_ctrl_mode = (!rc ? tmp : CTRL_MODE_UNKNOWN);
+
+	rc = of_property_read_u32(np, "qcom,mdss-dsi-reset-delay-vsp-ms", &tmp);
+	pinfo->reset_delay_vsp_ms = (!rc ? tmp : 0);
+
+	pinfo->reset_keephigh =
+		of_property_read_bool(np, "qcom,mdss-dsi-reset-keephigh");
 
 	rc = of_property_read_u32(np, "qcom,mdss-dsi-interleave-mode", &tmp);
 	pinfo->mipi.interleave_mode = (!rc ? tmp : 0);

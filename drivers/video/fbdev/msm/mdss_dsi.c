@@ -5,6 +5,7 @@
 #include <linux/interrupt.h>
 #include <linux/spinlock.h>
 #include <linux/delay.h>
+#include <linux/touchscreen_info.h>
 #include <linux/io.h>
 #include <linux/of_device.h>
 #include <linux/of_gpio.h>
@@ -60,6 +61,12 @@ bool vspn_power_state = false;
 #endif
 
 static struct pm_qos_request mdss_dsi_pm_qos_request;
+
+enum tp_module_used tp_is_used = UNKNOWN_TP;
+#ifdef CONFIG_TOUCHSCREEN_ILI
+extern void ilitek_resume_by_ddi(void);
+extern void ili_resume_by_ddi(void);
+#endif
 
 void mdss_dump_dsi_debug_bus(u32 bus_dump_flag,
 	u32 **dump_mem)
@@ -531,6 +538,8 @@ int mdss_dsi_panel_power_off(struct mdss_panel_data *pdata)
     } else
 #endif
     {
+    if (ctrl_pdata->panel_data.panel_info.reset_delay_vsp_ms)
+        mdelay(ctrl_pdata->panel_data.panel_info.reset_delay_vsp_ms);
     ret = msm_mdss_enable_vreg(
         ctrl_pdata->panel_power_data.vreg_config,
         ctrl_pdata->panel_power_data.num_vreg, 0);
@@ -1726,6 +1735,12 @@ int mdss_dsi_on(struct mdss_panel_data *pdata)
 			pr_debug("reset enable: pinctrl not enabled\n");
 		mdss_dsi_panel_reset(pdata, 1);
 	}
+#ifdef CONFIG_TOUCHSCREEN_ILI
+	if (tp_is_used == ILITEK_ILI7807G)
+		ilitek_resume_by_ddi();
+	else if (tp_is_used == ILITEK_ILI7806S)
+		ili_resume_by_ddi();
+#endif
 
 	if (mipi->init_delay)
 		usleep_range(mipi->init_delay, mipi->init_delay);
