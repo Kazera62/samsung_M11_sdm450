@@ -8025,7 +8025,6 @@ static int fg_common_hw_init(struct fg_chip *chip)
 	int rc;
 	int resume_soc_raw;
 	u8 val;
-	enum xiaomi_msm8953_mach_types mach = xiaomi_msm8953_mach_get();
 
 	update_iterm(chip);
 	update_cutoff_voltage(chip);
@@ -8054,10 +8053,7 @@ static int fg_common_hw_init(struct fg_chip *chip)
 	}
 
 	rc = fg_mem_masked_write(chip, settings[FG_MEM_DELTA_SOC].address, 0xFF,
-		(mach == XIAOMI_MSM8953_MACH_MIDO ||
-		 mach == XIAOMI_MSM8953_MACH_SAKURA ||
-		 mach == XIAOMI_MSM8953_MACH_VINCE ||
-		 mach == XIAOMI_MSM8953_MACH_TIFFANY) ? 1 : settings[FG_MEM_DELTA_SOC].value,
+		settings[FG_MEM_DELTA_SOC].value,
 		settings[FG_MEM_DELTA_SOC].offset);
 	
 	if (rc) {

@@ -556,7 +556,6 @@ static int mdss_dsi_panel_power_on(struct mdss_panel_data *pdata)
 {
     int ret = 0;
     struct mdss_dsi_ctrl_pdata *ctrl_pdata = NULL;
-    bool is_vince = false;
 #if IS_ENABLED(CONFIG_MACH_XIAOMI_TIFFANY)
     bool is_tiffany = false;
 #endif
@@ -569,10 +568,6 @@ static int mdss_dsi_panel_power_on(struct mdss_panel_data *pdata)
     ctrl_pdata = container_of(pdata, struct mdss_dsi_ctrl_pdata,
                 panel_data);
 
-#if IS_ENABLED(CONFIG_MACH_XIAOMI_VINCE)
-    if (xiaomi_msm8953_mach_get() == XIAOMI_MSM8953_MACH_VINCE)
-        is_vince = true;
-#endif
 #if IS_ENABLED(CONFIG_MACH_XIAOMI_TIFFANY)
     if (xiaomi_msm8953_mach_get() == XIAOMI_MSM8953_MACH_TIFFANY)
         is_tiffany = true;
@@ -593,7 +588,7 @@ static int mdss_dsi_panel_power_on(struct mdss_panel_data *pdata)
         }
     } else
 #endif
-    if (!is_vince || !vspn_power_state) {
+    {
         ret = msm_mdss_enable_vreg(
             ctrl_pdata->panel_power_data.vreg_config,
             ctrl_pdata->panel_power_data.num_vreg, 1);
@@ -601,10 +596,6 @@ static int mdss_dsi_panel_power_on(struct mdss_panel_data *pdata)
             pr_err("%s: failed to enable vregs for %s\n",
                 __func__, __mdss_dsi_pm_name(DSI_PANEL_PM));
             return ret;
-        }
-
-        if (is_vince) {
-            vspn_power_state = true;
         }
     }
 
@@ -3794,7 +3785,6 @@ static int mdss_dsi_ctrl_probe(struct platform_device *pdev)
 		return -EINVAL;
 	}
 
-	change_par_ctrl = ctrl_pdata;
 	platform_set_drvdata(pdev, ctrl_pdata);
 
 	util = mdss_get_util_intf();
@@ -4045,8 +4035,6 @@ static void mdss_dsi_res_deinit(struct platform_device *pdev)
 			}
 		}
 	}
-
-	change_par_ctrl = NULL;
 
 	sdata = dsi_res->shared_data;
 	if (!sdata)

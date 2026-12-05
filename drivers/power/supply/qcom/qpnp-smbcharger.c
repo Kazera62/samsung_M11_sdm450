@@ -2648,7 +2648,6 @@ static int smbchg_system_temp_level_set(struct smbchg_chip *chip,
 	int prev_therm_lvl;
 	int thermal_icl_ma;
 
-	unsigned int	hvdcp_thermal_mitigation[7] = {2500, 2500, 1500, 1000, 1000, 500, 0};
 
 	if (!chip->thermal_mitigation) {
 		dev_err(chip->dev, "Thermal mitigation not supported\n");
@@ -2703,18 +2702,7 @@ static int smbchg_system_temp_level_set(struct smbchg_chip *chip,
             pr_err("Couldn't disable DC thermal ICL vote rc=%d\n",
                 rc);
     } else {
-        int mach = xiaomi_msm8953_mach_get();
-        int is_tiffany_or_vince = (mach == XIAOMI_MSM8953_MACH_TIFFANY || 
-                                   mach == XIAOMI_MSM8953_MACH_VINCE);
-
-        if (is_tiffany_or_vince && 
-            (chip->usb_supply_type == POWER_SUPPLY_TYPE_USB_HVDCP || 
-             chip->usb_supply_type == POWER_SUPPLY_TYPE_USB_HVDCP_3)) {
-            
-            thermal_icl_ma = (int)hvdcp_thermal_mitigation[chip->therm_lvl_sel];
-        } else {
-            thermal_icl_ma = (int)chip->thermal_mitigation[chip->therm_lvl_sel];
-        }
+        thermal_icl_ma = (int)chip->thermal_mitigation[chip->therm_lvl_sel];
 
         rc = vote(chip->usb_icl_votable, THERMAL_ICL_VOTER, true,
                     thermal_icl_ma);
@@ -6126,14 +6114,7 @@ static int smbchg_dc_is_writeable(struct power_supply *psy,
 #define BAT_TERM_MISSING_BIT	BIT(7)
 static bool smbchg_has_thermal_float_voltage_comp(void)
 {
-	switch (xiaomi_msm8953_mach_get()) {
-	case XIAOMI_MSM8953_MACH_MIDO:
-	case XIAOMI_MSM8953_MACH_SAKURA:
-	case XIAOMI_MSM8953_MACH_VINCE:
-		return true;
-	default:
-		return false;
-	}
+	return false;
 }
 
 static irqreturn_t batt_hot_handler(int irq, void *_chip)
@@ -7258,23 +7239,6 @@ static int smbchg_hw_init(struct smbchg_chip *chip)
 				rc);
 	}
 
-	if (xiaomi_msm8953_mach_get() == XIAOMI_MSM8953_MACH_MIDO) {
-		u8 reg = 0;
-
-		rc = smbchg_sec_masked_write(chip, chip->otg_base + OTG_CFG, 0x0c, 0x8);
-		if (rc < 0) {
-			dev_err(chip->dev, "Couldn't set SMBCHGL_OTG_CFG rc=%d\n",
-				rc);
-		}
-
-		rc = smbchg_read(chip, &reg, chip->otg_base + OTG_CFG, 1);
-		printk("%s:read OTG_CFG=%2x\n", __func__, reg);
-		if (rc < 0) {
-			dev_err(chip->dev, "Couldn't set SMBCHGL_OTG_CFG rc=%d\n",
-				rc);
-		}
-	}
-
 	if (chip->otg_pinctrl) {
 		/* configure OTG enable to pin control active low */
 		rc = smbchg_sec_masked_write(chip, chip->otg_base + OTG_CFG,
@@ -8011,7 +7975,6 @@ static void rerun_hvdcp_det_if_necessary(struct smbchg_chip *chip)
 static int smbchg_probe(struct platform_device *pdev)
 {
 	int rc;
-	enum xiaomi_msm8953_mach_types mach = xiaomi_msm8953_mach_get();
 	struct smbchg_chip *chip;
 	struct power_supply *typec_psy = NULL;
 	const char *typec_psy_name;
@@ -8019,12 +7982,7 @@ static int smbchg_probe(struct platform_device *pdev)
 	struct power_supply_config batt_psy_cfg = {};
 	struct power_supply_config dc_psy_cfg = {};
 
-	if (mach == XIAOMI_MSM8953_MACH_VINCE ||
-	    mach == XIAOMI_MSM8953_MACH_TIFFANY) {
-		smbchg_default_hvdcp_icl_ma = 2500;
-	} else {
-		smbchg_default_hvdcp_icl_ma = 1800;
-	}
+	smbchg_default_hvdcp_icl_ma = 1800;
 
 	if (of_property_read_bool(pdev->dev.of_node, "qcom,external-typec")) {
 		/* read the type power supply name */
