@@ -32,3 +32,8 @@ obj-$(CONFIG_INPUT_KEYCOMBO)	+= keycombo.o
 
 obj-$(CONFIG_RMI4_CORE)		+= rmi4/
 obj-$(CONFIG_INPUT_TOUCHSCREEN)	+= sec_cmd.o
+obj-$(CONFIG_SILEAD_FP_PLATFORM)	+= fingerprint/silead/
+obj-$(CONFIG_CDFINGER_FP)	+= fingerprint/cdfinger/
+obj-$(CONFIG_FOCALTECH_FINGERPRINT)	+= fingerprint/focaltech/
+obj-$(CONFIG_SYSFS_ADM)	+= fingerprint/
+obj-$(CONFIG_EGIS_FINGERPRINT)	+= fingerprint/egis/
