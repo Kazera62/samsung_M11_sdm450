@@ -93,6 +93,9 @@ int smblib_get_iio_channel(struct smb_charger *chg, const char *propname,
 		if (rc != -EPROBE_DEFER)
 			smblib_err(chg, "%s channel unavailable, %d\n",
 							propname, rc);
+		else
+			pr_err_ratelimited("smb5: iio channel '%s' deferred\n",
+							propname);
 		*chan = NULL;
 	}
 

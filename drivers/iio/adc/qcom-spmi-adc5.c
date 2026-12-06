@@ -12,6 +12,7 @@
 #include <linux/kernel.h>
 #include <linux/math64.h>
 #include <linux/module.h>
+#include <linux/ratelimit.h>
 #include <linux/of.h>
 #include <linux/of_address.h>
 #include <linux/platform_device.h>
@@ -1279,7 +1280,7 @@ bool skip_usb_in_wa(struct pmic_revid_data *pmic_rev_id)
 	return false;
 }
 
-static int adc_probe(struct platform_device *pdev)
+static int __adc_probe(struct platform_device *pdev)
 {
 	struct device_node *node = pdev->dev.of_node;
 	struct device_node *revid_dev_node;
@@ -1396,6 +1397,19 @@ static int adc_probe(struct platform_device *pdev)
 					__func__, node->parent->full_name);
 
 	return devm_iio_device_register(dev, indio_dev);
+}
+
+static int adc_probe(struct platform_device *pdev)
+{
+	static DEFINE_RATELIMIT_STATE(rs, 2 * HZ, 1);
+	int ret = __adc_probe(pdev);
+
+	if (ret && __ratelimit(&rs))
+		pr_err("adc5: probe of %s failed rc=%d\n",
+				dev_name(&pdev->dev), ret);
+	else if (!ret)
+		pr_info("adc5: %s registered\n", dev_name(&pdev->dev));
+	return ret;
 }
 
 static struct platform_driver adc_driver = {

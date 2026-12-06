@@ -18,6 +18,7 @@
 #include <linux/regulator/of_regulator.h>
 #include <linux/regulator/machine.h>
 #include <linux/iio/consumer.h>
+#include <linux/ratelimit.h>
 #include <linux/pmic-voter.h>
 #include <linux/usb/typec.h>
 #include "smb5-reg.h"
@@ -787,6 +788,19 @@ static int smb5_parse_sdam(struct smb5 *chip, struct device_node *node)
 	return 0;
 }
 
+static DEFINE_RATELIMIT_STATE(smb5_dt_rs, 2 * HZ, 1);
+
+#define SMB5_DT_STEP(step, call)					\
+	do {								\
+		rc = (call);						\
+		if (rc < 0) {						\
+			if (__ratelimit(&smb5_dt_rs))			\
+				pr_err("parse_dt step '%s' failed rc=%d\n", \
+							step, rc);	\
+			return rc;					\
+		}							\
+	} while (0)
+
 static int smb5_parse_dt(struct smb5 *chip)
 {
 	struct smb_charger *chg = &chip->chg;
@@ -798,25 +812,11 @@ static int smb5_parse_dt(struct smb5 *chip)
 		return -EINVAL;
 	}
 
-	rc = smb5_parse_dt_voltages(chip, node);
-	if (rc < 0)
-		return rc;
-
-	rc = smb5_parse_dt_currents(chip, node);
-	if (rc < 0)
-		return rc;
-
-	rc = smb5_parse_dt_adc_channels(chg);
-	if (rc < 0)
-		return rc;
-
-	rc = smb5_parse_dt_misc(chip, node);
-	if (rc < 0)
-		return rc;
-
-	rc = smb5_parse_sdam(chip, node);
-	if (rc < 0)
-		return rc;
+	SMB5_DT_STEP("voltages", smb5_parse_dt_voltages(chip, node));
+	SMB5_DT_STEP("currents", smb5_parse_dt_currents(chip, node));
+	SMB5_DT_STEP("adc_channels", smb5_parse_dt_adc_channels(chg));
+	SMB5_DT_STEP("misc", smb5_parse_dt_misc(chip, node));
+	SMB5_DT_STEP("sdam", smb5_parse_sdam(chip, node));
 
 	return 0;
 }
