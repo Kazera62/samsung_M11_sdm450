@@ -21,6 +21,11 @@ on:
         required: true
         type: string
         default: NOCTURNE
+      enable_ksu_susfs:
+        description: "Integrate the latest BakaSU and SuSFS"
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -34,6 +39,8 @@ env:
   KERNEL_NAME: "${{ inputs.kernel_name }}"
   KBUILD_BUILD_USER: "Kazera62"
   KBUILD_BUILD_HOST: "github-actions"
+  BAKASU_SETUP: "https://raw.githubusercontent.com/Baka-SU/BakaSU/refs/heads/main/kernel/setup.sh"
+  SUSFS_PATCH_REPO: "https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd.git"
   LLVM_TOOLS: "AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip"
 
 jobs:
@@ -75,6 +82,60 @@ jobs:
           key: ccache-nocturne-419-${{ inputs.clang_profile }}-${{ github.sha }}
           restore-keys: |
             ccache-nocturne-419-${{ inputs.clang_profile }}-
+
+      - name: Integrate latest BakaSU
+        if: ${{ inputs.enable_ksu_susfs }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "$BAKASU_SETUP" | bash -s main
+          test -d KernelSU/kernel
+          echo "BAKASU_COMMIT=$(git -C KernelSU rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
+      - name: Integrate latest SuSFS
+        if: ${{ inputs.enable_ksu_susfs }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/susfs-patches"
+          git clone --depth=1 "$SUSFS_PATCH_REPO" "$src"
+          echo "SUSFS_PATCH_COMMIT=$(git -C "$src" rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
+          patch -p1 --no-backup-if-mismatch < "$src/Patches/Patch/susfs_patch_to_4.19.patch" || true
+          python3 .github/scripts/susfs_4_19_fixups.py .
+
+          unexpected=0
+          while IFS= read -r rej; do
+            case "$rej" in
+              ./kernel/sys.c.rej|./fs/super.c.rej|./fs/proc/cmdline.c.rej|./fs/proc/task_mmu.c.rej|./fs/namespace.c.rej) ;;
+              *) echo "::error::Unresolved SuSFS reject: $rej"; unexpected=1 ;;
+            esac
+          done < <(find . -name '*.rej' -not -path './KernelSU/*')
+          test "$unexpected" = 0
+          find . -name '*.rej' -not -path './KernelSU/*' -delete
+
+          cp "$src/Patches/susfs_inline_hook_patches.sh" .
+          bash susfs_inline_hook_patches.sh ./
+          rm -f susfs_inline_hook_patches.sh
+
+          cfg="arch/arm64/configs/$DEFCONFIG"
+          {
+            echo ""
+            echo "CONFIG_KSU=y"
+            echo "CONFIG_KSU_SUSFS=y"
+            echo "CONFIG_KSU_SUSFS_SUS_PATH=y"
+            echo "CONFIG_KSU_SUSFS_SUS_MOUNT=y"
+            echo "CONFIG_KSU_SUSFS_SUS_KSTAT=y"
+            echo "CONFIG_KSU_SUSFS_SPOOF_UNAME=y"
+            echo "CONFIG_KSU_SUSFS_ENABLE_LOG=y"
+            echo "CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y"
+            echo "CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y"
+            echo "CONFIG_KSU_SUSFS_OPEN_REDIRECT=y"
+            echo "CONFIG_KSU_SUSFS_SUS_MAP=y"
+            echo "CONFIG_DEBUG_KERNEL=y"
+            echo "CONFIG_KALLSYMS=y"
+            echo "CONFIG_KALLSYMS_ALL=y"
+          } >> "$cfg"
 
       - name: Configure kernel
         shell: bash
@@ -179,6 +240,10 @@ jobs:
             echo "| Defconfig | $DEFCONFIG |"
             echo "| Kernel release | $KERNEL_RELEASE |"
             echo "| Build time | $((BUILD_SECONDS / 60)) min |"
+            if [ "${{ inputs.enable_ksu_susfs }}" = "true" ]; then
+              echo "| BakaSU | ${BAKASU_COMMIT} (latest main) |"
+              echo "| SuSFS patches | ${SUSFS_PATCH_COMMIT} (latest mainline) |"
+            fi
             echo "| Image.gz | $(stat -c %s out/arch/arm64/boot/Image.gz) bytes |"
             echo "| Image.gz-dtb | $(stat -c %s out/arch/arm64/boot/Image.gz-dtb) bytes |"
             echo "| ZIP | $ZIP_NAME |"
