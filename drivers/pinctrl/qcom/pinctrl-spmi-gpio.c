@@ -954,7 +954,7 @@ static int pmic_gpio_populate(struct pmic_gpio_state *state,
 	return 0;
 }
 
-static int pmic_gpio_probe(struct platform_device *pdev)
+static int __pmic_gpio_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 	struct pinctrl_pin_desc *pindesc;
@@ -1197,6 +1197,18 @@ static const struct of_device_id pmic_gpio_of_match[] = {
 };
 
 MODULE_DEVICE_TABLE(of, pmic_gpio_of_match);
+
+static int pmic_gpio_probe(struct platform_device *pdev)
+{
+	int ret = __pmic_gpio_probe(pdev);
+
+	if (ret)
+		pr_err_ratelimited("spmi-gpio: probe of %s failed rc=%d\n",
+				dev_name(&pdev->dev), ret);
+	else
+		pr_info("spmi-gpio: %s registered\n", dev_name(&pdev->dev));
+	return ret;
+}
 
 static struct platform_driver pmic_gpio_driver = {
 	.driver = {
