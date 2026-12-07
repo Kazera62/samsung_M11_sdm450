@@ -12,7 +12,7 @@
 	chan@53 {
 		label = "usb_connector_therm";
 		reg = <0x53>;
-		qcom,decimation = <2>;
+		qcom,decimation = <840>;
 		qcom,pre-div-channel-scaling = <0>;
 		qcom,calibration-type = "absolute";
 		qcom,scale-function = <0>;

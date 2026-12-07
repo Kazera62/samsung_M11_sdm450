@@ -3,7 +3,7 @@
 	chan@2a {
 		label = "bat_therm_PU30";
 		reg = <0x2a>;
-		qcom,decimation = <2>;
+		qcom,decimation = <840>;
 		qcom,pre-div-channel-scaling = <0>;
 		qcom,calibration-type = "ratiometric";
 		/* Huaqin add for HS60-37 Configure battery NTC for charging by gaochao at 2019/07/11 start */
