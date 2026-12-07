@@ -809,9 +809,15 @@ static void smb5_dump_dev_state(const char *tag, struct device_node *np)
 	put_device(&pd->dev);
 }
 
+extern int adc5_dbg_probe_calls;
+extern int adc5_dbg_last_ret;
+
 static void smb5_dump_deps(struct device_node *node)
 {
 	struct device_node *np;
+
+	pr_err("smb5-dbg: adc5 probe calls=%d last_ret=%d\n",
+		adc5_dbg_probe_calls, adc5_dbg_last_ret);
 
 	np = of_parse_phandle(node, "io-channels", 0);
 	smb5_dump_dev_state("vadc", np);

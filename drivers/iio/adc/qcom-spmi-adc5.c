@@ -1043,6 +1043,12 @@ static int adc_get_dt_channel_data(struct adc_chip *adc,
 	ret = of_property_read_u32(node, "qcom,decimation", &value);
 	if (!ret) {
 		ret = qcom_adc5_decimation_from_dt(value, data->decimation);
+		/*
+		 * Legacy device trees give the decimation as a table index
+		 * rather than as a ratio; accept those as well.
+		 */
+		if (ret < 0 && value < ADC_DECIMATION_SAMPLES_MAX)
+			ret = value;
 		if (ret < 0) {
 			dev_err(dev, "%02x invalid decimation %d\n",
 				chan, value);
@@ -1399,10 +1405,16 @@ static int __adc_probe(struct platform_device *pdev)
 	return devm_iio_device_register(dev, indio_dev);
 }
 
+int adc5_dbg_probe_calls;
+int adc5_dbg_last_ret;
+
 static int adc_probe(struct platform_device *pdev)
 {
 	static DEFINE_RATELIMIT_STATE(rs, 2 * HZ, 1);
 	int ret = __adc_probe(pdev);
+
+	adc5_dbg_probe_calls++;
+	adc5_dbg_last_ret = ret;
 
 	if (ret && __ratelimit(&rs))
 		pr_err("adc5: probe of %s failed rc=%d\n",
