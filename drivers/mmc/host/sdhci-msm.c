@@ -4425,8 +4425,11 @@ void sdhci_msm_dump_vendor_regs(struct sdhci_host *host)
 		sdhci_msm_dump_fsm_history(host);
 		sdhci_msm_dump_desc_history(host);
 	}
-	/* Debug feature enable not must for iib */
-	sdhci_msm_dump_iib(host);
+	/*
+	 * The IIB history registers sit at offset 0x980, beyond the 0x500
+	 * hc_mem window that the device tree maps, so reading them would
+	 * fault. They are intentionally not dumped here.
+	 */
 
 	/*
 	 * tbsel indicates [2:0] bits and tbsel2 indicates [7:4] bits
