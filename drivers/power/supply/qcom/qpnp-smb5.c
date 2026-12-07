@@ -19,6 +19,7 @@
 #include <linux/regulator/machine.h>
 #include <linux/iio/consumer.h>
 #include <linux/ratelimit.h>
+#include <linux/of_platform.h>
 #include <linux/pmic-voter.h>
 #include <linux/usb/typec.h>
 #include "smb5-reg.h"
@@ -790,13 +791,45 @@ static int smb5_parse_sdam(struct smb5 *chip, struct device_node *node)
 
 static DEFINE_RATELIMIT_STATE(smb5_dt_rs, 2 * HZ, 1);
 
+static void smb5_dump_dev_state(const char *tag, struct device_node *np)
+{
+	struct platform_device *pd;
+
+	if (!np) {
+		pr_err("smb5-dbg: %s node missing\n", tag);
+		return;
+	}
+	pd = of_find_device_by_node(np);
+	if (!pd) {
+		pr_err("smb5-dbg: %s %pOF has no platform device\n", tag, np);
+		return;
+	}
+	pr_err("smb5-dbg: %s %s driver=%s\n", tag, dev_name(&pd->dev),
+		pd->dev.driver ? pd->dev.driver->name : "none");
+	put_device(&pd->dev);
+}
+
+static void smb5_dump_deps(struct device_node *node)
+{
+	struct device_node *np;
+
+	np = of_parse_phandle(node, "io-channels", 0);
+	smb5_dump_dev_state("vadc", np);
+	of_node_put(np);
+
+	for_each_compatible_node(np, NULL, "qcom,spmi-gpio")
+		smb5_dump_dev_state("spmi-gpio", np);
+}
+
 #define SMB5_DT_STEP(step, call)					\
 	do {								\
 		rc = (call);						\
 		if (rc < 0) {						\
-			if (__ratelimit(&smb5_dt_rs))			\
+			if (__ratelimit(&smb5_dt_rs)) {			\
 				pr_err("parse_dt step '%s' failed rc=%d\n", \
 							step, rc);	\
+				smb5_dump_deps(node);			\
+			}						\
 			return rc;					\
 		}							\
 	} while (0)
