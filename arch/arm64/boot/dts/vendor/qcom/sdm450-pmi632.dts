@@ -22,3 +22,17 @@
 	qcom,pmic-id = <0x16 0x25 0x0 0x0>;
 	qcom,pmic-name = "PMI632";
 };
+
+/*
+ * Samsung firmware protects 0x84a00000-0x86800000 (secure apps and
+ * other external regions); the generic layout only reserves from
+ * 0x85b00000, which lets Linux place DMA buffers in protected memory.
+ */
+&other_ext_mem {
+	reg = <0x0 0x84a00000 0x0 0x1e00000>;
+};
+
+&qcom_seecom {
+	reg = <0x84a00000 0x1900000>;
+};
+
