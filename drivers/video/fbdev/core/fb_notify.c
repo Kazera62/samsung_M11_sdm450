@@ -22,6 +22,8 @@ static BLOCKING_NOTIFIER_HEAD(fb_notifier_list);
  */
 int fb_register_client(struct notifier_block *nb)
 {
+	pr_info("fb-nb: register nb=%px call=%pS by %pS\n", nb,
+		nb->notifier_call, __builtin_return_address(0));
 	return blocking_notifier_chain_register(&fb_notifier_list, nb);
 }
 EXPORT_SYMBOL(fb_register_client);
@@ -32,6 +34,8 @@ EXPORT_SYMBOL(fb_register_client);
  */
 int fb_unregister_client(struct notifier_block *nb)
 {
+	pr_info("fb-nb: unregister nb=%px by %pS\n", nb,
+		__builtin_return_address(0));
 	return blocking_notifier_chain_unregister(&fb_notifier_list, nb);
 }
 EXPORT_SYMBOL(fb_unregister_client);
