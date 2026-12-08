@@ -24,15 +24,15 @@ struct fb_nb_rec {
 };
 static struct fb_nb_rec fb_nb_recs[32];
 static int fb_nb_nrecs;
-static bool fb_nb_dumped;
+static int fb_nb_dumps;
 
 static void fb_nb_dump(void)
 {
 	int i;
 
-	if (fb_nb_dumped)
+	if (fb_nb_dumps >= 4)
 		return;
-	fb_nb_dumped = true;
+	fb_nb_dumps++;
 	for (i = 0; i < fb_nb_nrecs; i++) {
 		struct fb_nb_rec *r = &fb_nb_recs[i];
 
@@ -83,7 +83,8 @@ EXPORT_SYMBOL(fb_unregister_client);
  */
 int fb_notifier_call_chain(unsigned long val, void *v)
 {
-	fb_nb_dump();
+	if (val == 0x10)
+		fb_nb_dump();
 	return blocking_notifier_call_chain(&fb_notifier_list, val, v);
 }
 EXPORT_SYMBOL_GPL(fb_notifier_call_chain);
