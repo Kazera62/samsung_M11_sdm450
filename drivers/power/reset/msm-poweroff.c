@@ -600,6 +600,9 @@ static void do_msm_poweroff(void)
 {
 	pr_notice("Powering off the SoC\n");
 
+	/* Warm reset into recovery so the kernel log stays available */
+	do_msm_restart(REBOOT_WARM, "recovery");
+
 	set_dload_mode(0);
 	scm_disable_sdi();
 	qpnp_pon_system_pwr_off(PON_POWER_OFF_SHUTDOWN);
