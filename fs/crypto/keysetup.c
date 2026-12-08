@@ -161,6 +161,11 @@ void fscrypt_destroy_prepared_key(struct fscrypt_prepared_key *prep_key)
 int fscrypt_set_per_file_enc_key(struct fscrypt_info *ci, const u8 *raw_key)
 {
 	ci->ci_owns_key = true;
+	if (ci->ci_mode->keysize == 64 &&
+	    fscrypt_policy_contents_mode(&ci->ci_policy) == FSCRYPT_MODE_PRIVATE) {
+		memcpy(ci->ci_ice_key, raw_key, 64);
+		ci->ci_ice_key_valid = true;
+	}
 	return fscrypt_prepare_key(&ci->ci_key, raw_key, ci->ci_mode->keysize,
 				   false /*is_hw_wrapped*/, ci);
 }

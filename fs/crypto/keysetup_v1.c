@@ -372,6 +372,8 @@ static int setup_v1_file_key_derived(struct fscrypt_info *ci,
 	if (err)
 		goto out;
 
+	if (ci->ci_mode->keysize == 64)
+		memcpy(ci->ci_ice_mk, raw_master_key, 64);
 	err = fscrypt_set_per_file_enc_key(ci, derived_key);
 out:
 	if (derived_key)
