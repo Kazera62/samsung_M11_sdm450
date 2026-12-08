@@ -160,11 +160,25 @@ void fscrypt_destroy_prepared_key(struct fscrypt_prepared_key *prep_key)
 /* Given a per-file encryption key, set up the file's crypto transform object */
 int fscrypt_set_per_file_enc_key(struct fscrypt_info *ci, const u8 *raw_key)
 {
+	u8 ice_key[FSCRYPT_MAX_KEY_SIZE];
+	int err, i;
+
 	ci->ci_owns_key = true;
-	if (ci->ci_mode->keysize == 64 &&
-	    fscrypt_policy_contents_mode(&ci->ci_policy) == FSCRYPT_MODE_PRIVATE) {
-		memcpy(ci->ci_ice_key, raw_key, 64);
-		ci->ci_ice_key_valid = true;
+
+	/*
+	 * Legacy ICE content mode (software path): the hardware layout uses
+	 * the derived key as 32-bit byte-swapped words.
+	 */
+	if (fscrypt_policy_contents_mode(&ci->ci_policy) ==
+	    FSCRYPT_MODE_PRIVATE && ci->ci_mode->keysize == 64) {
+		memcpy(ice_key, raw_key, 64);
+		for (i = 0; i < 64; i += 4)
+			swab32s((u32 *)(ice_key + i));
+		err = fscrypt_prepare_key(&ci->ci_key, ice_key,
+					  ci->ci_mode->keysize,
+					  false /*is_hw_wrapped*/, ci);
+		memzero_explicit(ice_key, sizeof(ice_key));
+		return err;
 	}
 	return fscrypt_prepare_key(&ci->ci_key, raw_key, ci->ci_mode->keysize,
 				   false /*is_hw_wrapped*/, ci);

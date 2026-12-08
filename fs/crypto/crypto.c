@@ -103,6 +103,12 @@ void fscrypt_generate_iv(union fscrypt_iv *iv, u64 lblk_num,
 				lblk_num |= (u64)ci->ci_inode->i_ino << 32;
 			}
 		}
+	} else if (fscrypt_policy_contents_mode(&ci->ci_policy) ==
+		   FSCRYPT_MODE_PRIVATE && ci->ci_mode->keysize == 64 &&
+		   ci->ci_inode->i_sb->s_type->name &&
+		   !strcmp(ci->ci_inode->i_sb->s_type->name, "f2fs")) {
+		/* Legacy ICE content mode without inline crypto */
+		lblk_num = (u32)lblk_num | ((u64)ci->ci_inode->i_ino << 32);
 	} else if (flags & FSCRYPT_POLICY_FLAG_IV_INO_LBLK_64) {
 		WARN_ON_ONCE(lblk_num > U32_MAX);
 		WARN_ON_ONCE(ci->ci_inode->i_ino > U32_MAX);
@@ -256,117 +262,6 @@ int fscrypt_encrypt_block_inplace(const struct inode *inode, struct page *page,
 }
 EXPORT_SYMBOL(fscrypt_encrypt_block_inplace);
 
-
-/*
- * Legacy ICE content-mode probe: when a page of an ICE-mode inode does not
- * decrypt to plausible data, report which key/IV layout does.
- */
-static atomic_t fscrypt_ice_probes = ATOMIC_INIT(0);
-
-static unsigned int ice_plain_score(const u8 *b, unsigned int n)
-{
-	unsigned int i, ok = 0;
-
-	for (i = 0; i < n; i++)
-		if (b[i] == 0 || b[i] == '\n' || b[i] == '\t' || b[i] == '\r' ||
-		    (b[i] >= 0x20 && b[i] < 0x7f))
-			ok++;
-	return ok * 100 / n;
-}
-
-static void ice_key_variant(u8 *dst, const u8 *src, int v)
-{
-	int i;
-
-	memcpy(dst, src, 64);
-	if (v & 1) {
-		memcpy(dst, src + 32, 32);
-		memcpy(dst + 32, src, 32);
-	}
-	if (v & 2)
-		for (i = 0; i < 64; i += 4)
-			swab32s((u32 *)(dst + i));
-}
-
-static void fscrypt_ice_probe(const struct inode *inode, u64 lblk,
-			      const u8 *cipher, const u8 *plain)
-{
-	struct fscrypt_info *ci = inode->i_crypt_info;
-	struct crypto_skcipher *tfm;
-	u8 *buf, key[64];
-	int ks, iv_v, mk, k;
-	unsigned int base = ice_plain_score(plain, PAGE_SIZE);
-
-	if (base >= 70)
-		return;
-	if (atomic_inc_return(&fscrypt_ice_probes) > 12)
-		return;
-
-	pr_info("ice-probe: ino=%lu lblk=%llu baseline=%u%%\n",
-		inode->i_ino, lblk, base);
-
-	buf = kmalloc(PAGE_SIZE, GFP_NOFS);
-	tfm = crypto_alloc_skcipher("xts(aes)", 0, 0);
-	if (!buf || IS_ERR(tfm))
-		goto out;
-
-	for (mk = 0; mk < 2; mk++) {
-		for (ks = 0; ks < 4; ks++) {
-			ice_key_variant(key, mk ? ci->ci_ice_mk : ci->ci_ice_key, ks);
-			if (crypto_skcipher_setkey(tfm, key, 64))
-				continue;
-			for (iv_v = 0; iv_v < 4; iv_v++) {
-				unsigned int units = iv_v == 1 ? 8 : 1;
-				unsigned int sz = PAGE_SIZE / units;
-				int err = 0;
-
-				memcpy(buf, cipher, PAGE_SIZE);
-				for (k = 0; k < units && !err; k++) {
-					struct skcipher_request *req;
-					struct scatterlist sg;
-					DECLARE_CRYPTO_WAIT(wait);
-					union fscrypt_iv iv;
-
-					memset(&iv, 0, sizeof(iv));
-					if (iv_v == 0)
-						iv.lblk_num = cpu_to_le64(lblk);
-					else if (iv_v == 1)
-						iv.lblk_num = cpu_to_le64(lblk * 8 + k);
-					else if (iv_v == 2)
-						iv.lblk_num = cpu_to_le64(lblk |
-							((u64)inode->i_ino << 32));
-					else
-						*(__be64 *)(((u8 *)&iv) + 8) =
-							cpu_to_be64(lblk);
-
-					req = skcipher_request_alloc(tfm, GFP_NOFS);
-					if (!req) {
-						err = -ENOMEM;
-						break;
-					}
-					skcipher_request_set_callback(req,
-						CRYPTO_TFM_REQ_MAY_BACKLOG |
-						CRYPTO_TFM_REQ_MAY_SLEEP,
-						crypto_req_done, &wait);
-					sg_init_one(&sg, buf + k * sz, sz);
-					skcipher_request_set_crypt(req, &sg, &sg, sz, &iv);
-					err = crypto_wait_req(
-						crypto_skcipher_decrypt(req), &wait);
-					skcipher_request_free(req);
-				}
-				if (!err)
-					pr_info("ice-probe: key=%s ks=%d iv=%d score=%u%%\n",
-						mk ? "master" : "derived", ks,
-						iv_v, ice_plain_score(buf, PAGE_SIZE));
-			}
-		}
-	}
-out:
-	if (!IS_ERR_OR_NULL(tfm))
-		crypto_free_skcipher(tfm);
-	kfree(buf);
-}
-
 /**
  * fscrypt_decrypt_pagecache_blocks() - Decrypt filesystem blocks in a
  *					pagecache page
@@ -400,20 +295,6 @@ int fscrypt_decrypt_pagecache_blocks(struct page *page, unsigned int len,
 
 	if (WARN_ON_ONCE(len <= 0 || !IS_ALIGNED(len | offs, blocksize)))
 		return -EINVAL;
-
-	if (inode->i_crypt_info->ci_ice_key_valid && len == PAGE_SIZE &&
-	    blocksize == PAGE_SIZE &&
-	    atomic_read(&fscrypt_ice_probes) <= 12) {
-		u8 *copy = kmemdup(page_address(page), PAGE_SIZE, GFP_NOFS);
-
-		err = fscrypt_crypt_block(inode, FS_DECRYPT, lblk_num, page,
-					  page, blocksize, 0, GFP_NOFS);
-		if (!err && copy)
-			fscrypt_ice_probe(inode, lblk_num, copy,
-					  page_address(page));
-		kfree(copy);
-		return err;
-	}
 
 	for (i = offs; i < offs + len; i += blocksize, lblk_num++) {
 		err = fscrypt_crypt_block(inode, FS_DECRYPT, lblk_num, page,

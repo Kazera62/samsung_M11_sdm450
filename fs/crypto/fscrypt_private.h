@@ -197,11 +197,6 @@ struct fscrypt_info {
 	/* True if the key should be freed when this fscrypt_info is freed */
 	bool ci_owns_key;
 
-	/* Legacy ICE content-mode key material (derived and master) */
-	u8 ci_ice_key[64];
-	u8 ci_ice_mk[64];
-	bool ci_ice_key_valid;
-
 #ifdef CONFIG_FS_ENCRYPTION_INLINE_CRYPT
 	/*
 	 * True if this inode will use inline encryption (blk-crypto) instead of
