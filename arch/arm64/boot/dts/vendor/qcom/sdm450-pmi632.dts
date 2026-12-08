@@ -36,3 +36,15 @@
 	reg = <0x84a00000 0x1900000>;
 };
 
+/*
+ * The userdata partition uses hardware inline encryption (fileencryption=ice),
+ * which is provided through the CQHCI crypto engine, so run the eMMC host as
+ * a CQE host and map the ICE registers for it.
+ */
+&sdhc_1 {
+	compatible = "qcom,sdhci-msm", "qcom,sdhci-msm-cqe";
+	reg = <0x7824900 0x500>, <0x7824000 0x800>, <0x7824e00 0x200>,
+		<0x7803000 0x8000>, <0x0119d000 0x4>;
+	reg-names = "hc_mem", "core_mem", "cqhci_mem", "cqhci_ice",
+		"tlmm_mem";
+};
