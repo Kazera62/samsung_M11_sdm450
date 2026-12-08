@@ -935,6 +935,7 @@ static int etspi_remove(struct platform_device *pdev)
 
 static int etspi_probe(struct platform_device *pdev)
 {
+	bool fb_registered = false;
 	struct device *dev = &pdev->dev;
 	struct etspi_data *etspi;
 	int status = 0;
@@ -972,6 +973,7 @@ static int etspi_probe(struct platform_device *pdev)
 	if (status){
 		pr_err(" register fb failed, retval=%d\n", status);
 	}
+	fb_registered = !status;
 /* HS70 code for HS70-861 by chenlei at 2019/11/20 end */	
 	/* device tree call */
 	if (pdev->dev.of_node) {
@@ -1115,6 +1117,8 @@ etspi_probe_failed:
 
 etspi_probe_platformInit_failed:
 etspi_probe_parse_dt_failed:
+	if (fb_registered)
+		fb_unregister_client(&etspi->notifier);
 	kfree(etspi);
 	pr_err("%s is failed\n", __func__);
 #if EGIS_NAVI_INPUT
