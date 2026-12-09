@@ -1193,7 +1193,6 @@ static int dwc3_core_get_phy(struct dwc3 *dwc)
 		if (ret == -ENXIO || ret == -ENODEV) {
 			dwc->usb2_phy = NULL;
 		} else if (ret == -EPROBE_DEFER) {
-			dev_err_ratelimited(dev, "usb2_phy deferred\n");
 			return ret;
 		} else {
 			dev_err(dev, "no usb2 phy configured\n");
@@ -1206,7 +1205,6 @@ static int dwc3_core_get_phy(struct dwc3 *dwc)
 		if (ret == -ENXIO || ret == -ENODEV) {
 			dwc->usb3_phy = NULL;
 		} else if (ret == -EPROBE_DEFER) {
-			dev_err_ratelimited(dev, "usb3_phy deferred\n");
 			return ret;
 		} else {
 			dev_err(dev, "no usb3 phy configured\n");
@@ -1220,7 +1218,6 @@ static int dwc3_core_get_phy(struct dwc3 *dwc)
 		if (ret == -ENOSYS || ret == -ENODEV) {
 			dwc->usb2_generic_phy = NULL;
 		} else if (ret == -EPROBE_DEFER) {
-			dev_err_ratelimited(dev, "usb2_generic_phy deferred\n");
 			return ret;
 		} else {
 			dev_err(dev, "no usb2 phy configured\n");
@@ -1234,7 +1231,6 @@ static int dwc3_core_get_phy(struct dwc3 *dwc)
 		if (ret == -ENOSYS || ret == -ENODEV) {
 			dwc->usb3_generic_phy = NULL;
 		} else if (ret == -EPROBE_DEFER) {
-			dev_err_ratelimited(dev, "usb3_generic_phy deferred\n");
 			return ret;
 		} else {
 			dev_err(dev, "no usb3 phy configured\n");

@@ -513,12 +513,8 @@ re_probe:
 
 	/* If using pinctrl, bind pins now before probing */
 	ret = pinctrl_bind_pins(dev);
-	if (ret) {
-		if (ret == -EPROBE_DEFER && strstr(dev_name(dev), "vadc"))
-			pr_err_ratelimited("%s: pinctrl bind deferred\n",
-					dev_name(dev));
+	if (ret)
 		goto pinctrl_bind_failed;
-	}
 
 	ret = dma_configure(dev);
 	if (ret)

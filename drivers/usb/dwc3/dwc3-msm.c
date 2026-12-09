@@ -4378,7 +4378,6 @@ static int dwc3_otg_start_host(struct dwc3_msm *mdwc, int on)
 					"vbus_dwc3");
 		if (PTR_ERR(mdwc->vbus_reg) == -EPROBE_DEFER) {
 			/* regulators may not be ready, so retry again later */
-			dev_err_ratelimited(mdwc->dev, "vbus_dwc3 regulator deferred\n");
 			mdwc->vbus_reg = NULL;
 			return -EPROBE_DEFER;
 		}

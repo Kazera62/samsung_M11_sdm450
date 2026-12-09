@@ -18,8 +18,6 @@
 #include <linux/regulator/of_regulator.h>
 #include <linux/regulator/machine.h>
 #include <linux/iio/consumer.h>
-#include <linux/ratelimit.h>
-#include <linux/of_platform.h>
 #include <linux/pmic-voter.h>
 #include <linux/usb/typec.h>
 #include "smb5-reg.h"
@@ -789,57 +787,6 @@ static int smb5_parse_sdam(struct smb5 *chip, struct device_node *node)
 	return 0;
 }
 
-static DEFINE_RATELIMIT_STATE(smb5_dt_rs, 2 * HZ, 1);
-
-static void smb5_dump_dev_state(const char *tag, struct device_node *np)
-{
-	struct platform_device *pd;
-
-	if (!np) {
-		pr_err("smb5-dbg: %s node missing\n", tag);
-		return;
-	}
-	pd = of_find_device_by_node(np);
-	if (!pd) {
-		pr_err("smb5-dbg: %s %pOF has no platform device\n", tag, np);
-		return;
-	}
-	pr_err("smb5-dbg: %s %s driver=%s\n", tag, dev_name(&pd->dev),
-		pd->dev.driver ? pd->dev.driver->name : "none");
-	put_device(&pd->dev);
-}
-
-extern int adc5_dbg_probe_calls;
-extern int adc5_dbg_last_ret;
-
-static void smb5_dump_deps(struct device_node *node)
-{
-	struct device_node *np;
-
-	pr_err("smb5-dbg: adc5 probe calls=%d last_ret=%d\n",
-		adc5_dbg_probe_calls, adc5_dbg_last_ret);
-
-	np = of_parse_phandle(node, "io-channels", 0);
-	smb5_dump_dev_state("vadc", np);
-	of_node_put(np);
-
-	for_each_compatible_node(np, NULL, "qcom,spmi-gpio")
-		smb5_dump_dev_state("spmi-gpio", np);
-}
-
-#define SMB5_DT_STEP(step, call)					\
-	do {								\
-		rc = (call);						\
-		if (rc < 0) {						\
-			if (__ratelimit(&smb5_dt_rs)) {			\
-				pr_err("parse_dt step '%s' failed rc=%d\n", \
-							step, rc);	\
-				smb5_dump_deps(node);			\
-			}						\
-			return rc;					\
-		}							\
-	} while (0)
-
 static int smb5_parse_dt(struct smb5 *chip)
 {
 	struct smb_charger *chg = &chip->chg;
@@ -851,11 +798,25 @@ static int smb5_parse_dt(struct smb5 *chip)
 		return -EINVAL;
 	}
 
-	SMB5_DT_STEP("voltages", smb5_parse_dt_voltages(chip, node));
-	SMB5_DT_STEP("currents", smb5_parse_dt_currents(chip, node));
-	SMB5_DT_STEP("adc_channels", smb5_parse_dt_adc_channels(chg));
-	SMB5_DT_STEP("misc", smb5_parse_dt_misc(chip, node));
-	SMB5_DT_STEP("sdam", smb5_parse_sdam(chip, node));
+	rc = smb5_parse_dt_voltages(chip, node);
+	if (rc < 0)
+		return rc;
+
+	rc = smb5_parse_dt_currents(chip, node);
+	if (rc < 0)
+		return rc;
+
+	rc = smb5_parse_dt_adc_channels(chg);
+	if (rc < 0)
+		return rc;
+
+	rc = smb5_parse_dt_misc(chip, node);
+	if (rc < 0)
+		return rc;
+
+	rc = smb5_parse_sdam(chip, node);
+	if (rc < 0)
+		return rc;
 
 	return 0;
 }
