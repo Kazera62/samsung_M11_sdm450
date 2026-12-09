@@ -49,8 +49,28 @@
 		< 600000000   7 >;  /* Turbo     */
 };
 
+/* GPU OPP table: devfreq needs it to scale the Adreno clock */
+&soc {
+	gpu_opp_table: gpu-opp-table {
+		compatible = "operating-points-v2";
+
+		opp-600000000 { opp-hz = /bits/ 64 <600000000>; };
+		opp-560000000 { opp-hz = /bits/ 64 <560000000>; };
+		opp-510000000 { opp-hz = /bits/ 64 <510000000>; };
+		opp-400000000 { opp-hz = /bits/ 64 <400000000>; };
+		opp-320000000 { opp-hz = /bits/ 64 <320000000>; };
+		opp-216000000 { opp-hz = /bits/ 64 <216000000>; };
+		opp-133300000 { opp-hz = /bits/ 64 <133300000>; };
+	};
+};
+
+&msm_bus {
+	operating-points-v2 = <&gpu_opp_table>;
+};
+
 /* GPU Overrides*/
 &msm_gpu {
+	operating-points-v2 = <&gpu_opp_table>;
 
 	/delete-node/qcom,gpu-pwrlevels;
 

@@ -327,6 +327,10 @@ static long smd_pkt_ioctl(struct file *file, unsigned int cmd,
 	case TIOCMBIC:
 		ret = smd_pkt_tiocmset(smd_pkt_devp, cmd, arg);
 		break;
+	case TCFLSH:
+		/* tty-style flush issued by the BT HAL: nothing to flush */
+		ret = 0;
+		break;
 	case SMD_PKT_IOCTL_QUEUE_RX_INTENT:
 		/* Return success to not break userspace client logic */
 		ret = 0;
