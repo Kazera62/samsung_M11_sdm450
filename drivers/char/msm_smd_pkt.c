@@ -327,6 +327,22 @@ static long smd_pkt_ioctl(struct file *file, unsigned int cmd,
 	case TIOCMBIC:
 		ret = smd_pkt_tiocmset(smd_pkt_devp, cmd, arg);
 		break;
+	case TCGETS: {
+		/* tty-style attribute query from the BT HAL: report a raw 8N1 port */
+		struct termios t;
+
+		memset(&t, 0, sizeof(t));
+		t.c_cflag = CS8 | CREAD | CLOCAL;
+		ret = copy_to_user((void __user *)arg, &t, sizeof(t)) ?
+								-EFAULT : 0;
+		break;
+	}
+	case TCSETS:
+	case TCSETSW:
+	case TCSETSF:
+		/* attributes are meaningless on a packet channel */
+		ret = 0;
+		break;
 	case TCFLSH:
 		/* tty-style flush issued by the BT HAL: nothing to flush */
 		ret = 0;
