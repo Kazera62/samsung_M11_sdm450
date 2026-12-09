@@ -1113,6 +1113,15 @@ static int adc_get_dt_channel_data(struct adc_chip *adc,
 	else
 		prop->cal_method = ADC_ABSOLUTE_CAL;
 
+	/* Legacy device trees describe the calibration and scaling by name. */
+	ret = of_property_read_string(node, "qcom,calibration-type", &value_str);
+	if (!ret && !strcasecmp(value_str, "ratiometric"))
+		prop->cal_method = ADC_RATIOMETRIC_CAL;
+
+	ret = of_property_read_u32(node, "qcom,scale-function", &value);
+	if (!ret && value == 27)
+		prop->lut_index = 2;	/* B3435 battery NTC with 30k pull-up */
+
 	/*
 	 * Default to using timer calibration. Using a fresh calibration value
 	 * for every conversion will increase the overall time for a request.
