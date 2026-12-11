@@ -22,6 +22,10 @@ ccflags-y += $(DISABLE_LTO)
 
 # Force -O2 to avoid libgcc dependencies
 CFLAGS_REMOVE_vgettimeofday.o = -pg -Os
+
+# Legacy GNU assembler rejects newer Clang DWARF .file directives.
+# The vDSO object does not need debug info for the kernel to function.
+CFLAGS_REMOVE_vgettimeofday.o += -g
 CFLAGS_vgettimeofday.o = -O2 -fPIC
 ifneq ($(cc-name),clang)
 CFLAGS_vgettimeofday.o += -mcmodel=tiny
