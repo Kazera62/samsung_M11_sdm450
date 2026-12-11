@@ -42,34 +42,49 @@ grep -q 'CL_COPY_MNT_NS BIT(25)' fs/namespace.c || {
   exit 1
 }
 
-# Explicitly disable SUSFS options whose kernel-API hunks are not ported.
-sed -i -E '/^(# )?CONFIG_KSU_SUSFS_SUS_KSTAT(=| is not set$)/d' "$config"
-sed -i -E '/^(# )?CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG(=| is not set$)/d' "$config"
-sed -i -E '/^(# )?CONFIG_KSU_SUSFS_OPEN_REDIRECT(=| is not set$)/d' "$config"
-sed -i -E '/^(# )?CONFIG_KSU_SUSFS_SUS_MAP(=| is not set$)/d' "$config"
-sed -i -E '/^(# )?CONFIG_KSU_MANUAL_HOOK(=| is not set$)/d' "$config"
-cat >> "$config" <<'EOF'
-# CONFIG_KSU_SUSFS_SUS_KSTAT is not set
-# CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG is not set
-# CONFIG_KSU_SUSFS_OPEN_REDIRECT is not set
-# CONFIG_KSU_SUSFS_SUS_MAP is not set
-# CONFIG_KSU_MANUAL_HOOK is not set
-EOF
+# The ported hunks must be in place for the optional features.
+grep -q 'susfs_sus_kstat_spoof_generic_fillattr' fs/stat.c || {
+  echo "::error::SUSFS kstat spoofing hunk is missing from fs/stat.c."
+  exit 1
+}
+grep -q 'susfs_spoof_cmdline_or_bootconfig' fs/proc/cmdline.c || {
+  echo "::error::SUSFS cmdline spoofing hunk is missing from fs/proc/cmdline.c."
+  exit 1
+}
+grep -q 'susfs_open_redirect_spoof_show_map_vma_srcu' fs/proc/task_mmu.c || {
+  echo "::error::SUSFS open-redirect maps hunk is missing from fs/proc/task_mmu.c."
+  exit 1
+}
 
-for symbol in CONFIG_KSU=y CONFIG_KSU_SUSFS=y CONFIG_KSU_SUSFS_SUS_PATH=y CONFIG_KSU_SUSFS_SUS_MOUNT=y; do
+# Enable every SUSFS feature that the KernelSU Kconfig offers. The framework may append
+# a bare symbol without a value, which Kconfig ignores, so rewrite each one explicitly.
+kconfig="drivers/kernelsu/Kconfig"
+for feature in SUS_PATH SUS_MOUNT SUS_KSTAT SPOOF_UNAME ENABLE_LOG HIDE_KSU_SUSFS_SYMBOLS \
+               SPOOF_CMDLINE_OR_BOOTCONFIG OPEN_REDIRECT SUS_MAP PRIORITY_UID_FILTER; do
+  if grep -q "^config KSU_SUSFS_${feature}\$" "$kconfig"; then
+    sed -i -E "/^(# )?CONFIG_KSU_SUSFS_${feature}(=| is not set\$|\$)/d" "$config"
+    echo "CONFIG_KSU_SUSFS_${feature}=y" >> "$config"
+  else
+    echo "::warning::$kconfig does not offer KSU_SUSFS_${feature}; skipped."
+  fi
+done
+
+# Manual hooks conflict with the SUSFS inline hooks.
+sed -i -E '/^(# )?CONFIG_KSU_MANUAL_HOOK(=| is not set$)/d' "$config"
+echo '# CONFIG_KSU_MANUAL_HOOK is not set' >> "$config"
+
+for symbol in CONFIG_KSU=y CONFIG_KSU_SUSFS=y CONFIG_KSU_SUSFS_SUS_PATH=y CONFIG_KSU_SUSFS_SUS_MOUNT=y \
+              CONFIG_KSU_SUSFS_SUS_KSTAT=y CONFIG_KSU_SUSFS_SUS_MAP=y CONFIG_KSU_SUSFS_OPEN_REDIRECT=y \
+              CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y; do
   grep -qx "$symbol" "$config" || {
     echo "::error::Required SUSFS config missing: $symbol"
     exit 1
   }
 done
-if grep -qE '^CONFIG_KSU_SUSFS_(SUS_KSTAT|SPOOF_CMDLINE_OR_BOOTCONFIG|OPEN_REDIRECT|SUS_MAP)=y$' "$config"; then
-  echo "::error::An unported optional SUSFS feature was enabled."
-  exit 1
-fi
 if grep -q '^CONFIG_KSU_MANUAL_HOOK=y$' "$config"; then
   echo "::error::Manual hooks conflict with SUSFS inline hooks."
   exit 1
 fi
 python3 "$SCRIPT_DIR/susfs-validate.py"
 
-echo "SUSFS core validated: path/mount hiding enabled; unported optional features disabled."
+echo "SUSFS validated: all SUSFS features enabled."
