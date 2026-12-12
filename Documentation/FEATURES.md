@@ -147,12 +147,18 @@ Relevant defconfig options:
 - `CONFIG_CPU_BOOST=y`
 - `CONFIG_CPU_FREQ_GOV_PERFORMANCE=y` (available for manual selection)
 - `CONFIG_CPU_FREQ_GOV_BLU_ACTIVE=y` (default governor, `CONFIG_CPU_FREQ_DEFAULT_GOV_BLU_ACTIVE=y`) and `CONFIG_CPU_FREQ_GOV_ZZMOOVE=y` (see [below](#blu_active-and-zzmoove-governors))
-- `schedutil` is disabled (`CONFIG_CPU_FREQ_GOV_SCHEDUTIL` is not set)
-- `ondemand`, `conservative`, `userspace` and `powersave` are disabled; `interactive` was already disabled
+- `CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y` and `CONFIG_CPU_FREQ_GOV_POWERSAVE=y` (available at runtime, and selectable as the default governor at build time)
+- `ondemand`, `conservative` and `userspace` are disabled; `interactive` was already disabled
 - `CONFIG_DEVFREQ_BOOST=y`
 - `CONFIG_QCOM_DEVFREQ_DEVBW=y`
 
-`blu_active` is the kernel default. GitHub Actions can override it for a build when explicitly requested. The `performance` governor remains available for manual testing, but is not recommended as the sustained default because it requests the maximum policy frequency. See [BUILD.md](BUILD.md).
+`blu_active` is the kernel default. GitHub Actions can override it for a build with the `cpu_default_governor` input: `performance`, `blu_active`, `zzmoove`, `schedutil` or `powersave`. Every enabled governor can also be switched at runtime through `scaling_governor`.
+
+- `schedutil` scales frequency from the scheduler's utilization signal.
+- `powersave` holds each policy at its minimum frequency.
+- `performance` requests the maximum policy frequency, so it is not recommended as the sustained default.
+
+See [BUILD.md](BUILD.md).
 
 ## blu_active and zzmoove governors
 

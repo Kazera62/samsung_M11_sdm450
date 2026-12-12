@@ -50,7 +50,7 @@ fi
 # Re-apply CPU governor and timer choices to the final output config
 # after defconfig and any optional config merges.
 case "$CPU_DEFAULT_GOVERNOR" in
-  performance|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+  performance|blu_active|zzmoove|schedutil|powersave) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
   *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
 esac
 sed -i -E '/^(CONFIG_CPU_FREQ_DEFAULT_GOV_(PERFORMANCE|POWERSAVE|USERSPACE|ONDEMAND|CONSERVATIVE|INTERACTIVE|SCHEDUTIL|BLU_ACTIVE|ZZMOOVE)=y|# CONFIG_CPU_FREQ_DEFAULT_GOV_(PERFORMANCE|POWERSAVE|USERSPACE|ONDEMAND|CONSERVATIVE|INTERACTIVE|SCHEDUTIL|BLU_ACTIVE|ZZMOOVE) is not set)$/d' "$config"
@@ -75,7 +75,7 @@ require_config() {
 }
 
 case "$CPU_DEFAULT_GOVERNOR" in
-  performance|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+  performance|blu_active|zzmoove|schedutil|powersave) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
   *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
 esac
 require_config "CONFIG_CPU_FREQ_GOV_$cpu_gov_upper=y"

@@ -45,6 +45,8 @@ on:
           - performance
           - blu_active
           - zzmoove
+          - schedutil
+          - powersave
       io_default_scheduler:
         description: "Block I/O scheduler"
         required: true
@@ -370,6 +372,8 @@ jobs:
               "performance": "PERFORMANCE",
               "blu_active": "BLU_ACTIVE",
               "zzmoove": "ZZMOOVE",
+              "schedutil": "SCHEDUTIL",
+              "powersave": "POWERSAVE",
           }
           governor = os.environ.get("CPU_DEFAULT_GOVERNOR", "")
           if governor not in governor_map:
@@ -634,7 +638,7 @@ jobs:
           }
 
           case "$CPU_DEFAULT_GOVERNOR" in
-            performance|blu_active|zzmoove) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+            performance|blu_active|zzmoove|schedutil|powersave) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
             *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
           esac
 
