@@ -56,6 +56,32 @@ echo "256 240 220" > kcal
 - `kcal_invert` is not provided.
 - Value ranges follow the upstream KCAL interface.
 
+## Sound control
+
+- Source: `techpack/audio/asoc/codecs/sdm660_cdc/msm-digital-cdc-legacy.c`. Config: `CONFIG_SOUND_CONTROL=y` in `techpack/audio/config/sdm450auto.conf`.
+- Adjusts the digital gain of the internal audio codec.
+- Sysfs directory: `/sys/kernel/sound_control/`.
+
+| Node | Values | Default | Effect |
+|---|---|---|---|
+| `headphone_gain` | `L R`, each -84 to 20 | codec default | Digital gain of the left and right headphone channels (RX1, RX2) |
+| `mic_gain` | -10 to 20 | codec default | Digital gain of microphone decimators 1 and 2 (TX1, TX2) |
+| `speaker_gain` | -10 to 20 | codec default | Digital gain of the speaker path (RX3) |
+
+```sh
+cd /sys/kernel/sound_control
+echo "4 4" > headphone_gain
+echo 6 > mic_gain
+```
+
+### Behavior
+
+- Reading a node returns the current register values: two numbers for `headphone_gain`, one for the others.
+- A value outside the accepted range resets that gain to `0`. Input that is not a number is rejected with `EINVAL`.
+- The nodes are available once the codec has registered; before that, reads and writes return `ENODEV`.
+- Settings are not saved across reboots.
+- While sound control is enabled, the mixer controls `DEC1 Volume`, `DEC2 Volume`, `RX1 Digital Volume`, `RX2 Digital Volume` and `RX3 Digital Volume` are not registered, so the audio HAL does not change these gains through ALSA.
+
 ## Maple I/O scheduler
 
 - Source: `block/maple-iosched.c`. Kconfig: `CONFIG_IOSCHED_MAPLE=y`.
