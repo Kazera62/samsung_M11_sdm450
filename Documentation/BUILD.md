@@ -24,10 +24,12 @@ The result is an AnyKernel3 ZIP uploaded as an artifact (and sent to Telegram if
 
 | Input | Default | Options |
 |---|---|---|
-| `root` | `Non-root` | Non-root, BakaSU without SUSFS, BakaSU + SUSFS |
+| `root` | `both` | Non-root, BakaSU + SUSFS, both |
 | `enable_nethunter` | `false` | true / false |
 
 BakaSU and SUSFS are always fetched at their latest version.
+
+With `both`, the Non-root and the BakaSU + SUSFS kernels are built as two parallel jobs and put into one ZIP. The installer asks which kernel to flash: **Volume Up** installs Non-root, **Volume Down** installs BakaSU + SUSFS. The installer waits until a volume key is pressed. A ZIP with a single variant installs it without asking.
 
 ### Kernel defaults
 
@@ -52,7 +54,8 @@ BakaSU and SUSFS are always fetched at their latest version.
 6. Applies the selected kernel defaults.
 7. Compiles with `a11q_open_defconfig`.
 8. Verifies governor, timer tick, NetHunter, and the Image and DTB output.
-9. Packages AnyKernel3, validates the ZIP, uploads the artifact and sends it to Telegram.
+9. Packages one ZIP per variant, then uploads its `Image.gz-dtb` for the packaging job.
+10. The packaging job puts `Image.gz-dtb.nonroot` and/or `Image.gz-dtb.root` into one AnyKernel3 ZIP named `<kernel_name>.zip` (only `META-INF`, `tools`, `anykernel.sh`, `LICENSE`, `README.md`, `dtb` when present, and the images), validates it, uploads it as an artifact and sends it to Telegram.
 
 ## Toolchains
 

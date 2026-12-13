@@ -23,14 +23,14 @@ on:
           - ZyC Clang 12.0.1
           - Proton Clang
       root:
-        description: "Root implementation"
+        description: "Build variant: Non-root, BakaSU + SUSFS, or both in one ZIP (chosen at install)"
         required: true
         type: choice
-        default: Non-root
+        default: both
         options:
           - Non-root
-          - BakaSU without SUSFS
           - BakaSU + SUSFS
+          - both
       enable_nethunter:
         description: "Enable NetHunter Wi-Fi injection, HID gadget, and USB Wi-Fi drivers"
         required: true
@@ -115,7 +115,6 @@ env:
   KERNEL_NAME: "${{ inputs.kernel_name }}"
   # The workflow's selected Git ref is also the kernel source branch.
   KERNEL_BRANCH: "${{ github.ref_name }}"
-  ROOT_NAME: "${{ inputs.root }}"
   ENABLE_NETHUNTER: "${{ inputs.enable_nethunter && 'true' || 'false' }}"
   SEND_ZIP_TO_TELEGRAM: "${{ inputs.send_zip_to_telegram && 'true' || 'false' }}"
   ENABLE_PERFORMANCE_TUNING: "${{ inputs.enable_performance_tuning && 'true' || 'false' }}"
@@ -143,16 +142,12 @@ env:
 
   DEFCONFIG_NAME: "a11q_open_defconfig"
 
-  # Follow the latest BakaSU main branch for both BakaSU root modes.
-  KERNELSU_AUTO_GET: "${{ inputs.root != 'Non-root' && 'true' || 'false' }}"
+  # Follow the latest BakaSU main branch for the root variant.
   KERNELSU_AUTO_FORK: "bakasu"
   KERNELSU_SOURCE: ""
   KERNELSU_BRANCH: "main"
   KERNELSU_METHOD: "shell"
-  SUSFS_ENABLE: "${{ inputs.root == 'BakaSU + SUSFS' && 'true' || 'false' }}"
   SUSFS_FIXED: "false"
-  # Non-empty selector activates the inline Samsung Linux 4.9 compatibility adjustment.
-  SUSFS_PATCH_FIXED: "${{ inputs.root == 'BakaSU + SUSFS' && 'inline_samsung_49_compat' || '' }}"
 
   # Always use the user's own AnyKernel3 repository.
   AK3_SOURCE: "https://github.com/Kazera62/AnyKernel3.git"
@@ -168,16 +163,27 @@ env:
 
 jobs:
   build:
-    name: Samsung Galaxy M11 / A11 (SDM450)
+    name: "🚀 Build ${{ matrix.variant }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(inputs.root == 'both' && '["nonroot","root"]' || inputs.root == 'Non-root' && '["nonroot"]' || '["root"]') }}
     env:
+      VARIANT: "${{ matrix.variant }}"
+      ROOT_NAME: "${{ matrix.variant == 'root' && 'BakaSU + SUSFS' || 'Non-root' }}"
+      KERNELSU_AUTO_GET: "${{ matrix.variant == 'root' && 'true' || 'false' }}"
+      SUSFS_ENABLE: "${{ matrix.variant == 'root' && 'true' || 'false' }}"
+      # Non-empty selector activates the inline Samsung Linux 4.9 compatibility adjustment.
+      SUSFS_PATCH_FIXED: "${{ matrix.variant == 'root' && 'inline_samsung_49_compat' || '' }}"
       CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
       CCACHE_NOHASHDIR: "true"
       CCACHE_HARDLINK: "true"
 
     steps:
-      - name: Validate build inputs
+
+      - name: "✅ Validate build inputs"
         shell: bash
         run: |
           set -euo pipefail
@@ -192,7 +198,7 @@ jobs:
           printf 'Kernel: %s\nBranch: %s\nRoot: %s\n' \
             "$KERNEL_NAME" "$KERNEL_BRANCH" "$ROOT_NAME"
 
-      - name: Checkout NonGKI build framework
+      - name: "📥 Checkout NonGKI build framework"
         uses: actions/checkout@v6
         with:
           repository: JackA1ltman/NonGKI_Kernel_Build_2nd
@@ -201,7 +207,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
-      - name: Fetch CI helper scripts from this branch
+      - name: "📥 Fetch CI helper scripts from this branch"
         uses: actions/checkout@v6
         with:
           path: ci-helper-src
@@ -209,7 +215,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
-      - name: Install CI helper scripts
+      - name: "🧰 Install CI helper scripts"
         shell: bash
         run: |
           set -euo pipefail
@@ -223,7 +229,7 @@ jobs:
           echo "CI_SCRIPTS=$scripts" >> "$GITHUB_ENV"
           ls "$scripts"
 
-      - name: Record latest build framework revision
+      - name: "📝 Record latest build framework revision"
         shell: bash
         run: |
           set -euo pipefail
@@ -231,22 +237,22 @@ jobs:
           echo "NON_GKI_FRAMEWORK_COMMIT=$framework_commit" >> "$GITHUB_ENV"
           echo "Build framework: mainline@$framework_commit"
 
-      - name: Tune upstream actions for this kernel
+      - name: "🔧 Tune upstream actions for this kernel"
         shell: bash
         run: bash "$CI_SCRIPTS/tune-upstream-actions.sh"
 
-      - name: Prepare build environment
+      - name: "✨ Prepare build environment"
         uses: ./.github/workflows/build-env
 
-      - name: Fetch toolchains and kernel source
+      - name: "💫 Fetch toolchains and kernel source"
         uses: ./.github/workflows/build-ready
 
-      - name: Ensure Non-root build has no root integration
-        if: inputs.root == 'Non-root'
+      - name: "🧹 Ensure Non-root build has no root integration"
+        if: matrix.variant == 'nonroot'
         shell: bash
         run: bash "$CI_SCRIPTS/nonroot-cleanup.sh"
 
-      - name: Use Kazera62 AnyKernel3
+      - name: "📦 Use Kazera62 AnyKernel3"
         shell: bash
         run: |
           set -euo pipefail
@@ -270,47 +276,49 @@ jobs:
 
           printf 'AnyKernel3 source: %s (%s)\n' "$AK3_SOURCE" "$AK3_BRANCH"
 
-
-      - name: Prepare latest SUSFS patch metadata and reject handling
-        if: inputs.root == 'BakaSU + SUSFS'
+      - name: "🛡️ Prepare latest SUSFS patch metadata and reject handling"
+        if: matrix.variant == 'root'
         shell: bash
         run: bash "$CI_SCRIPTS/susfs-prepare-metadata.sh"
-      - name: Apply SUSFS patch for Samsung Linux 4.9
-        if: inputs.root == 'BakaSU + SUSFS'
+
+      - name: "🛡️ Apply SUSFS patch for Samsung Linux 4.9"
+        if: matrix.variant == 'root'
         uses: ./.github/workflows/patch-susfs
 
-      - name: Verify SUSFS version from the applied source
-        if: inputs.root == 'BakaSU + SUSFS'
+      - name: "🔍 Verify SUSFS version from the applied source"
+        if: matrix.variant == 'root'
         shell: bash
         run: bash "$CI_SCRIPTS/susfs-verify-version.sh"
 
-      - name: Fix SUSFS Linux 4.9 allocator and kernel_read compatibility
-        if: inputs.root == 'BakaSU + SUSFS'
+      - name: "🔧 Fix SUSFS Linux 4.9 allocator and kernel_read compatibility"
+        if: matrix.variant == 'root'
         shell: bash
         run: bash "$CI_SCRIPTS/susfs-fix-linux49-compat.sh"
-      - name: Apply KernelSU hook patch
-        if: inputs.root != 'Non-root'
+
+      - name: "🔗 Apply KernelSU hook patch"
+        if: matrix.variant == 'root'
         uses: ./.github/workflows/patch-no-kprobe
 
       # Current BakaSU adds a standalone preinit runner. On this legacy ARM64
       # kernel, CLANG_FLAGS may not carry the target into that sub-build, causing
       # x86-64 runner.elf.o to be passed to the AArch64 linker.
-      - name: Fix BakaSU preinit headers jobserver handling
-        if: inputs.root != 'Non-root' && env.KERNELSU_AUTO_FORK == 'bakasu'
+
+      - name: "🔧 Fix BakaSU preinit headers jobserver handling"
+        if: matrix.variant == 'root' && env.KERNELSU_AUTO_FORK == 'bakasu'
         shell: bash
         run: bash "$CI_SCRIPTS/bakasu-preinit-jobserver.sh"
 
-      - name: Fix BakaSU preinit runner target architecture
-        if: inputs.root == 'BakaSU without SUSFS' || inputs.root == 'BakaSU + SUSFS'
+      - name: "🔧 Fix BakaSU preinit runner target architecture"
+        if: matrix.variant == 'root'
         shell: bash
         run: bash "$CI_SCRIPTS/bakasu-preinit-runner-target.sh"
 
-      - name: Validate SUSFS integration
-        if: inputs.root == 'BakaSU + SUSFS'
+      - name: "✅ Validate SUSFS integration"
+        if: matrix.variant == 'root'
         shell: bash
         run: bash "$CI_SCRIPTS/susfs-validate.sh"
 
-      - name: Apply selected kernel defaults
+      - name: "⚙️ Apply selected kernel defaults"
         shell: bash
         run: |
           set -euo pipefail
@@ -507,15 +515,14 @@ jobs:
           print(f"  CONFIG_HZ: {hz_value}")
           PY
 
-      - name: Compile kernel
+      - name: "🔨 Compile kernel"
         uses: ./.github/workflows/build-process
         env:
           # Modern Neutron builds use Clang's integrated assembler; older toolchains keep
           # the GNU assembler path in the kernel Makefile.
           LLVM_IAS: ${{ (inputs.clang_profile == 'Neutron Clang 19.0.0git' || inputs.clang_profile == 'Neutron Clang 24.0.0git') && '1' || '0' }}
 
-
-      - name: Verify compiled NetHunter options
+      - name: "🔍 Verify compiled NetHunter options"
         if: env.ENABLE_NETHUNTER == 'true'
         shell: bash
         run: |
@@ -534,8 +541,7 @@ jobs:
           echo "Compiled NetHunter options confirmed:"
           grep -E '^#define CONFIG_(MAC80211|USB_CONFIGFS_F_HID|USB_F_HID|IKCONFIG|IKCONFIG_PROC) 1$' "$autoconf"
 
-
-      - name: Verify compiled CPU governor and timer tick
+      - name: "🔍 Verify compiled CPU governor and timer tick"
         shell: bash
         run: |
           set -euo pipefail
@@ -600,7 +606,8 @@ jobs:
           echo "Compiled and embedded kernel config confirmed:"
           echo "  Default CPU governor: $CPU_DEFAULT_GOVERNOR"
           echo "  CONFIG_HZ: $CONFIG_HZ_VALUE"
-      - name: Validate kernel image and DTB output
+
+      - name: "✅ Validate kernel image and DTB output"
         shell: bash
         run: |
           set -euo pipefail
@@ -637,10 +644,10 @@ jobs:
           printf 'Image.gz-dtb: %s bytes\n' "$(stat -c %s "$image_gz_dtb")"
           printf 'Samsung DTB count: %s\n' "$dtb_count"
 
-      - name: Package AnyKernel3 ZIP
+      - name: "📦 Package AnyKernel3 ZIP"
         uses: ./.github/workflows/pack-process
 
-      - name: Validate package
+      - name: "✅ Validate package"
         shell: bash
         run: |
           set -euo pipefail
@@ -660,7 +667,7 @@ jobs:
 
           echo "Package validation passed: $PACK_NAME"
 
-      - name: Collect build metadata
+      - name: "📋 Collect build metadata"
         shell: bash
         env:
           CLANG_PROFILE: ${{ inputs.clang_profile }}
@@ -703,7 +710,7 @@ jobs:
           # This reports the code and display version that its Kbuild derives at compile time.
           bakasu_version="N/A"
           bakasu_version_code="N/A"
-          if [[ "$ROOT_NAME" == "BakaSU + SUSFS" || "$ROOT_NAME" == "BakaSU without SUSFS" ]]; then
+          if [[ "$ROOT_NAME" == "BakaSU + SUSFS" ]]; then
             bakasu_repo="$source_dir/KernelSU"
             if [[ -f "$bakasu_repo/kernel/Kbuild" && -e "$bakasu_repo/.git" ]]; then
               bakasu_local_version="$(git -C "$bakasu_repo" rev-list --count HEAD 2>/dev/null || true)"
@@ -745,7 +752,7 @@ jobs:
               manager_support="N/A"
               susfs_summary="Disabled"
               ;;
-            "BakaSU + SUSFS"|"BakaSU without SUSFS")
+            "BakaSU + SUSFS")
               root_version="BakaSU"
               manager_support="KernelSU Official, KOWSU, BakaSU"
               if [[ "$SUSFS_ENABLE" == "true" ]]; then
@@ -772,27 +779,147 @@ jobs:
             echo "SUSFS_SUMMARY=$susfs_summary"
             echo "BAKASU_VERSION=$bakasu_version"
             echo "BAKASU_VERSION_CODE=$bakasu_version_code"
-          } >> "$GITHUB_ENV"
+            echo "NON_GKI_FRAMEWORK_COMMIT=$NON_GKI_FRAMEWORK_COMMIT"
+          } | tee -a "$GITHUB_ENV" > "$RUNNER_TEMP/variant-meta.env"
 
+      - name: "📦 Stage variant output"
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/stage"
+          rm -rf "$stage"; mkdir -p "$stage"
+          zip_path="$GITHUB_WORKSPACE/device_kernel/$PACK_NAME"
+          unzip -p "$zip_path" Image.gz-dtb > "$stage/Image.gz-dtb.$VARIANT"
+          if unzip -Z1 "$zip_path" | grep -Fxq dtb; then
+            unzip -p "$zip_path" dtb > "$stage/dtb"
+          fi
+          cp "$RUNNER_TEMP/variant-meta.env" "$stage/meta.env"
+          ls -l "$stage"
+
+      - name: "📤 Upload variant output"
+        uses: actions/upload-artifact@v7
+        with:
+          name: variant-${{ matrix.variant }}
+          path: ${{ runner.temp }}/stage/*
+          if-no-files-found: error
+          retention-days: 1
+
+  package:
+    name: "📦 Package ZIP"
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+    steps:
+
+      - name: "📥 Download variant outputs"
+        uses: actions/download-artifact@v8
+        with:
+          pattern: variant-*
+          path: variants
+
+      - name: "📥 Checkout AnyKernel3"
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth=1 --branch "$AK3_BRANCH" "$AK3_SOURCE" AnyKernel3
+          test -s AnyKernel3/anykernel.sh
+          grep -q 'select_kernel' AnyKernel3/anykernel.sh || {
+            echo "::error::AnyKernel3 anykernel.sh has no variant selection (select_kernel)."
+            exit 1
+          }
+          rm -rf AnyKernel3/.git
+
+      - name: "📦 Assemble ZIP"
+        shell: bash
+        run: |
+          set -euo pipefail
+          find variants -type f | sort
+          dtb_ref=""
+          meta=""
+          for v in nonroot root; do
+            d="variants/variant-$v"
+            [[ -d "$d" ]] || continue
+            cp "$d/Image.gz-dtb.$v" AnyKernel3/
+            if [[ -f "$d/dtb" ]]; then
+              if [[ -z "$dtb_ref" ]]; then
+                dtb_ref="$d/dtb"
+                cp "$dtb_ref" AnyKernel3/dtb
+              else
+                cmp -s "$dtb_ref" "$d/dtb" || {
+                  echo "::error::DTB payload differs between variants."
+                  exit 1
+                }
+              fi
+            fi
+            # The root variant's metadata is used for the report when present.
+            meta="$d/meta.env"
+          done
+          test -s "$meta"
+
+          PACK_FILE="${KERNEL_NAME}.zip"
+          # Ship only what the installer needs (do.modules=0, no ramdisk or patch edits).
+          items=(META-INF tools anykernel.sh LICENSE README.md)
+          [[ -f AnyKernel3/dtb ]] && items+=(dtb)
+          (cd AnyKernel3 && zip -qr9 "../$PACK_FILE" "${items[@]}" Image.gz-dtb.*)
+          unzip -tq "$PACK_FILE"
+          unzip -Z1 "$PACK_FILE" | grep -E '^(Image|dtb)' || true
+          echo "PACK_NAME=$PACK_FILE" >> "$GITHUB_ENV"
+
+          while IFS= read -r line; do
+            [[ "$line" == *=* ]] && echo "$line" >> "$GITHUB_ENV"
+          done < "$meta"
+          variants=""
+          [[ -d variants/variant-nonroot ]] && variants="Non-root"
+          [[ -d variants/variant-root ]] && variants="${variants:+$variants + }Root"
+          echo "ZIP_VARIANTS=$variants" >> "$GITHUB_ENV"
+
+      - name: "✅ Validate package"
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -Z1 "$PACK_NAME" | grep -Fxq anykernel.sh
+          if [[ "$ZIP_VARIANTS" == "Non-root + Root" ]]; then
+            unzip -Z1 "$PACK_NAME" | grep -Fxq 'Image.gz-dtb.nonroot'
+            unzip -Z1 "$PACK_NAME" | grep -Fxq 'Image.gz-dtb.root'
+          else
+            unzip -Z1 "$PACK_NAME" | grep -Eq '^Image\.gz-dtb\.(root|nonroot)$'
+          fi
+          if unzip -Z1 "$PACK_NAME" | grep -Eq '^(\.github|modules|patch|ramdisk)/'; then
+            echo "::error::ZIP contains folders the installer does not need."
+            exit 1
+          fi
+          get() { grep -m1 "^$2=" "$1" | cut -d= -f2-; }
+          nr="variants/variant-nonroot/meta.env"
+          rt="variants/variant-root/meta.env"
+          ref="$rt"; [[ -f "$ref" ]] || ref="$nr"
           {
-            echo "## NOCTURNE build metadata"
+            echo "## 📋 NOCTURNE build metadata"
             echo
             echo "| Field | Value |"
             echo "|---|---|"
             echo "| Device | Samsung Galaxy M11 / A11 (SDM450) |"
             echo "| Kernel name | $KERNEL_NAME |"
-            echo "| Kernel release | $kernel_release |"
+            echo "| Kernel release | $(get "$ref" BUILT_KERNEL_RELEASE) |"
             echo "| Source branch | $KERNEL_BRANCH |"
-            echo "| Source commit | $kernel_commit |"
-            echo "| Build framework | NonGKI_Kernel_Build_2nd@mainline ($NON_GKI_FRAMEWORK_COMMIT) |"
-            echo "| Build time | $build_time |"
-            echo "| Compiler profile | $CLANG_PROFILE |"
-            echo "| Clang | $compiler_version |"
-            echo "| GCC cross compiler | $gcc_version |"
-            echo "| Root | $root_version |"
-            echo "| BakaSU version | $bakasu_version (code $bakasu_version_code) |"
-            echo "| Manager support | $manager_support |"
-            echo "| SUSFS | $susfs_summary |"
+            echo "| Source commit | $(get "$ref" KERNEL_SOURCE_COMMIT) |"
+            echo "| Build framework | NonGKI_Kernel_Build_2nd@mainline ($(get "$ref" NON_GKI_FRAMEWORK_COMMIT)) |"
+            echo "| Build time | $(get "$ref" BUILD_TIME_UTC) |"
+            echo "| Compiler profile | ${{ inputs.clang_profile }} |"
+            echo "| Clang | $(get "$ref" CLANG_VERSION) |"
+            echo "| GCC cross compiler | $(get "$ref" GCC_VERSION) |"
+            echo "| Variants in ZIP | $ZIP_VARIANTS |"
+            if [[ -f "$nr" ]]; then
+              echo "| Non-root | $(get "$nr" ROOT_VERSION) |"
+            fi
+            if [[ -f "$rt" ]]; then
+              echo "| Root | $(get "$rt" ROOT_VERSION) |"
+              echo "| BakaSU version | $(get "$rt" BAKASU_VERSION) (code $(get "$rt" BAKASU_VERSION_CODE)) |"
+              echo "| Manager support | $(get "$rt" MANAGER_SUPPORT) |"
+              echo "| SUSFS | $(get "$rt" SUSFS_SUMMARY) |"
+            fi
             echo "| Defconfig | $DEFCONFIG_NAME |"
             echo "| CPU governor | $CPU_DEFAULT_GOVERNOR |"
             echo "| I/O scheduler | $IO_DEFAULT_SCHEDULER |"
@@ -803,10 +930,30 @@ jobs:
             echo "| ZIP | $PACK_NAME |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload ZIP artifact
-        uses: ./.github/workflows/upload-files
+      - name: "📤 Upload ZIP artifact"
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACK_NAME }}
+          path: ${{ env.PACK_NAME }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 1
 
-      - name: Send kernel ZIP with build report to Telegram (optional)
+      - name: "🧹 Remove intermediate variant artifacts"
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name | startswith("variant-")) | .id' |
+          while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            echo "Removed artifact $id"
+          done
+
+      - name: "📱 Send kernel ZIP with build report to Telegram (optional)"
         continue-on-error: true
         shell: bash
         env:
@@ -824,23 +971,24 @@ jobs:
 
           if [[ "$SEND_ZIP_TO_TELEGRAM" == "true" ]]; then
             : "${PACK_NAME:?Packaging did not export PACK_NAME}"
-            zip_path="$GITHUB_WORKSPACE/device_kernel/$PACK_NAME"
+            zip_path="$GITHUB_WORKSPACE/$PACK_NAME"
             test -s "$zip_path"
 
               report=$(cat <<EOF
-          Kernel: $KERNEL_NAME
-          Device: Samsung Galaxy M11/A11
-          Kernel: $BUILT_KERNEL_RELEASE
-          Root: $ROOT_VERSION
-          BakaSU Version: $BAKASU_VERSION (code $BAKASU_VERSION_CODE)
-          Manager Support: $MANAGER_SUPPORT
-          SUSFS: $SUSFS_SUMMARY
-          Clang: $CLANG_PROFILE
-          HZ: $CONFIG_HZ_VALUE
-          ZRAM: $ZRAM_COMPRESSION
-          I/O Scheduler: $IO_DEFAULT_SCHEDULER
-          TCP Congestion: $TCP_DEFAULT_CONGESTION
-          CPU Governor: $CPU_DEFAULT_GOVERNOR
+          📦 Kernel: $KERNEL_NAME
+          📱 Device: Samsung Galaxy M11/A11
+          🐧 Linux: $BUILT_KERNEL_RELEASE
+          🔐 Variants: $ZIP_VARIANTS (choose with volume keys at install)
+          🔑 Root: $ROOT_VERSION
+          🏷️ BakaSU Version: $BAKASU_VERSION (code $BAKASU_VERSION_CODE)
+          🧩 Manager Support: $MANAGER_SUPPORT
+          🛡️ SUSFS: $SUSFS_SUMMARY
+          🔨 Clang: $CLANG_PROFILE
+          ⏱️ HZ: $CONFIG_HZ_VALUE
+          💾 ZRAM: $ZRAM_COMPRESSION
+          📀 I/O Scheduler: $IO_DEFAULT_SCHEDULER
+          🌐 TCP Congestion: $TCP_DEFAULT_CONGESTION
+          ⚙️ CPU Governor: $CPU_DEFAULT_GOVERNOR
           EOF
             )
 
@@ -866,8 +1014,8 @@ jobs:
           # Send a separate NetHunter notification only when the workflow toggle is enabled.
           if [[ "$ENABLE_NETHUNTER" == "true" ]]; then
             nethunter_message=$(cat <<EOF
-          Kali NetHunter: ENABLED
-          Features: Wi-Fi injection, USB HID gadget, USB Wi-Fi drivers
+          🐉 Kali NetHunter: ENABLED
+          📡 Features: Wi-Fi injection, USB HID gadget, USB Wi-Fi drivers
           EOF
             )
 
