@@ -206,6 +206,14 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
+      - name: "📝 Record latest build framework revision"
+        shell: bash
+        run: |
+          set -euo pipefail
+          framework_commit="$(git rev-parse HEAD)"
+          echo "NON_GKI_FRAMEWORK_COMMIT=$framework_commit" >> "$GITHUB_ENV"
+          echo "Build framework: mainline@$framework_commit"
+
       - name: "📥 Fetch CI helper scripts from the builder branch"
         uses: actions/checkout@v6
         with:
@@ -228,14 +236,6 @@ jobs:
           echo "CI_SCRIPTS=$scripts" >> "$GITHUB_ENV"
           ls "$scripts"
 
-      - name: "📝 Record latest build framework revision"
-        shell: bash
-        run: |
-          set -euo pipefail
-          framework_commit="$(git rev-parse HEAD)"
-          echo "NON_GKI_FRAMEWORK_COMMIT=$framework_commit" >> "$GITHUB_ENV"
-          echo "Build framework: mainline@$framework_commit"
-
       - name: "🔧 Tune upstream actions for this kernel"
         shell: bash
         run: bash "$CI_SCRIPTS/tune-upstream-actions.sh"
@@ -250,30 +250,6 @@ jobs:
         if: matrix.variant == 'nonroot'
         shell: bash
         run: bash "$CI_SCRIPTS/nonroot-cleanup.sh"
-
-      - name: "📦 Use Kazera62 AnyKernel3"
-        shell: bash
-        run: |
-          set -euo pipefail
-          installer="$GITHUB_WORKSPACE/device_kernel/AnyKernel3"
-
-          # The framework already clones AK3_SOURCE for this configuration.
-          # Only replace it if the checked-out origin is not the user's repository.
-          remote=""
-          if [[ -d "$installer/.git" ]]; then
-            remote="$(git -C "$installer" remote get-url origin 2>/dev/null || true)"
-          fi
-          if [[ "${remote%.git}" != "${AK3_SOURCE%.git}" ]]; then
-            rm -rf "$installer"
-            git clone --depth=1 --branch "$AK3_BRANCH" "$AK3_SOURCE" "$installer"
-          fi
-
-          test -s "$installer/anykernel.sh" || {
-            echo "::error::AnyKernel3 repository is missing anykernel.sh."
-            exit 1
-          }
-
-          printf 'AnyKernel3 source: %s (%s)\n' "$AK3_SOURCE" "$AK3_BRANCH"
 
       - name: "🛡️ Prepare latest SUSFS patch metadata and reject handling"
         if: matrix.variant == 'root'
@@ -604,6 +580,30 @@ jobs:
           printf 'Image.gz: %s bytes\n' "$(stat -c %s "$image_gz")"
           printf 'Image.gz-dtb: %s bytes\n' "$(stat -c %s "$image_gz_dtb")"
           printf 'Samsung DTB count: %s\n' "$dtb_count"
+
+      - name: "📦 Use Kazera62 AnyKernel3"
+        shell: bash
+        run: |
+          set -euo pipefail
+          installer="$GITHUB_WORKSPACE/device_kernel/AnyKernel3"
+
+          # The framework already clones AK3_SOURCE for this configuration.
+          # Only replace it if the checked-out origin is not the user's repository.
+          remote=""
+          if [[ -d "$installer/.git" ]]; then
+            remote="$(git -C "$installer" remote get-url origin 2>/dev/null || true)"
+          fi
+          if [[ "${remote%.git}" != "${AK3_SOURCE%.git}" ]]; then
+            rm -rf "$installer"
+            git clone --depth=1 --branch "$AK3_BRANCH" "$AK3_SOURCE" "$installer"
+          fi
+
+          test -s "$installer/anykernel.sh" || {
+            echo "::error::AnyKernel3 repository is missing anykernel.sh."
+            exit 1
+          }
+
+          printf 'AnyKernel3 source: %s (%s)\n' "$AK3_SOURCE" "$AK3_BRANCH"
 
       - name: "📦 Package AnyKernel3 ZIP"
         uses: ./.github/workflows/pack-process
