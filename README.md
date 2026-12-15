@@ -21,12 +21,11 @@ This branch contains only the build workflow and its helper scripts. The kernel 
 | `root` | `Non-root`, `BakaSU + SUSFS`, or `both` | `both` |
 | `enable_nethunter` | NetHunter Wi-Fi injection, HID gadget and USB Wi-Fi drivers | `false` |
 | `send_zip_to_telegram` | Send the ZIP and build report to Telegram | `true` |
-| `enable_performance_tuning` | Disable optional scheduler statistics and CPU frequency switch profiling | `false` |
-| `cpu_default_governor` | Default CPU governor | `performance` |
-| `io_default_scheduler` | Block I/O scheduler | `noop` |
+| `cpu_default_governor` | Default CPU governor | `schedutil` |
+| `io_default_scheduler` | Block I/O scheduler | `deadline` |
 | `compression_algorithm` | zRAM compressor | `lz4` |
 | `tcp_default_congestion` | TCP congestion control | `bbr` |
-| `config_hz` | Kernel timer tick rate | `1000` |
+| `config_hz` | Kernel timer tick rate | `100` |
 
 ## Root variants
 
