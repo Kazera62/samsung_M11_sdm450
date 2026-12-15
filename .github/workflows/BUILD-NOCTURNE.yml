@@ -821,8 +821,8 @@ jobs:
           test -s "$meta"
 
           PACK_FILE="${KERNEL_NAME}.zip"
-          # Ship only what the installer needs (do.modules=0, no ramdisk or patch edits).
-          items=(META-INF tools anykernel.sh LICENSE README.md)
+          # Ship the full AnyKernel3 layout, without repository metadata such as .git or .github.
+          items=(META-INF tools modules patch ramdisk anykernel.sh LICENSE README.md)
           [[ -f AnyKernel3/dtb ]] && items+=(dtb)
           (cd AnyKernel3 && zip -qr9 "../$PACK_FILE" "${items[@]}" Image.gz-dtb.*)
           unzip -tq "$PACK_FILE"
@@ -848,8 +848,14 @@ jobs:
           else
             unzip -Z1 "$PACK_NAME" | grep -Eq '^Image\.gz-dtb\.(root|nonroot)$'
           fi
-          if unzip -Z1 "$PACK_NAME" | grep -Eq '^(\.github|modules|patch|ramdisk)/'; then
-            echo "::error::ZIP contains folders the installer does not need."
+          for dir in META-INF tools modules patch ramdisk; do
+            unzip -Z1 "$PACK_NAME" | grep -q "^$dir/" || {
+              echo "::error::ZIP is missing the $dir folder."
+              exit 1
+            }
+          done
+          if unzip -Z1 "$PACK_NAME" | grep -Eq '^\.(git|github)/'; then
+            echo "::error::ZIP contains repository metadata."
             exit 1
           fi
           get() { grep -m1 "^$2=" "$1" | cut -d= -f2-; }
