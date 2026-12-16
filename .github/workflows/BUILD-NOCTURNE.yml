@@ -798,6 +798,15 @@ jobs:
         run: |
           set -euo pipefail
           find variants -type f | sort
+          # A single downloaded artifact is extracted straight into variants/ without
+          # a subfolder; move it into its own variant folder so both cases look the same.
+          if [[ -f variants/meta.env ]]; then
+            img=$(find variants -maxdepth 1 -type f -name 'Image.gz-dtb.*' | head -n1)
+            [[ -n "$img" ]] || { echo "::error::No kernel image in the downloaded variant."; exit 1; }
+            v="${img##*.}"
+            mkdir -p "variants/variant-$v"
+            find variants -maxdepth 1 -type f -exec mv {} "variants/variant-$v/" \;
+          fi
           dtb_ref=""
           meta=""
           for v in nonroot root; do
