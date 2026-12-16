@@ -8,24 +8,8 @@ config TOUCHSCREEN_HIMAX_COMMON
 		help
 		This enables support for HIMAX CHIPSET over I2C based touchscreens.
 
-choice
-	prompt "HIMAX touch IC types"
-	depends on TOUCHSCREEN_HIMAX_COMMON
-	default TOUCHSCREEN_HIMAX_INCELL
-
-config TOUCHSCREEN_HIMAX_ONCELL
-        bool "HIMAX chipset on-cell function"
-		depends on TOUCHSCREEN_HIMAX_COMMON
-		help
-		This enables support for HIMAX CHIPSET of on-cell function.
-
-config TOUCHSCREEN_HIMAX_INCELL
-        bool "HIMAX chipset in-cell function"
-		depends on TOUCHSCREEN_HIMAX_COMMON
-		help
-		This enables support for HIMAX CHIPSET of in-cell function.
-
-endchoice
+# The on-cell/in-cell choice (TOUCHSCREEN_HIMAX_ONCELL / TOUCHSCREEN_HIMAX_INCELL)
+# is defined once in drivers/input/touchscreen/hxchipset/Kconfig.
 
 # ***************** On-cell Start *****************
 config TOUCHSCREEN_HIMAX_IC_HX852xH
