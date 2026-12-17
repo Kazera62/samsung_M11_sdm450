@@ -288,6 +288,11 @@ jobs:
         shell: bash
         run: bash "$CI_SCRIPTS/bakasu-preinit-runner-target.sh"
 
+      - name: "🔧 Link BakaSU preinit runner with ld.lld"
+        if: matrix.variant == 'root'
+        shell: bash
+        run: bash "$CI_SCRIPTS/bakasu-preinit-runner-linker.sh"
+
       - name: "✅ Validate SUSFS integration"
         if: matrix.variant == 'root'
         shell: bash
