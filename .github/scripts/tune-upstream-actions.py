@@ -138,21 +138,6 @@ env = replace_once(
     "build_coccinelle function",
 )
 
-# Standalone kernel Clang toolchains (Proton, Neutron 14) bring their own GNU binutils.
-old_selector = (
-    '        if [[ "${CLANG_SOURCE:-}" == *proton* ]]; then\n'
-    '          echo "[+] Detected Proton Clang. Automatically configuring GCC."\n'
-    '          echo "GCC_64=CROSS_COMPILE=aarch64-linux-gnu-" >> "$GITHUB_ENV"\n'
-    '          echo "GCC_32=CROSS_COMPILE_ARM32=arm-linux-gnueabi-" >> "$GITHUB_ENV"\n'
-)
-new_selector = (
-    '        if [[ "${CLANG_SOURCE:-}" == *proton* ]] || [[ "${CLANG_SOURCE:-}" == *tw3akslow/neutron-toolchain* ]]; then\n'
-    '          echo "[+] Detected standalone kernel Clang toolchain; using bundled GNU binutils."\n'
-    '          echo "GCC_64=CROSS_COMPILE=aarch64-linux-gnu-" >> "$GITHUB_ENV"\n'
-    '          echo "GCC_32=CROSS_COMPILE_ARM32=$GITHUB_WORKSPACE/gcc-32/bin/arm-linux-androideabi-" >> "$GITHUB_ENV"\n'
-)
-env = replace_once(env, old_selector, new_selector, "standalone kernel Clang selector")
-
 # Neutron/antman tag comes from the workflow (CLANG_NEUTRON_TAG), with a
 # SIGPIPE-free glibc probe and the antman glibc compatibility patch.
 antman_old = "                bash antman -S=10032024\n"
@@ -206,5 +191,5 @@ path.write_text(proc)
 
 print(
     "Framework actions adjusted: NetHunter and rootless guards, inline SUSFS compat, "
-    "kernel default validation, host linker and standalone Clang toolchain selector."
+    "kernel default validation and host linker."
 )
