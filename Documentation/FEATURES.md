@@ -90,7 +90,7 @@ Directory: `/sys/module/devfreq_devbw/parameters/`.
 
 | Node | Access | Description |
 |---|---|---|
-| `Dyn_fsync_active` | read/write | `1` enables the feature, `0` disables it. Default `1` |
+| `Dyn_fsync_active` | read/write | `1` enables the feature, `0` disables it. Default `0` |
 | `dyn_fsync_version` | read-only | Feature version |
 | `dyn_fsync_suspend` | read-only | `1` while the screen is off |
 

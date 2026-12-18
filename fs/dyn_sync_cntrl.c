@@ -25,7 +25,7 @@
 #define DYN_FSYNC_VERSION_MAJOR 2
 #define DYN_FSYNC_VERSION_MINOR 0
 
-bool dyn_fsync_active __read_mostly = true;
+bool dyn_fsync_active __read_mostly;
 bool dyn_fsync_suspended __read_mostly;
 
 static struct kobject *dyn_fsync_kobj;
