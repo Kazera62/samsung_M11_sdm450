@@ -15,6 +15,7 @@ obj-y :=	open.o read_write.o file_table.o super.o \
 
 ifeq ($(CONFIG_BLOCK),y)
 obj-y +=	buffer.o block_dev.o direct-io.o mpage.o
+obj-$(CONFIG_DYNAMIC_FSYNC)	+= dyn_sync_cntrl.o
 else
 obj-y +=	no-block.o
 endif

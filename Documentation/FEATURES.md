@@ -78,3 +78,25 @@ Directory: `/sys/module/devfreq_devbw/parameters/`.
 - Repeated triggers while a boost is active extend it.
 - Only the `top-app` cgroup triggers the boost, and only for processes whose parent is zygote.
 - Settings are not saved across reboots.
+
+## Dynamic Fsync
+
+- Source: `fs/dyn_sync_cntrl.c`, with hooks in `fs/sync.c`. Kconfig: `CONFIG_DYNAMIC_FSYNC=y`.
+- Version 2.0. Based on the dynamic fsync idea by Paul Reioux (faux123).
+- While the screen is on, `fsync()` and `sync_file_range()` return immediately and writeback is left to the regular kernel flusher threads. All outstanding data is flushed when the screen turns off and on reboot or halt.
+- Screen state comes from the framebuffer blank notifier of the primary display.
+- `fdatasync()` and in-kernel `vfs_fsync_range()` callers are not affected.
+- Sysfs directory: `/sys/kernel/dyn_fsync/`.
+
+| Node | Access | Description |
+|---|---|---|
+| `Dyn_fsync_active` | read/write | `1` enables the feature, `0` disables it. Default `1` |
+| `dyn_fsync_version` | read-only | Feature version |
+| `dyn_fsync_suspend` | read-only | `1` while the screen is off |
+
+### Behavior
+
+- Writing `0` to `Dyn_fsync_active` flushes all outstanding data first, then disables the feature.
+- The screen-off flush runs in a work item, so turning the screen off is not delayed.
+- Data written while the screen is on and not yet written back by the kernel can be lost on a crash or sudden power loss.
+- Settings are not saved across reboots.

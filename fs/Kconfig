@@ -8,6 +8,17 @@ menu "File systems"
 config DCACHE_WORD_ACCESS
        bool
 
+config DYNAMIC_FSYNC
+	bool "Dynamic fsync"
+	depends on FB
+	default n
+	help
+	  Skip fsync() and sync_file_range() requests while the screen is on
+	  and leave writeback to the regular kernel flusher threads. All
+	  outstanding data is flushed when the screen turns off and on
+	  reboot or halt. Control is available through
+	  /sys/kernel/dyn_fsync/Dyn_fsync_active.
+
 config INTERRUPTIBLE_SYNC
         bool "Support interruptible sync for Samsung Mobile Device"
 	default y
