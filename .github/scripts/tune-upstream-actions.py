@@ -132,25 +132,25 @@ env = sub_exact(
 # The AOSP prebuilts repository holds many Clang releases. Fetch only the
 # directory named by CLANG_AOSP_DIR instead of cloning every release.
 aosp_old = (
-    "    *android.googlesource.com*)\n"
-    "      git clone \"$url\" -b \"$branch\" \"$tmp_dest\" --depth=1\n"
-    "      rm -rf \"$tmp_dest/.git\"\n"
-    "      local subdir\n"
-    "      subdir=$(find \"$tmp_dest\" -maxdepth 1 -type d -name 'clang-r*' | head -n 1 || true)\n"
-    "      if [ -n \"$subdir\" ]; then\n"
-    "        mv \"$subdir\"/* \"$tmp_dest/\"\n"
-    "      fi\n"
-    "      ;;\n"
+    "            *android.googlesource.com*)\n"
+    "              git clone \"$url\" -b \"$branch\" \"$tmp_dest\" --depth=1\n"
+    "              rm -rf \"$tmp_dest/.git\"\n"
+    "              local subdir\n"
+    "              subdir=$(find \"$tmp_dest\" -maxdepth 1 -type d -name 'clang-r*' | head -n 1 || true)\n"
+    "              if [ -n \"$subdir\" ]; then\n"
+    "                mv \"$subdir\"/* \"$tmp_dest/\"\n"
+    "              fi\n"
+    "              ;;\n"
 )
 aosp_new = (
-    "    *android.googlesource.com*)\n"
-    "      git clone \"$url\" -b \"$branch\" \"$tmp_dest\" --depth=1 --filter=blob:none --sparse\n"
-    "      git -C \"$tmp_dest\" sparse-checkout set \"${CLANG_AOSP_DIR:?CLANG_AOSP_DIR is not set}\"\n"
-    "      rm -rf \"$tmp_dest/.git\"\n"
-    "      test -d \"$tmp_dest/$CLANG_AOSP_DIR\" || { echo \"::error::$CLANG_AOSP_DIR not found in $branch\"; return 1; }\n"
-    "      cp -a \"$tmp_dest/$CLANG_AOSP_DIR/.\" \"$tmp_dest/\"\n"
-    "      rm -rf \"$tmp_dest/$CLANG_AOSP_DIR\"\n"
-    "      ;;\n"
+    "            *android.googlesource.com*)\n"
+    "              git clone \"$url\" -b \"$branch\" \"$tmp_dest\" --depth=1 --filter=blob:none --sparse\n"
+    "              git -C \"$tmp_dest\" sparse-checkout set \"${CLANG_AOSP_DIR:?CLANG_AOSP_DIR is not set}\"\n"
+    "              rm -rf \"$tmp_dest/.git\"\n"
+    "              test -d \"$tmp_dest/$CLANG_AOSP_DIR\" || { echo \"::error::$CLANG_AOSP_DIR not found in $branch\"; return 1; }\n"
+    "              cp -a \"$tmp_dest/$CLANG_AOSP_DIR/.\" \"$tmp_dest/\"\n"
+    "              rm -rf \"$tmp_dest/$CLANG_AOSP_DIR\"\n"
+    "              ;;\n"
 )
 env = replace_once(env, aosp_old, aosp_new, "AOSP Clang fetch case")
 
