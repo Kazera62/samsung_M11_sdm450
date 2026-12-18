@@ -122,3 +122,11 @@ Raises the input current limit of a standard USB data port (SDP) connection abov
 - Settings are not saved across reboots; apply them from an init script or a kernel manager.
 - Only SDP connections are affected; wall chargers and other charger types keep their normal behaviour.
 - Use a cable and USB port that can deliver the selected current. A weak port can hit overcurrent protection.
+
+## LZ4 library update
+
+The in-kernel LZ4 compressor and decompressor (`lib/lz4/`, `include/linux/lz4.h`) are updated from the legacy 2012 code to the LZ4 1.9.x based implementation used by upstream Linux 5.3 and later. This speeds up LZ4 and LZ4HC compression and decompression, which benefits ZRAM when `lz4` or `lz4hc` is selected as `comp_algorithm`.
+
+- New API: `LZ4_compress_default()`, `LZ4_compress_HC()`, `LZ4_decompress_safe()`, `LZ4_decompress_fast()` and `LZ4_compressBound()`; the old `lz4_compress()` family is removed.
+- The crypto `lz4` and `lz4hc` algorithms, pstore LZ4 compression, SquashFS LZ4 decompression and the LZ4 initramfs decompressor are ported to the new API.
+- The compressed LZ4 block format is unchanged, so existing LZ4 data stays readable.
