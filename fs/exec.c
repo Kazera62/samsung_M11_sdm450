@@ -72,6 +72,35 @@ int suid_dumpable = 0;
 static LIST_HEAD(formats);
 static DEFINE_RWLOCK(binfmt_lock);
 
+#ifdef CONFIG_ZYGOTE_DDR_BW_BOOST
+#define ZYGOTE32_BIN "/system/bin/app_process32"
+#define ZYGOTE64_BIN "/system/bin/app_process64"
+static struct signal_struct *zygote32_sig;
+static struct signal_struct *zygote64_sig;
+
+bool task_is_zygote(struct task_struct *p)
+{
+	struct signal_struct *sig = READ_ONCE(p->signal);
+
+	if (!sig)
+		return false;
+
+	return sig == READ_ONCE(zygote32_sig) || sig == READ_ONCE(zygote64_sig);
+}
+
+/* Remember which process is the zygote when init execs app_process. */
+static void zygote_record_exec(const char *name)
+{
+	if (!is_global_init(current->real_parent))
+		return;
+
+	if (!strcmp(name, ZYGOTE32_BIN))
+		WRITE_ONCE(zygote32_sig, current->signal);
+	else if (!strcmp(name, ZYGOTE64_BIN))
+		WRITE_ONCE(zygote64_sig, current->signal);
+}
+#endif
+
 void __register_binfmt(struct linux_binfmt * fmt, int insert)
 {
 	BUG_ON(!fmt);
@@ -1808,6 +1837,9 @@ static int do_execveat_common(int fd, struct filename *filename,
 	current->in_execve = 0;
 	acct_update_integrals(current);
 	task_numa_free(current, false);
+#ifdef CONFIG_ZYGOTE_DDR_BW_BOOST
+	zygote_record_exec(filename->name);
+#endif
 	free_bprm(bprm);
 	kfree(pathbuf);
 	putname(filename);

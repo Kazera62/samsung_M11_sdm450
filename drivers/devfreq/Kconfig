@@ -229,6 +229,17 @@ config DEVFREQ_SIMPLE_DEV
 	  Device driver for simple devices that control their frequency using
 	  clock APIs and don't have any form of status reporting.
 
+config ZYGOTE_DDR_BW_BOOST
+	bool "Boost CPU-to-DDR bandwidth when a zygote-forked app becomes the top app"
+	depends on QCOM_DEVFREQ_DEVBW && CGROUPS
+	default n
+	help
+	  Raise the CPU-to-DDR bandwidth vote to its highest level for a short
+	  time whenever a process forked from zygote is moved into the
+	  "top-app" cgroup. This speeds up app launches and app switching.
+	  The duration is set by the zygote_bw_boost_ms module parameter of
+	  devfreq_devbw.
+
 config QCOM_DEVFREQ_DEVBW
 	bool "Qualcomm Technologies Inc. DEVFREQ device for device master <-> slave IB/AB BW voting"
 	depends on ARCH_QCOM

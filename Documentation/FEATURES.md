@@ -55,3 +55,26 @@ echo 6 > mic_gain
 - The nodes are available once the codec has registered; before that, reads and writes return `ENODEV`.
 - Settings are not saved across reboots.
 - While sound control is enabled, the mixer controls `DEC1 Volume`, `DEC2 Volume`, `RX1 Digital Volume`, `RX2 Digital Volume` and `RX3 Digital Volume` are not registered, so the audio HAL does not change these gains through ALSA.
+
+## Zygote CPU-to-DDR bandwidth boost
+
+- Source: `drivers/devfreq/devfreq_devbw.c`, with hooks in `fs/exec.c` and `kernel/cgroup.c`. Kconfig: `CONFIG_ZYGOTE_DDR_BW_BOOST=y`.
+- Raises the CPU-to-DDR bandwidth vote (the `qcom,cpubw` devfreq device) to its highest level for a short time whenever an app process forked from zygote is moved into the `top-app` cgroup. This speeds up app launches and app switching.
+- The zygote process is recognised when init executes `/system/bin/app_process32` or `/system/bin/app_process64`.
+- Based on the zygote top-app boost idea by Sultan Alsawaf.
+
+### Parameters
+
+Directory: `/sys/module/devfreq_devbw/parameters/`.
+
+| Node | Description | Default |
+|---|---|---|
+| `zygote_bw_boost` | Enable the boost (`Y` or `N`) | `Y` |
+| `zygote_bw_boost_ms` | Boost duration in milliseconds. `0` disables the boost | `1000` |
+
+### Behavior
+
+- While a boost is active, the minimum frequency of the `cpubw` devfreq device is set to its highest allowed frequency, limited by its `max_freq`. The previous minimum is restored when the duration ends.
+- Repeated triggers while a boost is active extend it.
+- Only the `top-app` cgroup triggers the boost, and only for processes whose parent is zygote.
+- Settings are not saved across reboots.

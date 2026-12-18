@@ -29,6 +29,8 @@
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
 #include <linux/cgroup.h>
+#include <linux/binfmts.h>
+#include <linux/devfreq.h>
 #include <linux/cred.h>
 #include <linux/ctype.h>
 #include <linux/errno.h>
@@ -2980,8 +2982,21 @@ static ssize_t __cgroup_procs_write(struct kernfs_open_file *of, char *buf,
 	rcu_read_unlock();
 
 	ret = cgroup_procs_write_permission(tsk, cgrp, of);
-	if (!ret)
+	if (!ret) {
 		ret = cgroup_attach_task(cgrp, tsk, threadgroup);
+#ifdef CONFIG_ZYGOTE_DDR_BW_BOOST
+		/* A zygote-forked process just became the top app. */
+		if (!ret && threadgroup && !strcmp(cgrp->kn->name, "top-app")) {
+			bool from_zygote;
+
+			rcu_read_lock();
+			from_zygote = task_is_zygote(rcu_dereference(tsk->real_parent));
+			rcu_read_unlock();
+			if (from_zygote)
+				devbw_zygote_boost_kick();
+		}
+#endif
+	}
 
 	put_task_struct(tsk);
 	goto out_unlock_threadgroup;

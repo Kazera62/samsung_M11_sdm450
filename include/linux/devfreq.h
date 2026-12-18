@@ -420,4 +420,12 @@ static inline int devfreq_update_stats(struct devfreq *df)
 }
 #endif /* CONFIG_PM_DEVFREQ */
 
+#ifdef CONFIG_ZYGOTE_DDR_BW_BOOST
+extern void devbw_zygote_boost_kick(void);
+#else
+static inline void devbw_zygote_boost_kick(void)
+{
+}
+#endif
+
 #endif /* __LINUX_DEVFREQ_H__ */
