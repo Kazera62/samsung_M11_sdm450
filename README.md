@@ -17,7 +17,7 @@ This branch contains only the build workflow and its helper scripts. The kernel 
 |---|---|---|
 | `kernel_branch` | Kernel source branch to build | `NOCTURNE-LIMITED` |
 | `kernel_name` | Kernel name; also the ZIP file name and the local version | `NOCTURNE` |
-| `clang_profile` | Compiler toolchain | `Clang r416183b` |
+| `clang_profile` | Compiler toolchain | `Neutron Clang 24.0.0git` |
 | `root` | `Non-root`, `BakaSU + SUSFS`, or `both` | `both` |
 | `enable_nethunter` | NetHunter Wi-Fi injection, HID gadget and USB Wi-Fi drivers | `false` |
 | `send_zip_to_telegram` | Send the ZIP and build report to Telegram | `true` |
