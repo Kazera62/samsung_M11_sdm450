@@ -100,3 +100,11 @@ Directory: `/sys/module/devfreq_devbw/parameters/`.
 - The screen-off flush runs in a work item, so turning the screen off is not delayed.
 - Data written while the screen is on and not yet written back by the kernel can be lost on a crash or sudden power loss.
 - Settings are not saved across reboots.
+
+## Devfreq high-priority workqueue
+
+- Source: `drivers/devfreq/devfreq.c`.
+- The `devfreq_wq` workqueue is created with `WQ_HIGHPRI`, so devfreq monitoring work runs promptly when the CPUs are busy. This lets devfreq governors, such as the ones voting CPU-to-DDR bandwidth, react to load changes sooner.
+- The workqueue keeps the freezable, unbound and memory-reclaim flags it had before.
+- No sysfs nodes or parameters. Always enabled.
+- The separate workqueue of the Adreno GPU governor (`governor_msm_adreno_tz`) is not changed.
