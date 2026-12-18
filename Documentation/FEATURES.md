@@ -108,3 +108,17 @@ Directory: `/sys/module/devfreq_devbw/parameters/`.
 - The workqueue keeps the freezable, unbound and memory-reclaim flags it had before.
 - No sysfs nodes or parameters. Always enabled.
 - The separate workqueue of the Adreno GPU governor (`governor_msm_adreno_tz`) is not changed.
+
+## Force Fast Charge
+
+Raises the input current limit of a standard USB data port (SDP) connection above the usual 500 mA (900 mA for USB 3) limit of the QPNP SMB5 charger. When enabled, the SDP input current limit is set to the selected level and the charger runs in high-current mode. Automatic input current limiting (AICL) still lowers the current when the source cannot supply it.
+
+- Kconfig: `CONFIG_FORCE_FAST_CHARGE` (enabled in `a11q_open_defconfig`)
+- Sysfs directory: `/sys/kernel/fast_charge/`
+  - `force_fast_charge`: `0` = off (default), `1` = on
+  - `usb_charge_level`: input current in mA; allowed values are 500, 900, 1000, 1200 and 1500 (default 1000)
+  - `fast_charge_levels`: read-only list of allowed levels
+- Changes apply immediately by re-running the input current limit election.
+- Settings are not saved across reboots; apply them from an init script or a kernel manager.
+- Only SDP connections are affected; wall chargers and other charger types keep their normal behaviour.
+- Use a cable and USB port that can deliver the selected current. A weak port can hit overcurrent protection.

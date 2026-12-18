@@ -73,6 +73,16 @@ config QPNP_SMB2
 	  VBUS and VCONN regulators are registered for supporting OTG,
 	  and powered Type-C cables respectively.
 
+config FORCE_FAST_CHARGE
+	bool "Force fast charge for USB data ports"
+	depends on QPNP_SMB5=y
+	default n
+	help
+	  Raise the input current limit of a standard USB data port (SDP)
+	  connection above the usual 500 mA. The feature is off until
+	  /sys/kernel/fast_charge/force_fast_charge is set to 1, and the
+	  level is selected with /sys/kernel/fast_charge/usb_charge_level.
+
 config QPNP_SMB5
 	tristate "SMB5 Battery Charger"
 	depends on MFD_SPMI_PMIC
