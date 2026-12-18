@@ -22,7 +22,7 @@ on:
         options:
           - Neutron Clang 24.0.0git
           - Neutron Clang 19.0.0git
-          - AOSP Clang r487747c
+          - AOSP Clang r522817
           - ZyC Clang 14.0.6
       root:
         description: "Build variant: Non-root, BakaSU + SUSFS, or both in one ZIP (chosen at install)"
@@ -122,13 +122,13 @@ env:
 
   # Required for this kernel's Samsung DTB and overlay generation.
   CUSTOM_CMDS: "CLANG_TRIPLE=aarch64-linux-gnu-"
-  EXTRA_CMDS: "LD_LIBRARY_PATH=$GITHUB_WORKSPACE/clang-custom/lib64 DTC_EXT=$GITHUB_WORKSPACE/device_kernel/tools/dtc CONFIG_BUILD_ARM64_DT_OVERLAY=y LOCALVERSION=-$KERNEL_NAME${{ inputs.enable_nethunter && '-NH' || '' }} ${{ (inputs.clang_profile == 'ZyC Clang 14.0.6' || inputs.clang_profile == 'AOSP Clang r487747c') && 'KCFLAGS=-gdwarf-4' || '' }}"
+  EXTRA_CMDS: "LD_LIBRARY_PATH=$GITHUB_WORKSPACE/clang-custom/lib64 DTC_EXT=$GITHUB_WORKSPACE/device_kernel/tools/dtc CONFIG_BUILD_ARM64_DT_OVERLAY=y LOCALVERSION=-$KERNEL_NAME${{ inputs.enable_nethunter && '-NH' || '' }} ${{ (inputs.clang_profile == 'ZyC Clang 14.0.6' || inputs.clang_profile == 'AOSP Clang r522817') && 'KCFLAGS=-gdwarf-4' || '' }}"
 
   KERNEL_SOURCE: "https://github.com/Kazera62/samsung_M11_sdm450.git"
 
   CLANG_SOURCE: "${{ inputs.clang_profile == 'ZyC Clang 14.0.6' && 'https://github.com/ZyCromerZ/Clang/releases/download/14.0.6-20261011-release/Clang-14.0.6-20261011.tar.gz' || inputs.clang_profile == 'Neutron Clang 24.0.0git' && 'https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman' || inputs.clang_profile == 'Neutron Clang 19.0.0git' && 'https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman' || 'https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86' }}"
-  CLANG_BRANCH: "android14-release"
-  CLANG_AOSP_DIR: "clang-r487747c"
+  CLANG_BRANCH: "android15-release"
+  CLANG_AOSP_DIR: "clang-r522817"
   CLANG_NEUTRON_TAG: "${{ inputs.clang_profile == 'Neutron Clang 24.0.0git' && '06092026' || '10032024' }}"
 
   GCC_GNU: "false"
