@@ -828,7 +828,7 @@ jobs:
           done
           test -s "$meta"
 
-          PACK_FILE="${KERNEL_NAME}.zip"
+          PACK_FILE="${KERNEL_NAME}-M11-A11.zip"
           # Ship the full AnyKernel3 layout, without repository metadata such as .git or .github.
           items=(META-INF tools modules patch ramdisk anykernel.sh LICENSE README.md)
           [[ -f AnyKernel3/dtb ]] && items+=(dtb)
