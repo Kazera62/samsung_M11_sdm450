@@ -52,8 +52,6 @@ on:
           - performance
           - schedutil
           - ondemand
-          - conservative
-          - userspace
           - powersave
       io_default_scheduler:
         description: "Block I/O scheduler: flash-oriented low overhead first; noop is the default"
@@ -328,9 +326,7 @@ jobs:
           governor_map = {
               "performance": "PERFORMANCE",
               "powersave": "POWERSAVE",
-              "userspace": "USERSPACE",
               "ondemand": "ONDEMAND",
-              "conservative": "CONSERVATIVE",
               "schedutil": "SCHEDUTIL",
           }
           governor = os.environ.get("CPU_DEFAULT_GOVERNOR", "")
@@ -504,7 +500,7 @@ jobs:
           }
 
           case "$CPU_DEFAULT_GOVERNOR" in
-            performance|powersave|userspace|ondemand|conservative|schedutil) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
+            performance|powersave|ondemand|schedutil) cpu_gov_upper="$(printf '%s' "$CPU_DEFAULT_GOVERNOR" | tr '[:lower:]' '[:upper:]')" ;;
             *) echo "::error::Invalid CPU governor selection: $CPU_DEFAULT_GOVERNOR"; exit 1 ;;
           esac
 
