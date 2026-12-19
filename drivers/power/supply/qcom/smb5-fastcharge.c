@@ -22,7 +22,7 @@
 #include <linux/pmic-voter.h>
 #include "smb5-lib.h"
 
-#define FFC_DEFAULT_MA	1000
+#define FFC_DEFAULT_MA	1500
 
 static const unsigned int ffc_levels_ma[] = { 500, 900, 1000, 1200, 1500 };
 

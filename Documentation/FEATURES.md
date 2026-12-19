@@ -116,7 +116,7 @@ Raises the input current limit of a standard USB data port (SDP) connection abov
 - Kconfig: `CONFIG_FORCE_FAST_CHARGE` (enabled in `a11q_open_defconfig`)
 - Sysfs directory: `/sys/kernel/fast_charge/`
   - `force_fast_charge`: `0` = off (default), `1` = on
-  - `usb_charge_level`: input current in mA; allowed values are 500, 900, 1000, 1200 and 1500 (default 1000)
+  - `usb_charge_level`: input current in mA; allowed values are 500, 900, 1000, 1200 and 1500 (default 1500)
   - `fast_charge_levels`: read-only list of allowed levels
 - Changes apply immediately by re-running the input current limit election.
 - Settings are not saved across reboots; apply them from an init script or a kernel manager.
