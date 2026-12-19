@@ -137,3 +137,18 @@ Enables the Fair Queue (FQ) packet scheduler and makes it the default queuing di
 
 - Kconfig: `CONFIG_NET_SCH_FQ` and `CONFIG_NET_SCH_FQ_DEFAULT` (both enabled in `a11q_open_defconfig`)
 - The default can still be changed at runtime with the `net.core.default_qdisc` sysctl; interfaces already up keep their current queuing discipline until they are brought up again.
+
+## Link-Time Optimization (LTO)
+
+Adds a Kconfig choice for clang Link-Time Optimization with three modes. The code is optimized across file boundaries at link time, which can make the kernel smaller and faster.
+
+- Kconfig choice (`Link-Time Optimization (LTO)`):
+  - `CONFIG_LTO_NONE`: normal build without LTO. This is the default.
+  - `CONFIG_LTO_CLANG_THIN`: ThinLTO. Modules are optimized in parallel using cross-module summaries. Much faster to build and uses far less memory than full LTO, with most of its benefit.
+  - `CONFIG_LTO_CLANG_FULL`: full LTO. The whole kernel is merged into one module and optimized globally. This is the slowest to build and needs the most memory.
+- Both LTO modes select `CONFIG_LTO_CLANG`, `CONFIG_THIN_ARCHIVES` and `CONFIG_LD_DEAD_CODE_DATA_ELIMINATION`. `CONFIG_THINLTO` is set automatically for ThinLTO.
+- LTO requires clang, `llvm-ar` and `llvm-dis`.
+- The LTO linker is `ld.lld` by default. GNU gold with the LLVMgold plug-in is still supported by passing `LTO_LINKER=gold` to `make`.
+- The final `vmlinux` link still uses the regular `LD` (`CROSS_COMPILE` `ld`).
+- `CONFIG_CFI_CLANG` is only available together with full LTO.
+- Build workflow: the `lto_mode` input (`none`, `thin`, `full`) in `BUILD-NOCTURNE.yml` selects the mode.
