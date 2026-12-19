@@ -130,3 +130,10 @@ The in-kernel LZ4 compressor and decompressor (`lib/lz4/`, `include/linux/lz4.h`
 - New API: `LZ4_compress_default()`, `LZ4_compress_HC()`, `LZ4_decompress_safe()`, `LZ4_decompress_fast()` and `LZ4_compressBound()`; the old `lz4_compress()` family is removed.
 - The crypto `lz4` and `lz4hc` algorithms, pstore LZ4 compression, SquashFS LZ4 decompression and the LZ4 initramfs decompressor are ported to the new API.
 - The compressed LZ4 block format is unchanged, so existing LZ4 data stays readable.
+
+## FQ default queuing discipline
+
+Enables the Fair Queue (FQ) packet scheduler and makes it the default queuing discipline for network interfaces brought up after boot. TCP BBR, the default congestion control, relies on FQ for packet pacing on this kernel version, so the two are meant to be used together.
+
+- Kconfig: `CONFIG_NET_SCH_FQ` and `CONFIG_NET_SCH_FQ_DEFAULT` (both enabled in `a11q_open_defconfig`)
+- The default can still be changed at runtime with the `net.core.default_qdisc` sysctl; interfaces already up keep their current queuing discipline until they are brought up again.

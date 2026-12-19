@@ -287,6 +287,20 @@ config NET_SCH_FQ
 
 	  If unsure, say N.
 
+config NET_SCH_FQ_DEFAULT
+	bool "Use FQ as the default queuing discipline"
+	depends on NET_SCH_FQ=y
+	default n
+	help
+	  Make FQ the default queuing discipline for network interfaces
+	  brought up after boot, instead of pfifo_fast. TCP BBR relies on
+	  FQ for packet pacing on this kernel version.
+
+	  The default can still be changed at runtime with the
+	  net.core.default_qdisc sysctl.
+
+	  If unsure, say N.
+
 config NET_SCH_HHF
 	tristate "Heavy-Hitter Filter (HHF)"
 	help

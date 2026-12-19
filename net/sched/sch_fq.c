@@ -917,9 +917,15 @@ static int __init fq_module_init(void)
 		return -ENOMEM;
 
 	ret = register_qdisc(&fq_qdisc_ops);
-	if (ret)
+	if (ret) {
 		kmem_cache_destroy(fq_flow_cachep);
-	return ret;
+		return ret;
+	}
+
+#ifdef CONFIG_NET_SCH_FQ_DEFAULT
+	qdisc_set_default("fq");
+#endif
+	return 0;
 }
 
 static void __exit fq_module_exit(void)
