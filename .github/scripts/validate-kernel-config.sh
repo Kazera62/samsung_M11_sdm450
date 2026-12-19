@@ -63,6 +63,15 @@ esac
 sed -i -E '/^(CONFIG_HZ_(100|250|300|1000)=y|# CONFIG_HZ_(100|250|300|1000) is not set|CONFIG_HZ=[0-9]+)$/d' "$config"
 printf 'CONFIG_HZ_%s=y\n' "$CONFIG_HZ_VALUE" >> "$config"
 
+case "${LTO_MODE:-none}" in
+  none) lto_symbol="LTO_NONE" ;;
+  thin) lto_symbol="LTO_CLANG_THIN" ;;
+  full) lto_symbol="LTO_CLANG_FULL" ;;
+  *) echo "::error::Invalid LTO selection: ${LTO_MODE:-}"; exit 1 ;;
+esac
+sed -i -E '/^(CONFIG_(LTO|LTO_NONE|LTO_CLANG|LTO_CLANG_THIN|LTO_CLANG_FULL|THINLTO)=y|# CONFIG_(LTO|LTO_NONE|LTO_CLANG|LTO_CLANG_THIN|LTO_CLANG_FULL|THINLTO) is not set)$/d' "$config"
+printf 'CONFIG_%s=y\n' "$lto_symbol" >> "$config"
+
 # Recalculate derived CONFIG_HZ and normalize Kconfig selections.
 make HOSTLD=/usr/bin/ld CC="ccache clang" CLANG_TRIPLE=aarch64-linux-gnu- LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang-custom/lib64" DTC_EXT="$GITHUB_WORKSPACE/device_kernel/tools/dtc" CONFIG_BUILD_ARM64_DT_OVERLAY=y LOCALVERSION="-$KERNEL_NAME" O=out ARCH=arm64 olddefconfig
 
@@ -125,6 +134,32 @@ if [[ "$hz_count" != "1" ]]; then
   echo "::error::Expected exactly one enabled CONFIG_HZ choice, found $hz_count."
   exit 1
 fi
+
+require_config "CONFIG_$lto_symbol=y"
+lto_count="$(grep -Ec '^CONFIG_LTO_(NONE|CLANG_THIN|CLANG_FULL)=y$' "$config" || true)"
+if [[ "$lto_count" != "1" ]]; then
+  echo "::error::Expected exactly one enabled LTO choice, found $lto_count."
+  exit 1
+fi
+case "${LTO_MODE:-none}" in
+  none)
+    if grep -Eq '^CONFIG_(LTO_CLANG|THINLTO)=y$' "$config"; then
+      echo "::error::LTO is disabled but the final config still enables it."
+      exit 1
+    fi
+    ;;
+  thin)
+    require_config "CONFIG_LTO_CLANG=y"
+    require_config "CONFIG_THINLTO=y"
+    ;;
+  full)
+    require_config "CONFIG_LTO_CLANG=y"
+    if grep -Fqx "CONFIG_THINLTO=y" "$config"; then
+      echo "::error::Full LTO selected but ThinLTO is enabled in the final config."
+      exit 1
+    fi
+    ;;
+esac
 
 if [[ "${ENABLE_NETHUNTER:-false}" == "true" ]]; then
   for symbol in \
