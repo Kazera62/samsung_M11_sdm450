@@ -19,4 +19,17 @@ done
 
 [ -n "$in" ] || { echo "llvm-dis-clang: no input file" >&2; exit 1; }
 
-exec "${LLVM_DIS_CLANG:-clang}" -Wno-override-module -x ir -S -emit-llvm -o "$out" "$in"
+cc="${LLVM_DIS_CLANG:-clang}"
+
+if [ "$out" != "-" ]; then
+	exec "$cc" -Wno-override-module -x ir -S -emit-llvm -o "$out" "$in"
+fi
+
+# Callers usually stop reading early (grep -q), which would make clang report
+# a broken pipe when it writes to stdout. Let clang write to a temporary file
+# and print that instead, so only a failing clang produces an error message.
+tmp="$(mktemp)" || exit 1
+trap 'rm -f "$tmp"' EXIT HUP INT TERM
+
+"$cc" -Wno-override-module -x ir -S -emit-llvm -o "$tmp" "$in" || exit $?
+cat "$tmp"
