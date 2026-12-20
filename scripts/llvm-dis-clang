@@ -32,4 +32,7 @@ tmp="$(mktemp)" || exit 1
 trap 'rm -f "$tmp"' EXIT HUP INT TERM
 
 "$cc" -Wno-override-module -x ir -S -emit-llvm -o "$tmp" "$in" || exit $?
-cat "$tmp"
+# SIGPIPE can be ignored by the build environment, so a closed pipe would make
+# cat report a write error. The consumer already has what it needs then.
+cat "$tmp" 2>/dev/null
+exit 0
