@@ -703,8 +703,9 @@ LD		:= $(LDLLD)
 endif
 # use llvm-ar for building symbol tables from IR files, and llvm-dis instead
 # of objdump for processing symbol versions and exports
+# (scripts/llvm-dis-clang is used when llvm-dis is not shipped with the toolchain)
 LLVM_AR		:= llvm-ar
-LLVM_DIS	:= llvm-dis
+LLVM_DIS	:= $(shell command -v llvm-dis >/dev/null 2>&1 && echo llvm-dis || echo $(srctree)/scripts/llvm-dis-clang)
 export LLVM_AR LLVM_DIS
 endif
 

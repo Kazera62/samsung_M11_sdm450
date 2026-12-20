@@ -1,0 +1,22 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0
+#
+# Minimal llvm-dis replacement for LTO builds. It prints the textual LLVM IR
+# of a bitcode file using clang, so it is only used when llvm-dis is not
+# available next to the toolchain. It understands "-o=<file>" and "-o <file>".
+
+out=-
+in=
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+	-o=*)	out="${1#-o=}" ;;
+	-o)	shift; out="$1" ;;
+	*)	in="$1" ;;
+	esac
+	shift
+done
+
+[ -n "$in" ] || { echo "llvm-dis-clang: no input file" >&2; exit 1; }
+
+exec "${LLVM_DIS_CLANG:-clang}" -Wno-override-module -x ir -S -emit-llvm -o "$out" "$in"
