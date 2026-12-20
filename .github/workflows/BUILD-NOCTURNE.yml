@@ -108,6 +108,19 @@ on:
           - none
           - thin
           - full
+      cc_optimization:
+        description: "Optimization level"
+        required: true
+        type: choice
+        default: O2
+        options:
+          - O2
+          - O3
+      cortex_a53_tune:
+        description: "Cortex-A53 tuning (-mtune)"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -127,6 +140,8 @@ env:
   TCP_DEFAULT_CONGESTION: "${{ inputs.tcp_default_congestion }}"
   CONFIG_HZ_VALUE: "${{ inputs.config_hz }}"
   LTO_MODE: "${{ inputs.lto_mode }}"
+  CC_OPTIMIZATION: "${{ inputs.cc_optimization }}"
+  CORTEX_A53_TUNE: "${{ inputs.cortex_a53_tune && 'true' || 'false' }}"
 
   # Required for this kernel's Samsung DTB and overlay generation.
   CUSTOM_CMDS: "CLANG_TRIPLE=aarch64-linux-gnu-"
@@ -434,6 +449,21 @@ jobs:
           if f"config {lto_map[lto_mode]}" not in Path("arch/Kconfig").read_text():
               fail(f"LTO choice is missing from this branch's Kconfig: {lto_map[lto_mode]}")
 
+          opt_map = {
+              "O2": "CC_OPTIMIZE_FOR_PERFORMANCE",
+              "O3": "CC_OPTIMIZE_FOR_PERFORMANCE_O3",
+          }
+          cc_opt = os.environ.get("CC_OPTIMIZATION", "")
+          if cc_opt not in opt_map:
+              fail(f"Unsupported optimization input: {cc_opt}")
+          if f"config {opt_map[cc_opt]}" not in Path("init/Kconfig").read_text():
+              fail(f"Optimization choice is missing from this branch's Kconfig: {opt_map[cc_opt]}")
+          a53_tune = os.environ.get("CORTEX_A53_TUNE", "")
+          if a53_tune not in {"true", "false"}:
+              fail(f"Unsupported Cortex-A53 tuning input: {a53_tune}")
+          if "config ARM64_CORTEX_A53_TUNE" not in Path("arch/arm64/Kconfig").read_text():
+              fail("ARM64_CORTEX_A53_TUNE is missing from this branch's Kconfig.")
+
           def replace_choice(current_lines, pattern, replacement_lines):
               matcher = re.compile(pattern)
               kept = [line for line in current_lines if matcher.match(line) is None]
@@ -467,6 +497,16 @@ jobs:
               r"^(?:# )?CONFIG_(?:LTO|LTO_NONE|LTO_CLANG|LTO_CLANG_THIN|LTO_CLANG_FULL|THINLTO)(?:=.*| is not set)$",
               [f"CONFIG_{lto_map[lto_mode]}=y"],
           )
+          lines = replace_choice(
+              lines,
+              r"^(?:# )?CONFIG_CC_OPTIMIZE_FOR_(?:PERFORMANCE|PERFORMANCE_O3|SIZE)(?:=.*| is not set)$",
+              [f"CONFIG_{opt_map[cc_opt]}=y"],
+          )
+          lines = replace_choice(
+              lines,
+              r"^(?:# )?CONFIG_ARM64_CORTEX_A53_TUNE(?:=.*| is not set)$",
+              ["CONFIG_ARM64_CORTEX_A53_TUNE=y" if a53_tune == "true" else "# CONFIG_ARM64_CORTEX_A53_TUNE is not set"],
+          )
 
           config_path.write_text("\n".join(lines) + "\n")
 
@@ -492,6 +532,8 @@ jobs:
           print(f"  TCP congestion: {tcp_value}")
           print(f"  CONFIG_HZ: {hz_value}")
           print(f"  LTO: {lto_mode}")
+          print(f"  Optimization: {cc_opt}")
+          print(f"  Cortex-A53 tuning: {a53_tune}")
           PY
 
       - name: "🔨 Compile kernel"
@@ -586,10 +628,31 @@ jobs:
             exit 1
           fi
 
+          case "$CC_OPTIMIZATION" in
+            O2) opt_symbol="CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y" ;;
+            O3) opt_symbol="CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3=y" ;;
+            *) echo "::error::Invalid optimization selection: $CC_OPTIMIZATION"; exit 1 ;;
+          esac
+          if ! grep -Fqx "$opt_symbol" "$embedded_config"; then
+            echo "::error::Embedded kernel config does not match selected optimization: $CC_OPTIMIZATION"
+            exit 1
+          fi
+          if [[ "$CORTEX_A53_TUNE" == "true" ]]; then
+            a53_ok=0; grep -Fqx "CONFIG_ARM64_CORTEX_A53_TUNE=y" "$embedded_config" && a53_ok=1
+          else
+            a53_ok=0; grep -Fqx "CONFIG_ARM64_CORTEX_A53_TUNE=y" "$embedded_config" || a53_ok=1
+          fi
+          if [[ "$a53_ok" != "1" ]]; then
+            echo "::error::Embedded kernel config does not match Cortex-A53 tuning selection: $CORTEX_A53_TUNE"
+            exit 1
+          fi
+
           echo "Compiled and embedded kernel config confirmed:"
           echo "  Default CPU governor: $CPU_DEFAULT_GOVERNOR"
           echo "  CONFIG_HZ: $CONFIG_HZ_VALUE"
           echo "  LTO: $LTO_MODE"
+          echo "  Optimization: $CC_OPTIMIZATION"
+          echo "  Cortex-A53 tuning: $CORTEX_A53_TUNE"
 
       - name: "✅ Validate kernel image and DTB output"
         shell: bash
@@ -950,6 +1013,8 @@ jobs:
             echo "| TCP congestion | $TCP_DEFAULT_CONGESTION |"
             echo "| CONFIG_HZ | $CONFIG_HZ_VALUE |"
             echo "| LTO | $LTO_MODE |"
+            echo "| Optimization | $CC_OPTIMIZATION |"
+            echo "| Cortex-A53 tuning | $CORTEX_A53_TUNE |"
             echo "| Package method | $PACK_METHOD |"
             echo "| ZIP | $PACK_NAME |"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -1010,6 +1075,8 @@ jobs:
           🔨 Clang: $CLANG_PROFILE
           ⏱️ HZ: $CONFIG_HZ_VALUE
           🧬 LTO: $LTO_MODE
+          🚀 Optimization: $CC_OPTIMIZATION
+          🔧 Cortex-A53 tuning: $CORTEX_A53_TUNE
           💾 ZRAM: $ZRAM_COMPRESSION
           📀 I/O Scheduler: $IO_DEFAULT_SCHEDULER
           🌐 TCP Congestion: $TCP_DEFAULT_CONGESTION
