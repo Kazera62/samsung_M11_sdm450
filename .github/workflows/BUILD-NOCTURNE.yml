@@ -249,6 +249,11 @@ jobs:
       - name: "✨ Prepare build environment"
         uses: ./.github/workflows/build-env
 
+      - name: "💾 Add swap for Full LTO"
+        if: env.LTO_MODE == 'full'
+        shell: bash
+        run: bash "$CI_SCRIPTS/setup-swap.sh"
+
       - name: "💫 Fetch toolchains and kernel source"
         uses: ./.github/workflows/build-ready
 
