@@ -7,8 +7,11 @@ on:
       kernel_branch:
         description: "Kernel source branch"
         required: true
-        type: string
+        type: choice
         default: NOCTURNE-LIMITED
+        options:
+          - NOCTURNE-LIMITED
+          - NOCTURNE-4.9.186
       kernel_name:
         description: "Kernel name"
         required: true
