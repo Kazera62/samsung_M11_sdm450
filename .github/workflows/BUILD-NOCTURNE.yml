@@ -84,13 +84,6 @@ on:
           - bbr
           - cubic
           - westwood
-          - htcp
-          - hybla
-          - veno
-          - vegas
-          - cdg
-          - dctcp
-          - bic
           - reno
       config_hz:
         description: "Timer frequency (HZ)"
@@ -411,15 +404,8 @@ jobs:
               fail(f"zRAM compressor implementation is missing: {compression}")
 
           tcp_map = {
-              "bic": ("BIC", "bic"),
               "cubic": ("CUBIC", "cubic"),
-              "htcp": ("HTCP", "htcp"),
-              "hybla": ("HYBLA", "hybla"),
-              "vegas": ("VEGAS", "vegas"),
-              "veno": ("VENO", "veno"),
               "westwood": ("WESTWOOD", "westwood"),
-              "dctcp": ("DCTCP", "dctcp"),
-              "cdg": ("CDG", "cdg"),
               "bbr": ("BBR", "bbr"),
               "reno": ("RENO", "reno"),
           }

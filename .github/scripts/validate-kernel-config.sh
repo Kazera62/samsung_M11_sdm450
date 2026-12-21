@@ -124,7 +124,7 @@ if [[ "$io_count" != "1" ]]; then
 fi
 
 case "$TCP_DEFAULT_CONGESTION" in
-  bic|cubic|htcp|hybla|vegas|veno|westwood|dctcp|cdg|bbr|reno) tcp_lower="$TCP_DEFAULT_CONGESTION"; tcp_upper="$(printf '%s' "$tcp_lower" | tr '[:lower:]' '[:upper:]')" ;;
+  cubic|westwood|bbr|reno) tcp_lower="$TCP_DEFAULT_CONGESTION"; tcp_upper="$(printf '%s' "$tcp_lower" | tr '[:lower:]' '[:upper:]')" ;;
   *) echo "::error::Invalid TCP congestion selection: $TCP_DEFAULT_CONGESTION"; exit 1 ;;
 esac
 if [[ "$tcp_lower" != "reno" ]]; then
