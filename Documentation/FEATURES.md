@@ -113,7 +113,7 @@ Directory: `/sys/module/devfreq_devbw/parameters/`.
 
 Raises the input current limit of a standard USB data port (SDP) connection above the usual 500 mA (900 mA for USB 3) limit of the QPNP SMB5 charger. When enabled, the SDP input current limit is set to the selected level and the charger runs in high-current mode. Automatic input current limiting (AICL) still lowers the current when the source cannot supply it.
 
-- Kconfig: `CONFIG_FORCE_FAST_CHARGE` (enabled in `a11q_open_defconfig`)
+- Kconfig: `CONFIG_FORCE_FAST_CHARGE` (enabled in `nocturne_defconfig`)
 - Sysfs directory: `/sys/kernel/fast_charge/`
   - `force_fast_charge`: `0` = off (default), `1` = on
   - `usb_charge_level`: input current in mA; allowed values are 500, 900, 1000, 1200 and 1500 (default 1500)
@@ -135,7 +135,7 @@ The in-kernel LZ4 compressor and decompressor (`lib/lz4/`, `include/linux/lz4.h`
 
 Enables the Fair Queue (FQ) packet scheduler and makes it the default queuing discipline for network interfaces brought up after boot. TCP BBR, the default congestion control, relies on FQ for packet pacing on this kernel version, so the two are meant to be used together.
 
-- Kconfig: `CONFIG_NET_SCH_FQ` and `CONFIG_NET_SCH_FQ_DEFAULT` (both enabled in `a11q_open_defconfig`)
+- Kconfig: `CONFIG_NET_SCH_FQ` and `CONFIG_NET_SCH_FQ_DEFAULT` (both enabled in `nocturne_defconfig`)
 - The default can still be changed at runtime with the `net.core.default_qdisc` sysctl; interfaces already up keep their current queuing discipline until they are brought up again.
 
 ## Link-Time Optimization (LTO)
