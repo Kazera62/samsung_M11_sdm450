@@ -294,6 +294,15 @@ endmenu
 
 menu "Kernel Features"
 
+config ARM64_CORTEX_A53_TUNE
+	bool "Tune code generation for Cortex-A53"
+	help
+	  Pass "-mtune=cortex-a53" to the compiler so instruction scheduling
+	  is optimized for the Cortex-A53 cores used by this SoC. The
+	  generated code still runs on any ARMv8-A CPU.
+
+	  If unsure, say N.
+
 menu "ARM errata workarounds via the alternatives framework"
 
 config ARM64_ERRATUM_826319

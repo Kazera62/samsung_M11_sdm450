@@ -526,26 +526,50 @@ choice
 config LTO_NONE
 	bool "None"
 
-config LTO_CLANG
-	bool "Use clang Link Time Optimization (LTO) (EXPERIMENTAL)"
+config LTO_CLANG_THIN
+	bool "Use clang ThinLTO (EXPERIMENTAL)"
 	depends on ARCH_SUPPORTS_LTO_CLANG
 	depends on !FTRACE_MCOUNT_RECORD || HAVE_C_RECORDMCOUNT
 	depends on !KASAN
+	select LTO_CLANG
+	help
+	  This option enables clang's ThinLTO. The compiler emits LLVM
+	  bitcode with a summary, and the link step optimizes modules in
+	  parallel using cross-module inlining information. It builds much
+	  faster and uses far less memory than full LTO, with most of its
+	  benefit.
+
+	  If you select this option, you must compile the kernel with clang
+	  and link with ld.lld (default) or GNU gold with the LLVMgold plug-in.
+
+config LTO_CLANG_FULL
+	bool "Use clang full LTO (EXPERIMENTAL)"
+	depends on ARCH_SUPPORTS_LTO_CLANG
+	depends on !FTRACE_MCOUNT_RECORD || HAVE_C_RECORDMCOUNT
+	depends on !KASAN
+	select LTO_CLANG
+	help
+	  This option enables clang's full Link Time Optimization (LTO),
+	  which merges the whole kernel into one module and optimizes it
+	  globally at link time. If you enable this option, the compiler
+	  generates LLVM IR instead of object files, and the actual
+	  compilation from IR occurs at the LTO link step, which may take
+	  several minutes and a lot of memory.
+
+	  If you select this option, you must compile the kernel with clang
+	  and link with ld.lld (default) or GNU gold with the LLVMgold plug-in.
+
+endchoice
+
+config LTO_CLANG
+	bool
 	select LTO
 	select THIN_ARCHIVES
 	select LD_DEAD_CODE_DATA_ELIMINATION
-	help
-          This option enables clang's Link Time Optimization (LTO), which allows
-          the compiler to optimize the kernel globally at link time. If you
-          enable this option, the compiler generates LLVM IR instead of object
-          files, and the actual compilation from IR occurs at the LTO link step,
-          which may take several minutes.
 
-          If you select this option, you must compile the kernel with clang >=
-          5.0 (make CC=clang) and GNU gold from binutils >= 2.27, and have the
-          LLVMgold plug-in in LD_LIBRARY_PATH.
-
-endchoice
+config THINLTO
+	def_bool y
+	depends on LTO_CLANG_THIN
 
 config CFI
 	bool
@@ -560,7 +584,7 @@ config CFI_PERMISSIVE
 
 config CFI_CLANG
 	bool "Use clang Control Flow Integrity (CFI) (EXPERIMENTAL)"
-	depends on LTO_CLANG
+	depends on LTO_CLANG_FULL
 	depends on KALLSYMS
 	select CFI
 	help

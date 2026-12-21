@@ -1,0 +1,38 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0
+#
+# Minimal llvm-dis replacement for LTO builds. It prints the textual LLVM IR
+# of a bitcode file using clang, so it is only used when llvm-dis is not
+# available next to the toolchain. It understands "-o=<file>" and "-o <file>".
+
+out=-
+in=
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+	-o=*)	out="${1#-o=}" ;;
+	-o)	shift; out="$1" ;;
+	*)	in="$1" ;;
+	esac
+	shift
+done
+
+[ -n "$in" ] || { echo "llvm-dis-clang: no input file" >&2; exit 1; }
+
+cc="${LLVM_DIS_CLANG:-clang}"
+
+if [ "$out" != "-" ]; then
+	exec "$cc" -Wno-override-module -x ir -S -emit-llvm -o "$out" "$in"
+fi
+
+# Callers usually stop reading early (grep -q), which would make clang report
+# a broken pipe when it writes to stdout. Let clang write to a temporary file
+# and print that instead, so only a failing clang produces an error message.
+tmp="$(mktemp)" || exit 1
+trap 'rm -f "$tmp"' EXIT HUP INT TERM
+
+"$cc" -Wno-override-module -x ir -S -emit-llvm -o "$tmp" "$in" || exit $?
+# SIGPIPE can be ignored by the build environment, so a closed pipe would make
+# cat report a write error. The consumer already has what it needs then.
+cat "$tmp" 2>/dev/null
+exit 0

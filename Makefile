@@ -345,6 +345,11 @@ AS		= $(CROSS_COMPILE)as
 LD		= $(CROSS_COMPILE)ld
 CC		= $(CROSS_COMPILE)gcc
 LDGOLD		= $(CROSS_COMPILE)ld.gold
+LDLLD		= ld.lld
+
+# Linker used for LTO: lld (default) or gold (needs the LLVMgold plug-in)
+LTO_LINKER	?= lld
+export LTO_LINKER
 CPP		= $(CC) -E
 AR		= $(CROSS_COMPILE)ar
 NM		= $(CROSS_COMPILE)nm
@@ -671,14 +676,19 @@ export CFLAGS_GCOV CFLAGS_KCOV
 # Make toolchain changes before including arch/$(SRCARCH)/Makefile to ensure
 # ar/cc/ld-* macros return correct values.
 ifdef CONFIG_LTO_CLANG
-# use GNU gold with LLVMgold for LTO linking, and LD for vmlinux_link
+# use lld (or GNU gold with LLVMgold) for LTO linking, and LD for vmlinux_link
 LDFINAL_vmlinux := $(LD)
+ifeq ($(LTO_LINKER),gold)
 LD		:= $(LDGOLD)
 LDFLAGS		+= -plugin LLVMgold.so
+else
+LD		:= $(LDLLD)
+endif
 # use llvm-ar for building symbol tables from IR files, and llvm-dis instead
 # of objdump for processing symbol versions and exports
+# (scripts/llvm-dis-clang is used when llvm-dis is not shipped with the toolchain)
 LLVM_AR		:= llvm-ar
-LLVM_DIS	:= llvm-dis
+LLVM_DIS	:= $(shell command -v llvm-dis >/dev/null 2>&1 && echo llvm-dis || echo $(srctree)/scripts/llvm-dis-clang)
 export LLVM_AR LLVM_DIS
 endif
 
@@ -703,7 +713,11 @@ KBUILD_CFLAGS	+= $(call cc-option,-fdata-sections,)
 endif
 
 ifdef CONFIG_LTO_CLANG
+ifdef CONFIG_THINLTO
+lto-clang-flags	:= -flto=thin -fvisibility=hidden
+else
 lto-clang-flags	:= -flto -fvisibility=hidden
+endif
 
 # allow disabling only clang LTO where needed
 DISABLE_LTO_CLANG := -fno-lto -fvisibility=default
@@ -751,6 +765,8 @@ endif
 
 ifdef CONFIG_CC_OPTIMIZE_FOR_SIZE
 KBUILD_CFLAGS	+= -Os $(call cc-disable-warning,maybe-uninitialized,)
+else ifdef CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3
+KBUILD_CFLAGS	+= -O3
 else
 ifdef CONFIG_PROFILE_ALL_BRANCHES
 KBUILD_CFLAGS	+= -O2 $(call cc-disable-warning,maybe-uninitialized,)
@@ -1205,8 +1221,10 @@ ifdef CONFIG_LTO_CLANG
   ifneq ($(call clang-ifversion, -ge, 0500, y), y)
 	@echo Cannot use CONFIG_LTO_CLANG: requires clang 5.0 or later >&2 && exit 1
   endif
-  ifneq ($(call gold-ifversion, -ge, 112000000, y), y)
+  ifeq ($(LTO_LINKER),gold)
+    ifneq ($(call gold-ifversion, -ge, 112000000, y), y)
 	@echo Cannot use CONFIG_LTO_CLANG: requires GNU gold 1.12 or later >&2 && exit 1
+    endif
   endif
 endif
 # Make sure compiler supports LTO flags

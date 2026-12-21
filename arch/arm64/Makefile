@@ -58,6 +58,9 @@ else
 KBUILD_CFLAGS	+= -mgeneral-regs-only
 endif
 KBUILD_CFLAGS	+= $(lseinstr)
+ifeq ($(CONFIG_ARM64_CORTEX_A53_TUNE),y)
+KBUILD_CFLAGS	+= $(call cc-option, -mtune=cortex-a53)
+endif
 KBUILD_CFLAGS	+= -fno-asynchronous-unwind-tables
 KBUILD_CFLAGS	+= $(call cc-option, -mpc-relative-literal-loads)
 KBUILD_CFLAGS	+= -fno-pic
@@ -80,8 +83,12 @@ CHECKFLAGS	+= -D__aarch64__
 ifeq ($(CONFIG_ARM64_MODULE_CMODEL_LARGE), y)
 KBUILD_CFLAGS_MODULE	+= -mcmodel=large
 ifeq ($(CONFIG_LTO_CLANG), y)
-# Code model is not stored in LLVM IR, so we need to pass it also to LLVMgold
+# Code model is not stored in LLVM IR, so we need to pass it also to the LTO linker
+ifeq ($(LTO_LINKER),gold)
 KBUILD_LDFLAGS_MODULE	+= -plugin-opt=-code-model=large
+else
+KBUILD_LDFLAGS_MODULE	+= -mllvm=-code-model=large
+endif
 endif
 endif
 
