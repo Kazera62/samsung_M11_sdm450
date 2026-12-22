@@ -4483,7 +4483,7 @@ static int iris_vidioc_s_ctrl(struct file *file, void *priv,
 		retval = 0;
 		if ((ctrl->value == 1) && (radio->is_rds_grp_3A_enabled == 1))
 			radio->is_rt_plus_enabled = ctrl->value;
-		else if ((ctrl->value == 0))
+		else if (ctrl->value == 0)
 			radio->is_rt_plus_enabled = ctrl->value;
 		else
 			retval = -EINVAL;
@@ -4492,7 +4492,7 @@ static int iris_vidioc_s_ctrl(struct file *file, void *priv,
 		retval = 0;
 		if ((ctrl->value == 1) && (radio->is_rds_grp_3A_enabled == 1))
 			radio->is_ert_enabled = ctrl->value;
-		else if ((ctrl->value == 0))
+		else if (ctrl->value == 0)
 			radio->is_ert_enabled = ctrl->value;
 		else
 			retval = -EINVAL;

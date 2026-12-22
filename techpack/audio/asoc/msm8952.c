@@ -526,22 +526,6 @@ static int msm_mi2s_rx_be_hw_params_fixup(struct snd_soc_pcm_runtime *rtd,
 }
 
 /* HS60 add HS60-29 integrate nxp smartpa cal func by xudayi at 2019/07/23 start */
-static int msm_quin_mi2s_rx_be_hw_params_fixup(struct snd_soc_pcm_runtime *rtd,
-				struct snd_pcm_hw_params *params)
-{
-	struct snd_interval *rate = hw_param_interval(params,
-					SNDRV_PCM_HW_PARAM_RATE);
-
-	struct snd_interval *channels = hw_param_interval(params,
-					SNDRV_PCM_HW_PARAM_CHANNELS);
-
-	pr_debug("%s: Num of channels = %d Sample rate = %d\n", __func__,
-			msm_pri_mi2s_rx_ch, mi2s_rx_sample_rate);
-	rate->min = rate->max = SAMPLING_RATE_48KHZ;
-	channels->min = channels->max = 2;
-
-	return 0;
-}
 /* HS60 add HS60-29 integrate nxp smartpa cal func by xudayi at 2019/07/23 end */
 
 static int msm_tx_be_hw_params_fixup(struct snd_soc_pcm_runtime *rtd,

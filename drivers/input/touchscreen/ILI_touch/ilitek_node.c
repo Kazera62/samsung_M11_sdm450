@@ -327,11 +327,6 @@ static int file_write(struct file_buffer *file, bool new_open)
 		return -1;
 	}
 
-	if (file->fname == NULL) {
-		ipio_err("file name is invaild\n");
-		return -1;
-	}
-
 	if (file->wlen >= file->wtemp_zise) {
 		ipio_err("Saved to file length is too long !, %d\n", file->wlen);
 		return -1;

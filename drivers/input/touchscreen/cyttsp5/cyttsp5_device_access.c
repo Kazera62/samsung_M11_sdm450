@@ -1666,11 +1666,11 @@ start_testing:
 	if (no_builtin_file)
 		goto no_builtin;
 
-	if (test_item && CM_ENABLED)
+	if (test_item)
 		validate_cm_test_results(dev, configuration, cmcp_info,
 			result, &final_pass, test_item);
 
-	if (test_item && CP_ENABLED)
+	if (test_item)
 		validate_cp_test_results(dev, configuration, cmcp_info,
 			result, &final_pass, test_item);
 no_builtin:
@@ -1835,9 +1835,9 @@ static ssize_t cyttsp5_cmcp_test_store(struct device *dev,
 	 */
 	if (test_item > 0 && test_item < 5)
 		range_check = 0;
-		dad->cmcp_test_items = test_item;
-		dad->cmcp_range_check = range_check;
-		dad->cmcp_force_calibrate = force_calibrate;
+	dad->cmcp_test_items = test_item;
+	dad->cmcp_range_check = range_check;
+	dad->cmcp_force_calibrate = force_calibrate;
 		parade_debug(dev, DEBUG_LEVEL_2,
 			"%s: Item: %s, Range check: %s, Force calibrate: %s.\n",
 			__func__,

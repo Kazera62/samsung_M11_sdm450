@@ -397,7 +397,7 @@ static int silfp_netlink_destroy(struct silfp_data *fp_dev)
     struct silfp_msg_list *list, *next;
     unsigned long flags;
 
-    if (fp_dev && (&fp_dev->msg_q)) {
+    if (fp_dev) {
         spin_lock_irqsave(&fp_dev->read_lock, flags);
         list_for_each_entry_safe(list, next, &fp_dev->msg_q, list) {
             list_del(&list->list);
@@ -439,9 +439,6 @@ static ssize_t silfp_read(struct file *fd, char __user *buf, size_t len,loff_t *
     }
 
     fp_dev = fd->private_data;
-    if (!&fp_dev->msg_q) {
-        return -EINVAL;
-    }
 
     spin_lock_irqsave(&fp_dev->read_lock, flags);
     while(list_empty(&fp_dev->msg_q)) {

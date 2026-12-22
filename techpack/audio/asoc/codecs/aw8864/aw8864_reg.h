@@ -302,7 +302,7 @@ const unsigned char aw8864_reg_access[AW8864_REG_MAX]={
 // HAGCCFG6
 
 // HAGCCFG7
-#define AW8864_BIT_HAGCCFG7_VOL_MASK                (~(255< 8))
+#define AW8864_BIT_HAGCCFG7_VOL_MASK                (~0)
 #define AW8864_VOLUME_MAX                           (0)
 #define AW8864_VOLUME_MIN                           (-255)
 #define AW8864_VOL_REG_SHIFT                        (8)
