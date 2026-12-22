@@ -6,8 +6,9 @@ cd "$GITHUB_WORKSPACE/device_kernel"
 
 python3 "$SCRIPT_DIR/susfs-fix-linux49-compat.py"
 
-# The upstream SUSFS patch leaves rejected hunks in fs/stat.c, fs/proc/cmdline.c and
-# fs/proc/task_mmu.c on this Samsung 4.9 tree. They are ported in the repository patch below.
+# The upstream SUSFS patch leaves rejected hunks in fs/stat.c, fs/proc/cmdline.c,
+# fs/proc/task_mmu.c and, on older 4.9 sources, fs/notify/fdinfo.c and fs/readdir.c.
+# On this Samsung 4.9 tree they are ported in the repository patch below.
 ported_patch="$GITHUB_WORKSPACE/device_kernel/patches/susfs/samsung-4.9-rejected-hunks.patch"
 test -s "$ported_patch" || {
   echo "::error::Ported SUSFS hunks are missing: $ported_patch"
@@ -22,4 +23,4 @@ else
   echo "::error::The ported SUSFS hunks do not match this source revision; no edit applied."
   exit 1
 fi
-rm -f fs/stat.c.rej fs/proc/cmdline.c.rej fs/proc/task_mmu.c.rej
+rm -f fs/stat.c.rej fs/proc/cmdline.c.rej fs/proc/task_mmu.c.rej fs/notify/fdinfo.c.rej fs/readdir.c.rej
