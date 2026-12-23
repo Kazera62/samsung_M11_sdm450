@@ -345,7 +345,7 @@ static int __init msm_performance_init(void)
 	for_each_present_cpu(cpu)
 		per_cpu(cpu_stats, cpu).max = UINT_MAX;
 
-	rc = cpuhp_setup_state_nocalls(CPUHP_AP_ONLINE,
+	cpuhp_setup_state_nocalls(CPUHP_AP_ONLINE,
 		"msm_performance_cpu_hotplug",
 		hotplug_notify,
 		NULL);
