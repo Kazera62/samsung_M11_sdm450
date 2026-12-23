@@ -1191,8 +1191,6 @@ static int diag_cmd_get_log_mask(unsigned char *src_buf, int src_len,
 	int i;
 	int status = LOG_STATUS_INVALID;
 	int write_len = 0;
-	int read_len = 0;
-	int req_header_len = sizeof(struct diag_log_config_req_t);
 	int rsp_header_len = sizeof(struct diag_log_config_rsp_t);
 	uint32_t mask_size = 0;
 	struct diag_log_mask_t *log_item = NULL;
@@ -1240,8 +1238,6 @@ static int diag_cmd_get_log_mask(unsigned char *src_buf, int src_len,
 	//req = (struct diag_log_config_req_t *)src_buf;
         req = (struct diag_log_config_get_req_t *)src_buf;
         /*HS60 code for SR-ZQL1695-01-46(CR:2471766) by zhuxiaoming at 20190726 end*/
-
-	read_len += req_header_len;
 
 	rsp.cmd_code = DIAG_CMD_LOG_CONFIG;
 	rsp.padding[0] = 0;

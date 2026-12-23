@@ -142,7 +142,6 @@
 void mdss_dsi_dfps_config_8996(struct mdss_dsi_ctrl_pdata *ctrl)
 {
 	struct mdss_panel_data *pdata;
-	struct mdss_panel_info *pinfo;
 	struct mdss_dsi_phy_ctrl *pd;
 	int glbl_tst_cntrl =
 		MIPI_INP(ctrl->phy_io.base + DSIPHY_CMN_GLBL_TEST_CTRL);
@@ -152,7 +151,6 @@ void mdss_dsi_dfps_config_8996(struct mdss_dsi_ctrl_pdata *ctrl)
 		pr_err("%s: Invalid panel data\n", __func__);
 		return;
 	}
-	pinfo = &pdata->panel_info;
 	pd = &(((ctrl->panel_data).panel_info.mipi).dsi_phy_db);
 
 	if (mdss_dsi_is_ctrl_clk_slave(ctrl)) {
@@ -2250,11 +2248,8 @@ int mdss_dsi_post_clkon_cb(void *priv,
 			   enum mdss_dsi_clk_state curr_state)
 {
 	int rc = 0;
-	struct mdss_panel_data *pdata = NULL;
 	struct mdss_dsi_ctrl_pdata *ctrl = priv;
 	bool mmss_clamp;
-
-	pdata = &ctrl->panel_data;
 
 	if (clk & MDSS_DSI_CORE_CLK) {
 		mmss_clamp = ctrl->mmss_clamp;

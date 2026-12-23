@@ -571,10 +571,9 @@ static int himax_hx83112_remove(void)
 
 static int __init himax_hx83112_init(void)
 {
-	int ret = 0;
 
 	I("%s\n", __func__);
-	ret = himax_hx83112_probe();
+	himax_hx83112_probe();
 	return 0;
 }
 

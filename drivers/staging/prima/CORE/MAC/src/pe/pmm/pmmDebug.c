@@ -42,7 +42,7 @@
 
 void pmmLog(tpAniSirGlobal pMac, tANI_U32 loglevel, const char *pString, ...)
  {
-       VOS_TRACE_LEVEL  vosDebugLevel;
+       VOS_TRACE_LEVEL  vosDebugLevel __maybe_unused;
        char    logBuffer[LOG_SIZE];
        va_list marker;
 

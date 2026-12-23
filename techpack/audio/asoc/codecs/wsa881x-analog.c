@@ -93,8 +93,6 @@ const char *wsa_tz_names[] = {"wsa881x.0e", "wsa881x.0f"};
 
 struct wsa881x_pdata wsa_pdata[MAX_WSA881X_DEVICE];
 
-static bool pinctrl_init;
-
 static int wsa881x_populate_dt_pdata(struct device *dev, int wsa881x_index);
 static int wsa881x_reset(struct wsa881x_pdata *pdata, bool enable);
 static int wsa881x_startup(struct wsa881x_pdata *pdata);
@@ -174,7 +172,6 @@ static int wsa881x_i2c_write_device(struct wsa881x_pdata *wsa881x,
 	struct i2c_msg *msg;
 	int ret = 0;
 	int bytes = 1;
-	u8 reg_addr = 0;
 	u8 data[bytes + 1];
 
 	wsa881x_index = get_i2c_wsa881x_device_index(reg);
@@ -199,7 +196,6 @@ static int wsa881x_i2c_write_device(struct wsa881x_pdata *wsa881x,
 			pr_debug("write success register = %x val = %x\n",
 							reg, val);
 	} else {
-		reg_addr = (u8)reg;
 		msg = &wsa881x->xfer_msg[0];
 		msg->addr = wsa881x->client[wsa881x_index]->addr;
 		msg->len = bytes + 1;
@@ -1234,7 +1230,6 @@ static int wsa881x_populate_dt_pdata(struct device *dev, int wsa881x_index)
 				"qcom,wsa-analog-clk-gpio", 0);
 	pdata->wsa_reset_gpio_p = of_parse_phandle(dev->of_node,
 				"qcom,wsa-analog-reset-gpio", 0);
-	pinctrl_init = true;
 	return ret;
 }
 

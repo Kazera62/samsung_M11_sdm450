@@ -29,7 +29,6 @@ static int msm_bus_dev_init_qos(struct device *dev, void *data);
 ssize_t bw_show(struct device *dev, struct device_attribute *attr,
 			  char *buf)
 {
-	struct msm_bus_node_info_type *node_info = NULL;
 	struct msm_bus_node_device_type *bus_node = NULL;
 	int i;
 	int off = 0;
@@ -37,8 +36,6 @@ ssize_t bw_show(struct device *dev, struct device_attribute *attr,
 	bus_node = to_msm_bus_node(dev);
 	if (!bus_node)
 		return -EINVAL;
-
-	node_info = bus_node->node_info;
 
 	for (i = 0; i < bus_node->num_lnodes; i++) {
 		if (!bus_node->lnode_list[i].in_use)

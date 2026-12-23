@@ -22525,7 +22525,7 @@ static tANI_U32 UnpackCore(tpAniSirGlobal pCtx,
     const tIEDefn *pIe;
     tANI_U8   *pBufRemaining;
     tANI_U32  nBufRemaining, status;
-    tANI_U8   eid, len, extn_eid;
+    tANI_U8   eid __maybe_unused, len, extn_eid __maybe_unused;
     tFRAMES_BOOL  *pfFound;
     tANI_U32  countOffset = 0;
 
@@ -24927,7 +24927,7 @@ static tANI_U32 GetPackedSizeCore(tpAniSirGlobal pCtx,
                                       const tIEDefn  IEs[])
 {
     const tIEDefn *pIe;
-    tANI_U16  i, n;
+    tANI_U16  i;
     tANI_U32  status;
     tFRAMES_BOOL *pfFound;
     tANI_U32 countOffset = 0;
@@ -24938,7 +24938,7 @@ static tANI_U32 GetPackedSizeCore(tpAniSirGlobal pCtx,
     status = DOT11F_PARSE_SUCCESS;
 
     (void)pCtx; /* Shutup the compiler if we have no FFs nor IEs... */
-    i=0; n=0;
+    i=0; 
     pIe = &( IEs[0] );
     while (0xff != pIe->eid || pIe->extn_eid)
     {

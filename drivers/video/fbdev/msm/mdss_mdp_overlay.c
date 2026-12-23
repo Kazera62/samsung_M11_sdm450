@@ -3521,7 +3521,6 @@ clk_disable:
 
 static void remove_underrun_vsync_handler(struct work_struct *work)
 {
-	int rc;
 	struct mdss_mdp_ctl *ctl =
 		container_of(work, typeof(*ctl), remove_underrun_handler);
 
@@ -3531,7 +3530,7 @@ static void remove_underrun_vsync_handler(struct work_struct *work)
 	}
 
 	mdss_mdp_clk_ctrl(MDP_BLOCK_POWER_ON);
-	rc = ctl->ops.remove_vsync_handler(ctl,
+	ctl->ops.remove_vsync_handler(ctl,
 			&ctl->recover_underrun_handler);
 	mdss_mdp_clk_ctrl(MDP_BLOCK_POWER_OFF);
 }

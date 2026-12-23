@@ -1009,7 +1009,6 @@ static int32_t msm_cci_i2c_read_bytes(struct v4l2_subdev *sd,
 {
 	int32_t rc = 0;
 	struct cci_device *cci_dev = NULL;
-	enum cci_i2c_master_t master;
 	struct msm_camera_cci_i2c_read_cfg *read_cfg = NULL;
 	uint16_t read_bytes = 0;
 
@@ -1039,7 +1038,6 @@ static int32_t msm_cci_i2c_read_bytes(struct v4l2_subdev *sd,
 		return -EINVAL;
 	}
 
-	master = c_ctrl->cci_info->cci_i2c_master;
 	read_cfg = &c_ctrl->cfg.cci_i2c_read_cfg;
 	if ((!read_cfg->num_byte) || (read_cfg->num_byte > CCI_I2C_MAX_READ)) {
 		pr_err("%s:%d read num bytes 0\n", __func__, __LINE__);
@@ -1130,12 +1128,10 @@ static void msm_cci_write_async_helper(struct work_struct *work)
 	struct cci_device *cci_dev;
 	struct cci_write_async *write_async =
 		container_of(work, struct cci_write_async, work);
-	struct msm_camera_i2c_reg_setting *i2c_msg;
 	enum cci_i2c_master_t master;
 	struct msm_camera_cci_master_info *cci_master_info;
 
 	cci_dev = write_async->cci_dev;
-	i2c_msg = &write_async->c_ctrl.cfg.cci_i2c_write_cfg;
 	master = write_async->c_ctrl.cci_info->cci_i2c_master;
 	cci_master_info = &cci_dev->cci_master_info[master];
 

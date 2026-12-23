@@ -647,7 +647,7 @@ static void hdcp_lib_wakeup_client(struct hdcp_lib_handle *handle,
 	if (handle->last_msg != INVALID_MESSAGE_ID &&
 	    data->cmd != HDCP_WKUP_CMD_STATUS_SUCCESS &&
 	    data->cmd != HDCP_WKUP_CMD_STATUS_FAILED) {
-		u32 msg_num, rx_status;
+		u32 msg_num;
 		const struct hdcp_msg_part *msg;
 
 		pr_debug("lib->client: %s (%s)\n",
@@ -658,7 +658,6 @@ static void hdcp_lib_wakeup_client(struct hdcp_lib_handle *handle,
 
 		msg_num = data->message_data->num_messages;
 		msg = data->message_data->messages;
-		rx_status = data->message_data->rx_status;
 
 		pr_debug("%10s | %6s | %4s\n", "name", "offset", "len");
 

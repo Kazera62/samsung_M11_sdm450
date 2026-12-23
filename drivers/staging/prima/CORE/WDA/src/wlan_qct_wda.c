@@ -2920,7 +2920,6 @@ void wda_get_stats_rsp_callback
  void* user_data)
 {
     tWDA_ReqParams *wda_params = (tWDA_ReqParams *)user_data;
-    sir_get_mdns_stats_info_t *mdns_stats_info;
     VOS_STATUS status;
 
     VOS_TRACE(VOS_MODULE_ID_WDA, VOS_TRACE_LEVEL_INFO,
@@ -2943,9 +2942,6 @@ void wda_get_stats_rsp_callback
         vos_mem_free(wda_params);
         return ;
     }
-
-    mdns_stats_info = (sir_get_mdns_stats_info_t *)
-        wda_params->wdaMsgParam;
 
     status = CONVERT_WDI2VOS_STATUS(wdi_rsp->status);
     if (status)
@@ -3199,10 +3195,9 @@ VOS_STATUS WDA_close(v_PVOID_t pVosContext)
 
 uint8 WDA_IsWcnssWlanCompiledVersionGreaterThanOrEqual(uint8 major, uint8 minor, uint8 version, uint8 revision)
 {    
-    VOS_STATUS status = VOS_STATUS_SUCCESS;
     v_CONTEXT_t vosContext = vos_get_global_context(VOS_MODULE_ID_WDA, NULL);
     tSirVersionType compiledVersion;
-    status = WDA_GetWcnssWlanCompiledVersion(vosContext, &compiledVersion);
+    WDA_GetWcnssWlanCompiledVersion(vosContext, &compiledVersion);
     if ((compiledVersion.major > major) || ((compiledVersion.major == major)&& (compiledVersion.minor > minor)) ||
         ((compiledVersion.major == major)&& (compiledVersion.minor == minor) &&(compiledVersion.version > version)) ||
         ((compiledVersion.major == major)&& (compiledVersion.minor == minor) &&(compiledVersion.version == version) &&
@@ -3217,10 +3212,9 @@ uint8 WDA_IsWcnssWlanCompiledVersionGreaterThanOrEqual(uint8 major, uint8 minor,
  */ 
 uint8 WDA_IsWcnssWlanReportedVersionGreaterThanOrEqual(uint8 major, uint8 minor, uint8 version, uint8 revision)
 {    
-    VOS_STATUS status = VOS_STATUS_SUCCESS;
     v_CONTEXT_t vosContext = vos_get_global_context(VOS_MODULE_ID_WDA, NULL);
     tSirVersionType reportedVersion;
-    status = WDA_GetWcnssWlanReportedVersion(vosContext, &reportedVersion);
+    WDA_GetWcnssWlanReportedVersion(vosContext, &reportedVersion);
     if ((reportedVersion.major > major) || ((reportedVersion.major == major)&& (reportedVersion.minor > minor)) ||
         ((reportedVersion.major == major)&& (reportedVersion.minor == minor) &&(reportedVersion.version > version)) ||
         ((reportedVersion.major == major)&& (reportedVersion.minor == minor) &&(reportedVersion.version == version) &&
@@ -14016,8 +14010,6 @@ void WDA_GtkOffloadGetInfoRespCallback( WDI_GtkOffloadGetInfoRspParams *pwdiGtkO
                                     void * pUserData)
 {
    tWDA_ReqParams *pWdaParams = (tWDA_ReqParams *)pUserData;
-   tWDA_CbContext *pWDA;
-   tpSirGtkOffloadGetInfoRspParams pGtkOffloadGetInfoReq;
    tpSirGtkOffloadGetInfoRspParams pGtkOffloadGetInfoRsp;
    vos_msg_t vosMsg;
 
@@ -14040,9 +14032,6 @@ void WDA_GtkOffloadGetInfoRespCallback( WDI_GtkOffloadGetInfoRspParams *pwdiGtkO
       VOS_ASSERT(0);
       return;
    }
-
-   pWDA = (tWDA_CbContext *)pWdaParams->pWdaContext ;
-   pGtkOffloadGetInfoReq = (tpSirGtkOffloadGetInfoRspParams)pWdaParams->wdaMsgParam;
 
    // Fill pGtkOffloadGetInfoRsp from tSirGtkOffloadGetInfoRspParams
    vos_mem_zero(pGtkOffloadGetInfoRsp, sizeof(tSirGtkOffloadGetInfoRspParams));
@@ -15536,7 +15525,6 @@ void WDA_GetIbssPeerInfoRspCallback(WDI_IbssPeerInfoRspParams *peerInfoRspParams
 
    tWDA_ReqParams *pWdaParams = (tWDA_ReqParams *)pUserData;
    WDI_IbssPeerInfoParams *pIbssPeerInfoParams;
-   tWDA_CbContext *pWDA;
    tpSirIbssGetPeerInfoRspParams pIbssGetPeerInfoRsp;
    vos_msg_t vosMsg;
    v_U32_t wdaCnt = 0;
@@ -15585,8 +15573,6 @@ void WDA_GetIbssPeerInfoRspCallback(WDI_IbssPeerInfoRspParams *peerInfoRspParams
       return;
 
    }
-
-   pWDA = (tWDA_CbContext *)pWdaParams->pWdaContext ;
 
 
    if (peerInfoRspParams->wdiNumPeers > 32)
@@ -16043,7 +16029,7 @@ VOS_STATUS wda_process_sap_auth_offload(tWDA_CbContext *pWDA,
 {
     WDI_Status status = WDI_STATUS_SUCCESS;
     struct WDI_sap_ofl_enable_params *sap_ofl_enable_cmd;
-    v_U16_t psk_len, psk_len_padded;
+    v_U16_t psk_len;
 
     VOS_TRACE( VOS_MODULE_ID_WDA, VOS_TRACE_LEVEL_INFO,
             "------> %s " ,__func__);
@@ -16056,7 +16042,6 @@ VOS_STATUS wda_process_sap_auth_offload(tWDA_CbContext *pWDA,
         return VOS_STATUS_E_FAULT;
     }
     psk_len = sap_auth_offload_info->key_len;
-    psk_len_padded = roundup(psk_len, sizeof(v_U32_t));
 
     sap_ofl_enable_cmd = (struct WDI_sap_ofl_enable_params*)
         vos_mem_malloc(sizeof
@@ -20935,7 +20920,6 @@ void WDA_FilterMatchCountRespCallback(
                             void * pUserData)
 {
    tWDA_ReqParams *pWdaParams = (tWDA_ReqParams *)pUserData;
-   tWDA_CbContext *pWDA;
    tpSirRcvFltPktMatchRsp pRcvFltPktMatchCntReq;
    tpSirRcvFltPktMatchRsp pRcvFltPktMatchCntRsp = 
                             vos_mem_malloc(sizeof(tSirRcvFltPktMatchRsp));
@@ -20963,7 +20947,6 @@ void WDA_FilterMatchCountRespCallback(
       vos_mem_free(pRcvFltPktMatchCntRsp);
       return ;
    }
-   pWDA = (tWDA_CbContext *)pWdaParams->pWdaContext ;
    pRcvFltPktMatchCntReq = (tpSirRcvFltPktMatchRsp)pWdaParams->wdaMsgParam;
    // Fill pRcvFltPktMatchCntRsp from pRcvFltPktMatchCntReq
    vos_mem_zero(pRcvFltPktMatchCntRsp,sizeof(tSirRcvFltPktMatchRsp));
@@ -21427,7 +21410,6 @@ void WDA_FWLoggingDXEdoneInd(v_U32_t logType)
 void wda_feature_caps_cb(void *feat_caps_rsp, void *user_data)
 {
 	tWDA_ReqParams *wda_params = user_data;
-	tWDA_CbContext *wda;
 	struct sir_feature_caps_params *params;
 
 	VOS_TRACE(VOS_MODULE_ID_WDA, VOS_TRACE_LEVEL_INFO,
@@ -21438,7 +21420,6 @@ void wda_feature_caps_cb(void *feat_caps_rsp, void *user_data)
 		return;
 	}
 
-	wda = wda_params->pWdaContext;
 	params = wda_params->wdaMsgParam;
 	if(!params) {
 		VOS_TRACE(VOS_MODULE_ID_WDA, VOS_TRACE_LEVEL_ERROR,

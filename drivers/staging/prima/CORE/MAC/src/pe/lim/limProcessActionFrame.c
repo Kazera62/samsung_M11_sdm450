@@ -417,14 +417,12 @@ static void
 lim_process_ecsa_action_frame(tpAniSirGlobal mac_ctx,
 		uint8_t *rx_packet_info, tpPESession session_entry)
 {
-    tpSirMacMgmtHdr hdr;
     uint8_t *body;
     tDot11fext_channel_switch_action_frame  *ecsa_frame;
     struct ecsa_frame_params ecsa_req;
     uint32_t frame_len;
     uint32_t status;
 
-    hdr = WDA_GET_RX_MAC_HEADER(rx_packet_info);
     body = WDA_GET_RX_MPDU_DATA(rx_packet_info);
     frame_len = WDA_GET_RX_PAYLOAD_LEN(rx_packet_info);
 
@@ -613,7 +611,6 @@ __limProcessAddTsRsp(tpAniSirGlobal pMac, tANI_U8 *pRxPacketInfo,tpPESession pse
     tANI_U8          ac; 
     tpDphHashNode    pStaDs = NULL;
     tANI_U8          rspReqd = 1;
-    tANI_U32   cfgLen;
     tSirMacAddr  peerMacAddr;
 
 
@@ -789,7 +786,6 @@ __limProcessAddTsRsp(tpAniSirGlobal pMac, tANI_U8 *pRxPacketInfo,tpPESession pse
             limAdmitControlDeleteTS(pMac, pSta->assocId, &addts.tspec.tsinfo, NULL, &tspecInfo->idx);
     
             // Send DELTS action frame to AP        
-            cfgLen = sizeof(tSirMacAddr);
             limSendDeltsReqActionFrame(pMac, peerMacAddr, rspReqd, &addts.tspec.tsinfo, &addts.tspec,
                     psessionEntry);
             limSendSmeAddtsRsp(pMac, true, retval, psessionEntry, addts.tspec,
@@ -988,11 +984,9 @@ static void
 __limProcessQosMapConfigureFrame(tpAniSirGlobal pMac, tANI_U8 *pRxPacketInfo,
                                                      tpPESession psessionEntry)
 {
-     tpSirMacMgmtHdr  pHdr;
      tANI_U32         frameLen;
      tANI_U8          *pBody;
      tSirRetStatus    retval;
-     pHdr = WDA_GET_RX_MAC_HEADER(pRxPacketInfo);
      pBody = WDA_GET_RX_MPDU_DATA(pRxPacketInfo);
      frameLen = WDA_GET_RX_PAYLOAD_LEN(pRxPacketInfo);
      retval = sirConvertQosMapConfigureFrame2Struct(pMac, pBody, frameLen,
@@ -1944,12 +1938,10 @@ __limProcessRadioMeasureRequest( tpAniSirGlobal pMac, tANI_U8 *pRxPacketInfo ,tp
 static void
 __limProcessLinkMeasurementReq( tpAniSirGlobal pMac, tANI_U8 *pRxPacketInfo ,tpPESession psessionEntry )
 {
-     tpSirMacMgmtHdr               pHdr;
      tDot11fLinkMeasurementRequest frm;
      tANI_U32                      frameLen, nStatus;
      tANI_U8                       *pBody;
 
-     pHdr = WDA_GET_RX_MAC_HEADER( pRxPacketInfo );
      pBody = WDA_GET_RX_MPDU_DATA( pRxPacketInfo );
      frameLen = WDA_GET_RX_PAYLOAD_LEN( pRxPacketInfo );
 
@@ -1981,12 +1973,10 @@ __limProcessLinkMeasurementReq( tpAniSirGlobal pMac, tANI_U8 *pRxPacketInfo ,tpP
 static void
 __limProcessNeighborReport( tpAniSirGlobal pMac, tANI_U8 *pRxPacketInfo ,tpPESession psessionEntry )
 {
-     tpSirMacMgmtHdr               pHdr;
      tDot11fNeighborReportResponse *pFrm;
      tANI_U32                      frameLen, nStatus;
      tANI_U8                       *pBody;
 
-     pHdr = WDA_GET_RX_MAC_HEADER( pRxPacketInfo );
      pBody = WDA_GET_RX_MPDU_DATA( pRxPacketInfo );
      frameLen = WDA_GET_RX_PAYLOAD_LEN( pRxPacketInfo );
 
@@ -2032,7 +2022,6 @@ __limProcess2040bssCoexistenceActionFrame(tpAniSirGlobal pMac,
                   tANI_U16 sessionId, tANI_U8 *pRxPacketInfo,
                   tpPESession psessionEntry)
 {
-    tpSirMacMgmtHdr     pHdr;
     tANI_U8             *pBody , i;
     tANI_U32            frameLen, nStatus;
     tDot11fHT2040BSSCoexistenceManagementActionFrame *pFrm;
@@ -2041,7 +2030,6 @@ __limProcess2040bssCoexistenceActionFrame(tpAniSirGlobal pMac,
     tSirMsgQ              mmhMsg;
     tANI_U8               num_channelList;
 
-    pHdr = WDA_GET_RX_MAC_HEADER( pRxPacketInfo );
     pBody = WDA_GET_RX_MPDU_DATA( pRxPacketInfo );
     frameLen = WDA_GET_RX_PAYLOAD_LEN( pRxPacketInfo );
 

@@ -23,10 +23,10 @@ extern struct reciprocal_value schedtune_spc_rdiv;
 struct target_nrg schedtune_target_nrg;
 
 /* Performance Boost region (B) threshold params */
-static int perf_boost_idx;
+static int perf_boost_idx __maybe_unused;
 
 /* Performance Constraint region (C) threshold params */
-static int perf_constrain_idx;
+static int perf_constrain_idx __maybe_unused;
 
 /**
  * Performance-Energy (P-E) Space thresholds constants

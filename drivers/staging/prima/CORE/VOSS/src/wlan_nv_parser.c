@@ -104,7 +104,7 @@ static int sizeOneElemBasedOnFieldIdBasicDataType[] = {
 };
 
 static _NV_STREAM_BUF nvStream[_NV_STREAM_LEN_MAX];
-static int subTableRd, subTableWr;
+static int subTableRd __maybe_unused, subTableWr __maybe_unused;
 
 #if !defined(_RECURSIVE_VERSION)
 #define _SUBTABLES_MAX 32
@@ -1098,11 +1098,11 @@ static void copyDataToBuiltInFromBin(int tableIdx,int fieldId,
    int enumIdx1=0, enumIdx2=0, enumIdx3=0, sizeOneElem=0;
    int isFirstFieldEnum=0,isSecondFieldEnum=0,isThirdFieldEnum=0;
    int index,index1,index2;
-   int dindex,dindex1,dindex2,totalSize;
-   int offset=0,sizeBuiltIn,tableIdxBuiltIn,fieldIdBuiltIn;
-   int idxBuiltIn=0, size1BuiltIn=0, size2BuiltIn=0, size3BuiltIn=0;
+   int dindex,dindex1,dindex2;
+   int offset=0,tableIdxBuiltIn,fieldIdBuiltIn;
+   int size1BuiltIn=0, size2BuiltIn=0, size3BuiltIn=0;
    int size1Bin=0, size2Bin=0, size3Bin=0, numElemBuiltIn;
-   int sizeOneElemBuiltIn=0, field;
+   int field;
    unsigned char *ptr, *dptr;
    _NV_TEMPLATE_TABLE (*pTable)[TABLE_ENTRIES_MAX] = NvTablesFromBin;
    _NV_TEMPLATE_TABLE (*pTableBuiltIn)[TABLE_ENTRIES_MAX] = NvTablesBuiltIn;
@@ -1111,13 +1111,11 @@ static void copyDataToBuiltInFromBin(int tableIdx,int fieldId,
    field = pTable[tableIdx][fieldId].fieldId;
    sizeOneElem = sizeOneElemBasedOnFieldIdBasicDataType[field &
                     FIELD_ID_TABLE_OR_ENUM_IDX_MASK];
-   sizeBuiltIn = getBuiltInFieldCount(tableIdx,
+   getBuiltInFieldCount(tableIdx,
                     pTable[tableIdx][fieldId].fieldName,
                     &tableIdxBuiltIn,&fieldIdBuiltIn,&numElemBuiltIn);
 
    field = pTableBuiltIn[tableIdxBuiltIn][fieldIdBuiltIn].fieldId;
-   sizeOneElemBuiltIn = sizeOneElemBasedOnFieldIdBasicDataType[field &
-                          FIELD_ID_TABLE_OR_ENUM_IDX_MASK];
 
    if (storageType == SINGULAR ) {
       ptr = ((unsigned char*)gpnvData_t) + tableBaseOffset + addOffset;
@@ -1131,8 +1129,6 @@ static void copyDataToBuiltInFromBin(int tableIdx,int fieldId,
          sizeOneElem = sizeOneElemBasedOnFieldIdBasicDataType[field &
                          FIELD_ID_TABLE_OR_ENUM_IDX_MASK];
 
-         idxBuiltIn = _STORAGE_TYPE(
-           pTableBuiltIn[tableIdxBuiltIn][fieldIdBuiltIn].fieldStorageType);
          size1BuiltIn = numElemBasedOnStorageType[idx](
                       &(pTableBuiltIn[tableIdxBuiltIn][fieldIdBuiltIn]), 0);
 
@@ -1141,7 +1137,6 @@ static void copyDataToBuiltInFromBin(int tableIdx,int fieldId,
             size1 = size1BuiltIn;
          }
       }
-      totalSize = size1 * sizeOneElem;
 
       offset = 0;
       for (i = 0; i < size1; i++) {
@@ -1521,7 +1516,6 @@ static int getFieldCount(int tableIdx, int fieldId, int numElem, int nvBin)
    int idxSubTable;
    int i, j, storageType, field;
    int numSubElem=0, idx =0, size1=0, size2=0, size3=0, sizeOneElem=0;
-   int enumIdx1=0, enumIdx2=0, enumIdx3=0;
 
    if ( nvBin ) {
       pTable = NvTablesFromBin;
@@ -1549,8 +1543,6 @@ static int getFieldCount(int tableIdx, int fieldId, int numElem, int nvBin)
                  pTable[tableIdx][fieldId].fieldStorageSize1,nvBin);
 
          if (!IsFieldSizeInt(pTable[tableIdx][fieldId].fieldStorageSize1)) {
-            enumIdx1 = ((pTable[tableIdx][fieldId].fieldStorageSize1 &
-                         FIELD_SIZE_VALUE_MASK) >> FIELD_SIZE_VALUE_LSB);
          }
       }
       else if (ARRAY_2 == storageType) {
@@ -1566,13 +1558,9 @@ static int getFieldCount(int tableIdx, int fieldId, int numElem, int nvBin)
                  pTable[tableIdx][fieldId].fieldStorageSize2,nvBin);
 
          if (!IsFieldSizeInt(pTable[tableIdx][fieldId].fieldStorageSize1)) {
-            enumIdx1 = ((pTable[tableIdx][fieldId].fieldStorageSize1 &
-                         FIELD_SIZE_VALUE_MASK) >> FIELD_SIZE_VALUE_LSB);
          }
 
          if (!IsFieldSizeInt(pTable[tableIdx][fieldId].fieldStorageSize2)) {
-            enumIdx2 = ((pTable[tableIdx][fieldId].fieldStorageSize2 &
-                         FIELD_SIZE_VALUE_MASK) >> FIELD_SIZE_VALUE_LSB);
          }
       }
       else if (ARRAY_3 == storageType) {
@@ -1592,18 +1580,12 @@ static int getFieldCount(int tableIdx, int fieldId, int numElem, int nvBin)
                  pTable[tableIdx][fieldId].fieldStorageSize3,nvBin);
 
          if (!IsFieldSizeInt(pTable[tableIdx][fieldId].fieldStorageSize1)) {
-            enumIdx1 = ((pTable[tableIdx][fieldId].fieldStorageSize1 &
-                         FIELD_SIZE_VALUE_MASK) >> FIELD_SIZE_VALUE_LSB);
          }
 
          if (!IsFieldSizeInt(pTable[tableIdx][fieldId].fieldStorageSize2)) {
-            enumIdx2 = ((pTable[tableIdx][fieldId].fieldStorageSize2 &
-                         FIELD_SIZE_VALUE_MASK) >> FIELD_SIZE_VALUE_LSB);
          }
 
          if (!IsFieldSizeInt(pTable[tableIdx][fieldId].fieldStorageSize3)) {
-            enumIdx3 = ((pTable[tableIdx][fieldId].fieldStorageSize3 &
-                         FIELD_SIZE_VALUE_MASK) >> FIELD_SIZE_VALUE_LSB);
          }
       }
       else {
@@ -1656,7 +1638,7 @@ static void parseSubDataTableAndCopy(int tableIdx, int numElem, int numElem2,
    int idxSubTable, i, j, l, m, idx1, storageType, fieldCount=0;
    int size1BuiltIn, size2BuiltIn, size3BuiltIn;
    int tableIdxBuiltIn, fieldIdBuiltIn, numElemBuiltIn, incAddOffset=0;
-   int totalOffset=0, enumIdx, size1Bin, size2Bin, size3Bin;
+   int totalOffset=0, enumIdx, size1Bin;
    int numSubElem, numSubElem2, numSubElem3, sizeBuiltIn=0, idx=0;
    _NV_TEMPLATE_TABLE (*pTable)[TABLE_ENTRIES_MAX] = NvTablesFromBin;
    _NV_TEMPLATE_TABLE (*pTableBuiltIn)[TABLE_ENTRIES_MAX] = NvTablesBuiltIn;
@@ -1707,7 +1689,7 @@ static void parseSubDataTableAndCopy(int tableIdx, int numElem, int numElem2,
             idx1 = _STORAGE_SIZE3(pTable[tableIdx][fieldId].fieldStorageSize3,
                       pTable[tableIdx][fieldId].fieldStorageType);
 
-            size3Bin = getNumElemOutOfStorageSize(idx1,
+            getNumElemOutOfStorageSize(idx1,
                     pTable[tableIdx][fieldId].fieldStorageSize3, 1);
 
             fieldSize = 0;
@@ -1742,7 +1724,7 @@ static void parseSubDataTableAndCopy(int tableIdx, int numElem, int numElem2,
                idx1 = _STORAGE_SIZE2(
                          pTable[tableIdx][fieldId].fieldStorageSize2,
                          pTable[tableIdx][fieldId].fieldStorageType);
-               size2Bin = getNumElemOutOfStorageSize(idx1,
+               getNumElemOutOfStorageSize(idx1,
                     pTable[tableIdx][fieldId].fieldStorageSize2, 1);
 
                fieldSize = 0;
@@ -1955,7 +1937,7 @@ static void parseDataTable_new(_NV_STREAM_BUF *pStream, int* pos, int tableIdx,
 {
    _NV_TEMPLATE_TABLE (*pTable)[TABLE_ENTRIES_MAX] = NvTablesFromBin;
    int i, idx, fieldCount;
-   int numElem, numElem2, numElem3, storageType, idxSubTable;
+   int numElem, numElem2, numElem3, storageType;
 
    // "apply" template to data -- parsing the actual NV data,
    //     so far we have been parsing and building templates
@@ -1966,8 +1948,6 @@ static void parseDataTable_new(_NV_STREAM_BUF *pStream, int* pos, int tableIdx,
       }
 
       // get size of the sub-table
-      idxSubTable = (pTable[tableIdx][i].fieldId &
-                             FIELD_ID_TABLE_OR_ENUM_IDX_MASK);
 
       idx = _STORAGE_TYPE(pTable[tableIdx][i].fieldStorageType);
 

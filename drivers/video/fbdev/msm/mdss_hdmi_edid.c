@@ -1754,14 +1754,11 @@ static void hdmi_edid_parse_et3(struct hdmi_edid_ctrl *edid_ctrl,
 	const u8 *edid_blk0)
 {
 	u8  start = DTD_OFFSET, i = 0;
-	struct hdmi_edid_sink_data *sink_data = NULL;
 
 	if (!edid_ctrl || !edid_blk0) {
 		DEV_ERR("%s: invalid input\n", __func__);
 		return;
 	}
-
-	sink_data = &edid_ctrl->sink_data;
 
 	/* check if the EDID revision is 4 (version 1.4) */
 	if (edid_blk0[REVISION_OFFSET] != EDID_REVISION_FOUR)

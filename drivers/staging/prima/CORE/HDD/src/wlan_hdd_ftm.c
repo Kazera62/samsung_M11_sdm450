@@ -530,11 +530,8 @@ static void _ftm_status_init(void)
 
 static v_U32_t wlan_ftm_postmsg(v_U8_t *cmd_ptr, v_U16_t cmd_len)
 {
-    vos_msg_t   *ftmReqMsg;
     vos_msg_t    ftmMsg;
     ENTER();
-
-    ftmReqMsg = (vos_msg_t *) cmd_ptr;
 
     ftmMsg.type = WDA_FTM_CMD_REQ;
     ftmMsg.reserved = 0;

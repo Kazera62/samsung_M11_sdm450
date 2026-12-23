@@ -1217,7 +1217,6 @@ static int sec_reset_reason_dbg_part_notifier_callback(
 		struct notifier_block *nfb, unsigned long action, void *data)
 {
 	ap_health_t *p_health;
-	uint32_t rr_data;
 
 	switch (action) {
 	case DBG_PART_DRV_INIT_DONE:
@@ -1227,7 +1226,7 @@ static int sec_reset_reason_dbg_part_notifier_callback(
 
 		sec_debug_update_reset_reason(
 					p_health->last_rst_reason);
-		rr_data = sec_debug_get_reset_reason();
+		sec_debug_get_reset_reason();
 		sec_restore_modem_reset_data();
 		break;
 	default:

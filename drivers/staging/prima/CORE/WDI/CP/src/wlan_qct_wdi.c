@@ -8109,7 +8109,6 @@ WDI_MainRsp
   WDI_EventInfoType*     pEventData
 )
 {
-  WDI_Status  wdiStatus;
   wpt_boolean expectedResponse;
 
   /*--------------------------------------------------------------------
@@ -8145,7 +8144,7 @@ WDI_MainRsp
   }
 
   /*Process the response and indication */
-  wdiStatus = WDI_ProcessResponse( pWDICtx, pEventData );
+  WDI_ProcessResponse( pWDICtx, pEventData );
 
   /*Lock the CB as we are about to do a state transition*/
   wpalMutexAcquire(&pWDICtx->wptMutex);
@@ -10241,7 +10240,6 @@ WDI_ProcessDelSTAReq
 {
   WDI_DelSTAReqParamsType*  pwdiDelSTAParams;
   WDI_DelSTARspCb           wdiDelSTARspCb;
-  wpt_uint8                 ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*       pBSSSes             = NULL;
   wpt_uint8*                pSendBuffer         = NULL;
   wpt_uint16                usDataOffset        = 0;
@@ -10286,7 +10284,7 @@ WDI_ProcessDelSTAReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -10670,7 +10668,6 @@ WDI_ProcessSetStaKeyReq
   wpt_uint16                   usSendSize          = 0;
   WDI_Status                   wdiStatus           = WDI_STATUS_SUCCESS;
   wpt_macAddr                  macBSSID;
-  wpt_uint8                    ucCurrentBSSSesIdx;
   tSetStaKeyReqMsg             halSetStaKeyReqMsg  = {{0}};
   wpt_uint8                    keyIndex            = 0;
   wpt_uint8                    i;
@@ -10711,7 +10708,7 @@ WDI_ProcessSetStaKeyReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -10853,7 +10850,6 @@ WDI_ProcessRemoveStaKeyReq
   wpt_uint16                      usSendSize             = 0;
   WDI_Status                      wdiStatus              = WDI_STATUS_SUCCESS;
   wpt_macAddr                     macBSSID;
-  wpt_uint8                       ucCurrentBSSSesIdx;
   tRemoveStaKeyReqMsg             halRemoveStaKeyReqMsg  = {{0}};
   /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
@@ -10891,7 +10887,7 @@ WDI_ProcessRemoveStaKeyReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -10992,7 +10988,6 @@ WDI_ProcessSetStaBcastKeyReq
   wpt_uint16                   usSendSize          = 0;
   WDI_Status                   wdiStatus           = WDI_STATUS_SUCCESS;
   wpt_macAddr                  macBSSID;
-  wpt_uint8                    ucCurrentBSSSesIdx;
   tSetStaKeyReqMsg             halSetStaKeyReqMsg  = {{0}};
   wpt_uint8                    keyIndex            = 0;
   wpt_uint8                    i;
@@ -11033,7 +11028,7 @@ WDI_ProcessSetStaBcastKeyReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR,
@@ -11174,7 +11169,6 @@ WDI_ProcessRemoveStaBcastKeyReq
   wpt_uint16                      usSendSize             = 0;
   WDI_Status                      wdiStatus              = WDI_STATUS_SUCCESS;
   wpt_macAddr                     macBSSID;
-  wpt_uint8                       ucCurrentBSSSesIdx;
   tRemoveStaKeyReqMsg             halRemoveStaBcastKeyReqMsg = {{0}};
   /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
@@ -11212,7 +11206,7 @@ WDI_ProcessRemoveStaBcastKeyReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -11310,7 +11304,6 @@ WDI_ProcessAddTSpecReq
 {
   WDI_AddTSReqParamsType*  pwdiAddTSParams;
   WDI_AddTsRspCb           wdiAddTSRspCb;
-  wpt_uint8                ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*      pBSSSes             = NULL;
   wpt_uint8*               pSendBuffer         = NULL;
   wpt_uint16               usDataOffset        = 0;
@@ -11355,7 +11348,7 @@ WDI_ProcessAddTSpecReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -11493,7 +11486,6 @@ WDI_ProcessDelTSpecReq
 {
   WDI_DelTSReqParamsType*      pwdiDelTSParams;
   WDI_DelTsRspCb               wdiDelTSRspCb;
-  wpt_uint8                    ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_uint8*                   pSendBuffer         = NULL;
   wpt_uint16                   usDataOffset        = 0;
@@ -11525,7 +11517,7 @@ WDI_ProcessDelTSpecReq
   /*------------------------------------------------------------------------
     Find the BSS for which the request is made
   ------------------------------------------------------------------------*/
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx,
+  WDI_FindAssocSession( pWDICtx,
                            pwdiDelTSParams->wdiDelTSInfo.macBSSID,
                           &pBSSSes);
 
@@ -11605,7 +11597,6 @@ WDI_ProcessUpdateEDCAParamsReq
 {
   WDI_UpdateEDCAParamsType*    pwdiUpdateEDCAParams;
   WDI_UpdateEDCAParamsRspCb    wdiUpdateEDCARspCb;
-  wpt_uint8                    ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_uint8*                   pSendBuffer         = NULL;
   wpt_uint16                   usDataOffset         = 0;
@@ -11636,7 +11627,7 @@ WDI_ProcessUpdateEDCAParamsReq
   /*------------------------------------------------------------------------
     Find the BSS for which the request is made
   ------------------------------------------------------------------------*/
-  ucCurrentBSSSesIdx = WDI_FindAssocSessionByBSSIdx( pWDICtx,
+  WDI_FindAssocSessionByBSSIdx( pWDICtx,
                            pwdiUpdateEDCAParams->wdiEDCAInfo.ucBssIdx,
                           &pBSSSes);
 
@@ -11794,7 +11785,6 @@ WDI_ProcessAddBASessionReq
 {
   WDI_AddBASessionReqParamsType*  pwdiAddBASessionParams;
   WDI_AddBASessionRspCb           wdiAddBASessionRspCb;
-  wpt_uint8                       ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*             pBSSSes             = NULL;
   wpt_uint8*                      pSendBuffer         = NULL;
   wpt_uint16                      usDataOffset        = 0;
@@ -11842,7 +11832,7 @@ WDI_ProcessAddBASessionReq
   }
 
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
 
   if ( NULL == pBSSSes )
   {
@@ -11940,7 +11930,6 @@ WDI_ProcessDelBAReq
 {
   WDI_DelBAReqParamsType*      pwdiDelBAParams;
   WDI_DelBARspCb               wdiDelBARspCb;
-  wpt_uint8                    ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_uint8*                   pSendBuffer         = NULL;
   wpt_uint16                   usDataOffset        = 0;
@@ -11984,7 +11973,7 @@ WDI_ProcessDelBAReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
 
   if ( NULL == pBSSSes )
   {
@@ -12933,7 +12922,6 @@ WDI_ProcessAddPeriodicTxPtrnInd
   WDI_Status                     wdiStatus;
   tHalAddPeriodicTxPtrn          *halAddPeriodicTxPtrn;
   wpt_uint8                      selfStaIdx          = 0;
-  wpt_uint8                    ucCurrentBSSSesIdx;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_macAddr                  bss_address;
 
@@ -12983,7 +12971,7 @@ WDI_ProcessAddPeriodicTxPtrnInd
                &pAddPeriodicTxPtrnParams->wdiAddPeriodicTxPtrnParams.bss_address,
                VOS_MAC_ADDR_SIZE);
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx,
+  WDI_FindAssocSession( pWDICtx,
                                 bss_address,
                                 &pBSSSes);
   if ( NULL == pBSSSes )
@@ -13311,7 +13299,6 @@ WDI_ProcessConfigStaReq
 {
   WDI_ConfigSTAReqParamsType*  pwdiConfigSTAParams;
   WDI_ConfigSTARspCb           wdiConfigSTARspCb;
-  wpt_uint8                    ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_uint8*                   pSendBuffer         = NULL;
   wpt_uint16                   usDataOffset        = 0;
@@ -13346,7 +13333,7 @@ WDI_ProcessConfigStaReq
   /*------------------------------------------------------------------------
     Find the BSS for which the request is made
   ------------------------------------------------------------------------*/
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx,
+  WDI_FindAssocSession( pWDICtx,
                            pwdiConfigSTAParams->wdiReqInfo.macBSSID,
                           &pBSSSes);
 
@@ -13469,7 +13456,6 @@ WDI_ProcessSetLinkStateReq
 {
   WDI_SetLinkReqParamsType*    pwdiSetLinkParams;
   WDI_SetLinkStateRspCb        wdiSetLinkRspCb;
-  wpt_uint8                    ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_uint8*                   pSendBuffer         = NULL;
   wpt_uint16                   usDataOffset        = 0;
@@ -13501,7 +13487,7 @@ WDI_ProcessSetLinkStateReq
   /*------------------------------------------------------------------------
     Find the BSS for which the request is made
   ------------------------------------------------------------------------*/
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx,
+  WDI_FindAssocSession( pWDICtx,
                            pwdiSetLinkParams->wdiLinkInfo.macBSSID,
                           &pBSSSes);
 
@@ -13598,7 +13584,6 @@ WDI_ProcessGetStatsReq
   wpt_uint8*                   pSendBuffer         = NULL;
   wpt_uint16                   usDataOffset        = 0;
   wpt_uint16                   usSendSize          = 0;
-  wpt_uint8                    ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_macAddr                  macBSSID;
   WDI_Status                   wdiStatus           = WDI_STATUS_SUCCESS;
@@ -13640,7 +13625,7 @@ WDI_ProcessGetStatsReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -13725,7 +13710,6 @@ WDI_ProcessGetRoamRssiReq
   wpt_uint8*                   pSendBuffer         = NULL;
   wpt_uint16                   usDataOffset        = 0;
   wpt_uint16                   usSendSize          = 0;
-  wpt_uint8                    ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_macAddr                  macBSSID;
   WDI_Status                   wdiStatus           = WDI_STATUS_SUCCESS;
@@ -13766,7 +13750,7 @@ WDI_ProcessGetRoamRssiReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR,
@@ -13922,7 +13906,6 @@ WDI_ProcessAddBAReq
 {
   WDI_AddBAReqParamsType*  pwdiAddBAParams;
   WDI_AddBARspCb           wdiAddBARspCb;
-  wpt_uint8                ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*      pBSSSes             = NULL;
   wpt_uint8*               pSendBuffer         = NULL;
   wpt_uint16               usDataOffset        = 0;
@@ -13969,7 +13952,7 @@ WDI_ProcessAddBAReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
       WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -14057,7 +14040,6 @@ WDI_ProcessTriggerBAReq
 {
   WDI_TriggerBAReqParamsType*  pwdiTriggerBAParams;
   WDI_TriggerBARspCb           wdiTriggerBARspCb;
-  wpt_uint8                    ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*          pBSSSes             = NULL;
   wpt_uint8*                   pSendBuffer         = NULL;
   wpt_uint16                   usDataOffset        = 0;
@@ -14106,7 +14088,7 @@ WDI_ProcessTriggerBAReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -16149,7 +16131,6 @@ WDI_ProcessHostOffloadReq
    wpt_uint16               usSendSize          = 0;
    tHalHostOffloadReq       hostOffloadParams;
    tHalNSOffloadParams      nsOffloadParams;
-   wpt_uint8                ucCurrentBSSSesIdx  = 0;
    WDI_BSSSessionType*      pBSSSes = NULL;
 
    /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -16183,7 +16164,7 @@ WDI_ProcessHostOffloadReq
       goto failRequest;
    }
 
-   ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                             pwdiHostOffloadParams->wdiHostOffloadInfo.bssId, 
                             &pBSSSes);
    if ( NULL == pBSSSes )
@@ -16311,7 +16292,6 @@ WDI_ProcessKeepAliveReq
    wpt_uint16               usDataOffset        = 0;
    wpt_uint16               usSendSize          = 0;
    tHalKeepAliveReq         keepAliveReq;
-   wpt_uint8                ucCurrentBSSSesIdx  = 0;
    WDI_BSSSessionType*      pBSSSes = NULL;
 
    /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -16345,7 +16325,7 @@ WDI_ProcessKeepAliveReq
       goto failRequest;
    }
 
-   ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                             pwdiKeepAliveParams->wdiKeepAliveInfo.bssId, 
                             &pBSSSes);
    if ( NULL == pBSSSes )
@@ -16429,7 +16409,6 @@ WDI_ProcessWowlAddBcPtrnReq
    wpt_uint16               usDataOffset        = 0;
    wpt_uint16               usSendSize          = 0;
    tHalWowlAddBcastPtrn     wowlAddBcPtrnReq;
-   wpt_uint8                ucCurrentBSSSesIdx  = 0;
    WDI_BSSSessionType*        pBSSSes = NULL;
 
    /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -16463,7 +16442,7 @@ WDI_ProcessWowlAddBcPtrnReq
       goto failRequest;
    }
 
-   ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                             pwdiWowlAddBcPtrnParams->wdiWowlAddBcPtrnInfo.bssId, 
                             &pBSSSes);
    if ( NULL == pBSSSes )
@@ -16554,7 +16533,6 @@ WDI_ProcessWowlDelBcPtrnReq
    wpt_uint16               usDataOffset        = 0;
    wpt_uint16               usSendSize          = 0;
    tHalWowlDelBcastPtrn     wowlDelBcPtrnReq;
-   wpt_uint8                ucCurrentBSSSesIdx  = 0;
    WDI_BSSSessionType*        pBSSSes = NULL;
    /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
@@ -16587,7 +16565,7 @@ WDI_ProcessWowlDelBcPtrnReq
       goto failRequest;
    }
 
-    ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, 
+    WDI_FindAssocSession( pWDICtx, 
                                pwdiWowlDelBcPtrnParams->wdiWowlDelBcPtrnInfo.bssId, 
                                &pBSSSes);
    if ( NULL == pBSSSes )
@@ -16891,7 +16869,6 @@ WDI_ProcessAggrAddTSpecReq
 {
   WDI_AggrAddTSReqParamsType*  pwdiAggrAddTSParams;
   WDI_AggrAddTsRspCb           wdiAggrAddTSRspCb;
-  wpt_uint8                ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*      pBSSSes             = NULL;
   wpt_uint8*               pSendBuffer         = NULL;
   wpt_uint16               usDataOffset        = 0;
@@ -16936,7 +16913,7 @@ WDI_ProcessAggrAddTSpecReq
     return WDI_STATUS_E_FAILURE;
   }
 
-  ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
+  WDI_FindAssocSession( pWDICtx, macBSSID, &pBSSSes);
   if ( NULL == pBSSSes )
   {
     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR, 
@@ -17906,7 +17883,6 @@ WDI_ProcessConfigBSSRsp
 {
   WDI_ConfigBSSRspParamsType    wdiConfigBSSParams;
   WDI_ConfigBSSRspCb            wdiConfigBSSRspCb;
-  wpt_uint8                     ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*           pBSSSes             = NULL;
 
   tConfigBssRspMsg              halConfigBssRspMsg;
@@ -17966,7 +17942,7 @@ WDI_ProcessConfigBSSRsp
     /*------------------------------------------------------------------------
       Find the BSS for which the request is made
     ------------------------------------------------------------------------*/
-    ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx,
+    WDI_FindAssocSession( pWDICtx,
                                                wdiConfigBSSParams.macBSSID,
                                               &pBSSSes);
 
@@ -18110,7 +18086,6 @@ WDI_ProcessDelBSSRsp
 {
   WDI_DelBSSRspParamsType       wdiDelBSSParams;
   WDI_DelBSSRspCb               wdiDelBSSRspCb;
-  wpt_uint8                     ucCurrentBSSSesIdx  = 0;
   WDI_BSSSessionType*           pBSSSes             = NULL;
 
   tDeleteBssRspMsg              halDelBssRspMsg;
@@ -18146,7 +18121,7 @@ WDI_ProcessDelBSSRsp
   /*------------------------------------------------------------------------
     Find the BSS for which the request is made
   ------------------------------------------------------------------------*/
-  ucCurrentBSSSesIdx = WDI_FindAssocSessionByBSSIdx( pWDICtx,
+  WDI_FindAssocSessionByBSSIdx( pWDICtx,
                              halDelBssRspMsg.deleteBssRspParams.bssIdx,
                              &pBSSSes);
 
@@ -22335,7 +22310,6 @@ WDI_ProcessUnkAddrFrameInd
   WDI_EventInfoType*     pEventData
 )
 {
-  WDI_Status           wdiStatus;
   eHalStatus           halStatus;
   WDI_LowLevelIndType  wdiInd;
   /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -22357,7 +22331,7 @@ WDI_ProcessUnkAddrFrameInd
   -------------------------------------------------------------------------*/
   /*! TO DO: Parameters need to be unpacked according to HAL struct*/
   halStatus = *((eHalStatus*)pEventData->pEventData);
-  wdiStatus   =   WDI_HAL_2_WDI_STATUS(halStatus);
+  WDI_HAL_2_WDI_STATUS(halStatus);
 
   /*Fill in the indication parameters*/
   wdiInd.wdiIndicationType = WDI_UNKNOWN_ADDR2_FRAME_RX_IND;
@@ -22463,7 +22437,6 @@ WDI_ProcessFatalErrorInd
   WDI_EventInfoType*     pEventData
 )
 {
-  WDI_Status           wdiStatus;
   eHalStatus           halStatus;
   WDI_LowLevelIndType  wdiInd;
   /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -22486,7 +22459,7 @@ WDI_ProcessFatalErrorInd
 
   /*! TO DO: Parameters need to be unpacked according to HAL struct*/
   halStatus = *((eHalStatus*)pEventData->pEventData);
-  wdiStatus   =   WDI_HAL_2_WDI_STATUS(halStatus);
+  WDI_HAL_2_WDI_STATUS(halStatus);
 
   WPAL_TRACE( eWLAN_MODULE_DAL_CTRL,  eWLAN_PAL_TRACE_LEVEL_ERROR,
               "Fatal failure received from device %d ", halStatus );
@@ -29042,7 +29015,6 @@ WDI_Process8023MulticastListReq
    wpt_uint16                 usSendSize            = 0;
    tpHalRcvFltMcAddrListType  pRcvFltMcAddrListType;
    wpt_uint8                  i;
-   wpt_uint8                  ucCurrentBSSSesIdx = 0;
    WDI_BSSSessionType*        pBSSSes = NULL;
 
    WPAL_TRACE(eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_INFO,
@@ -29072,7 +29044,7 @@ WDI_Process8023MulticastListReq
       return WDI_STATUS_E_FAILURE;
    }
 
-   ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                             pwdiFltPktSetMcListReqParamsType->mcAddrList.bssId, 
                             &pBSSSes);  
    if ( NULL == pBSSSes )
@@ -29153,7 +29125,6 @@ WDI_ProcessReceiveFilterSetFilterReq
    wpt_uint32                 usRcvPktFilterCfgSize;
    tHalRcvPktFilterCfgType    *pRcvPktFilterCfg = NULL;
    wpt_uint8                  i;
-   wpt_uint8                  ucCurrentBSSSesIdx = 0;
    WDI_BSSSessionType*        pBSSSes = NULL;
    tHalSessionizedRcvPktFilterCfgType *pSessRcvPktFilterCfg = NULL;
    wpt_uint32                 usSessRcvPktFilterCfgSize;
@@ -29176,7 +29147,7 @@ WDI_ProcessReceiveFilterSetFilterReq
       return WDI_STATUS_E_FAILURE;
    }
 
-   ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                             pwdiSetRcvPktFilterReqInfo->wdiPktFilterCfg.bssId, 
                             &pBSSSes);  
    if ( NULL == pBSSSes )
@@ -29450,7 +29421,6 @@ WDI_ProcessFilterMatchCountReq
    wpt_uint16                             usDataOffset          = 0;
    wpt_uint16                             usSendSize            = 0;
    tHalRcvFltPktMatchCntReqParams         rcvFltPktMatchCntReqParam = {0};
-   wpt_uint8                ucCurrentBSSSesIdx  = 0;
    WDI_BSSSessionType*        pBSSSes = NULL;
 
    WPAL_TRACE(eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_INFO,
@@ -29471,7 +29441,7 @@ WDI_ProcessFilterMatchCountReq
       return WDI_STATUS_E_FAILURE;
    }
 
-   ucCurrentBSSSesIdx = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                                pwdiRcvFltPktMatchCntReqParamsType->bssId, 
                                &pBSSSes);
    if ( NULL == pBSSSes )
@@ -29542,7 +29512,6 @@ WDI_ProcessReceiveFilterClearFilterReq
    wpt_uint16                       usDataOffset          = 0;
    wpt_uint16                       usSendSize            = 0;
    tHalRcvFltPktClearParam          rcvFltPktClearParam;
-   wpt_uint8                        ucCurrentSessionId = 0;
    WDI_BSSSessionType*              pBSSSes = NULL;
 
    WPAL_TRACE(eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_INFO,
@@ -29563,7 +29532,7 @@ WDI_ProcessReceiveFilterClearFilterReq
       return WDI_STATUS_E_FAILURE;
    }
 
-   ucCurrentSessionId = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                             pwdiRcvFltPktClearReqParamsType->filterClearParam.bssId, 
                             &pBSSSes);  
    if ( NULL == pBSSSes )
@@ -30563,7 +30532,6 @@ WDI_ProcessGTKOffloadReq
    wpt_uint16               usDataOffset         = 0;
    wpt_uint16               usSendSize           = 0;
    tHalGtkOffloadReqParams  gtkOffloadReqParams = {0};
-   wpt_uint8                ucCurrentSessionId = 0;
    WDI_BSSSessionType*      pBSSSes = NULL;
 
    /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -30599,7 +30567,7 @@ WDI_ProcessGTKOffloadReq
    //
    // Fill gtkOffloadReqParams from pwdiGtkOffloadReqMsg->gtkOffloadReqParams
    //
-   ucCurrentSessionId = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                                pwdiGtkOffloadReqMsg->gtkOffloadReqParams.bssId, 
                                &pBSSSes);  
    if ( NULL == pBSSSes )
@@ -30664,7 +30632,6 @@ WDI_ProcessGTKOffloadGetInfoReq
    wpt_uint16                       usDataOffset          = 0;
    wpt_uint16                       usSendSize            = 0;
    tHalGtkOffloadGetInfoReqParams   halGtkOffloadGetInfoReqParams;
-   wpt_uint8                        ucCurrentSessionId = 0;
    WDI_BSSSessionType*              pBSSSes = NULL;
 
    /*-------------------------------------------------------------------------
@@ -30694,7 +30661,7 @@ WDI_ProcessGTKOffloadGetInfoReq
       WDI_ASSERT(0);
       goto failRequest;
    }
-   ucCurrentSessionId = WDI_FindAssocSession( pWDICtx, 
+   WDI_FindAssocSession( pWDICtx, 
                                pwdiGtkOffloadGetInfoReqMsg->WDI_GtkOffloadGetInfoReqParams.bssId, 
                                &pBSSSes);  
    if ( NULL == pBSSSes )
@@ -33648,8 +33615,6 @@ WDI_ProcessHT40OBSSStopScanInd
   wpt_uint16              usDataOffset       = 0;
   wpt_uint16              usSendSize         = 0;
   wpt_uint16              usLen              = 0;
-  wpt_uint8               *wdiBssIdx         = 0;
-  tANI_U8                 *bssIdx            = 0;
   WDI_Status              wdiStatus = WDI_STATUS_SUCCESS;
 
   /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -33667,7 +33632,6 @@ WDI_ProcessHT40OBSSStopScanInd
      WDI_ASSERT(0);
      return WDI_STATUS_E_FAILURE;
   }
-  bssIdx = (wpt_uint8*)pEventData->pEventData;
   /*-----------------------------------------------------------------------
     Get message buffer
   -----------------------------------------------------------------------*/
@@ -33684,9 +33648,6 @@ WDI_ProcessHT40OBSSStopScanInd
      WDI_ASSERT(0);
      return WDI_STATUS_E_FAILURE;
   }
-
-  bssIdx = (tANI_U8*)pSendBuffer+usDataOffset;
-  bssIdx = wdiBssIdx;
 
   pWDICtx->pReqStatusUserData = NULL;
   pWDICtx->pfncRspCB = NULL;
@@ -37947,7 +37908,6 @@ WDI_Status
   WDI_EventInfoType*     pEventData
 )
 {
-    WDI_FwrMemDumpReqType *            wdiFwrMemDumpReq;
     wpt_uint8*                         pSendBuffer  = NULL;
     wpt_uint16                         usDataOffset = 0;
     wpt_uint16                         usSendSize   = 0;
@@ -37969,8 +37929,6 @@ WDI_Status
         WDI_ASSERT(0);
         return WDI_STATUS_E_FAILURE;
     }
-
-    wdiFwrMemDumpReq = (WDI_FwrMemDumpReqType *)pEventData->pEventData;
 
     /*-----------------------------------------------------------------------
       Get message buffer
@@ -38137,7 +38095,6 @@ WDI_ProcessEncryptMsgRsp
   WDI_EventInfoType*     pEventData
 )
 {
-  tpSetEncryptedDataRspParams pSetEncryptedDataRsp;
   WDI_EncryptMsgRspCb wdiEncryptMsgRspCb;
 
   WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_INFO,
@@ -38154,8 +38111,6 @@ WDI_ProcessEncryptMsgRsp
      WDI_ASSERT(0);
      return WDI_STATUS_E_FAILURE;
   }
-
-  pSetEncryptedDataRsp = (tpSetEncryptedDataRspParams)pEventData->pEventData;
 
   wdiEncryptMsgRspCb = (WDI_EncryptMsgRspCb)pWDICtx->pfncRspCB;
 
@@ -38475,7 +38430,7 @@ WDI_ProcessBlackListResp
   WDI_EventInfoType     *pEventData
 )
 {
-  WDI_Status wdiStatus;
+  WDI_Status wdiStatus __maybe_unused;
   eHalStatus halStatus;
 
   /*-------------------------------------------------------------------------

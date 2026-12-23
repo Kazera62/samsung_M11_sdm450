@@ -751,7 +751,7 @@ xmit_end:
 void __hdd_softap_tx_timeout(struct net_device *dev)
 {
    hdd_adapter_t *pAdapter =  WLAN_HDD_GET_PRIV_PTR(dev);
-   struct netdev_queue *txq;
+   struct netdev_queue *txq __maybe_unused;
    int i = 0;
    int status = 0;
    hdd_context_t *pHddCtx;

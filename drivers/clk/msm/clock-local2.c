@@ -1947,7 +1947,6 @@ static int postdiv_reg_get_div(struct div_clk *clk)
 
 static int div_reg_set_div(struct div_clk *clk, int div)
 {
-	u32 regval;
 	unsigned long flags;
 
 	/* Divider is not configurable */
@@ -1955,9 +1954,7 @@ static int div_reg_set_div(struct div_clk *clk, int div)
 		return 0;
 
 	spin_lock_irqsave(&local_clock_reg_lock, flags);
-	regval = readl_relaxed(*clk->base + clk->offset);
-	regval &= ~(clk->mask << clk->shift);
-	regval |= (div & clk->mask) << clk->shift;
+	readl_relaxed(*clk->base + clk->offset);
 	/* Ensure switch request goes through before returning */
 	mb();
 	spin_unlock_irqrestore(&local_clock_reg_lock, flags);

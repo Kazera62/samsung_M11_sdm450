@@ -261,11 +261,10 @@ void diag_drain_work_fn(struct work_struct *work)
 
 void check_drain_timer(void)
 {
-	int ret = 0;
 
 	if (!timer_in_progress) {
 		timer_in_progress = 1;
-		ret = mod_timer(&drain_timer, jiffies + msecs_to_jiffies(200));
+		mod_timer(&drain_timer, jiffies + msecs_to_jiffies(200));
 	}
 }
 
@@ -429,7 +428,6 @@ int diag_mask_param(void)
 }
 void diag_clear_masks(int pid)
 {
-	int ret;
 	char cmd_disable_log_mask[] = { 0x73, 0, 0, 0, 0, 0, 0, 0};
 	char cmd_disable_msg_mask[] = { 0x7D, 0x05, 0, 0, 0, 0, 0, 0};
 	char cmd_disable_event_mask[] = { 0x60, 0};
@@ -438,11 +436,11 @@ void diag_clear_masks(int pid)
 	"diag: %s: masks clear request upon %s\n", __func__,
 	((pid) ? "ODL exit" : "USB Disconnection"));
 
-	ret = diag_process_apps_masks(cmd_disable_log_mask,
+	diag_process_apps_masks(cmd_disable_log_mask,
 			sizeof(cmd_disable_log_mask), pid);
-	ret = diag_process_apps_masks(cmd_disable_msg_mask,
+	diag_process_apps_masks(cmd_disable_msg_mask,
 			sizeof(cmd_disable_msg_mask), pid);
-	ret = diag_process_apps_masks(cmd_disable_event_mask,
+	diag_process_apps_masks(cmd_disable_event_mask,
 			sizeof(cmd_disable_event_mask), pid);
 	DIAG_LOG(DIAG_DEBUG_PERIPHERALS,
 	"diag:%s: masks cleared successfully\n", __func__);

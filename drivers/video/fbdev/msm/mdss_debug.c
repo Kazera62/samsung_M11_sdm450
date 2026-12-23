@@ -1717,7 +1717,6 @@ int mdss_misr_get(struct mdss_data_type *mdata,
 			bool is_video_mode)
 {
 	struct mdss_mdp_misr_map *map;
-	struct mdss_mdp_mixer *mixer;
 	u32 status;
 	int ret = -1;
 	int i;
@@ -1733,7 +1732,7 @@ int mdss_misr_get(struct mdss_data_type *mdata,
 	}
 	switch_mdp_misr_offset(map, mdata->mdp_rev, resp->block_id);
 
-	mixer = mdss_mdp_mixer_get(ctl, MDSS_MDP_MIXER_MUX_DEFAULT);
+	mdss_mdp_mixer_get(ctl, MDSS_MDP_MIXER_MUX_DEFAULT);
 
 	mdss_mdp_clk_ctrl(MDP_BLOCK_POWER_ON);
 	switch (map->crc_op_mode) {

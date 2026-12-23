@@ -905,11 +905,9 @@ VOS_STATUS hdd_change_mcc_go_beacon_interval(hdd_adapter_t *pHostapdAdapter)
 void hdd_clear_all_sta(hdd_adapter_t *pHostapdAdapter, v_PVOID_t usrDataForCallback)
 {
     v_U8_t staId = 0;
-    struct net_device *dev;
     v_CONTEXT_t pVosContext = ( WLAN_HDD_GET_CTX(pHostapdAdapter))->pvosContext;
     ptSapContext pSapCtx = NULL;
 
-    dev = (struct net_device *)usrDataForCallback;
     pSapCtx = VOS_GET_SAP_CB(pVosContext);
     if(pSapCtx == NULL){
         VOS_TRACE(VOS_MODULE_ID_SAP, VOS_TRACE_LEVEL_ERROR,
@@ -930,10 +928,8 @@ void hdd_clear_all_sta(hdd_adapter_t *pHostapdAdapter, v_PVOID_t usrDataForCallb
 
 static int hdd_stop_bss_link(hdd_adapter_t *pHostapdAdapter,v_PVOID_t usrDataForCallback)
 {
-    struct net_device *dev;
     hdd_context_t     *pHddCtx = NULL;
     VOS_STATUS status = VOS_STATUS_SUCCESS;
-    dev = (struct net_device *)usrDataForCallback;
 
     ENTER();
 
@@ -1148,7 +1144,7 @@ VOS_STATUS hdd_hostapd_SAPEventCB( tpSap_Event pSapEvent, v_PVOID_t usrDataForCa
     v_BOOL_t bWPSState;
     v_BOOL_t bApActive = FALSE;
     v_BOOL_t bAuthRequired = TRUE;
-    tpSap_AssocMacAddr pAssocStasArray = NULL;
+    tpSap_AssocMacAddr pAssocStasArray __maybe_unused = NULL;
     char unknownSTAEvent[IW_CUSTOM_MAX+1];
     char maxAssocExceededEvent[IW_CUSTOM_MAX+1];
     v_BYTE_t we_custom_start_event[64];

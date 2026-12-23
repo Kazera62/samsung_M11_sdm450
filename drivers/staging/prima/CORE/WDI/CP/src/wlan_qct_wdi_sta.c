@@ -136,11 +136,8 @@ WDI_STATableStart
     WDI_ControlBlockType*  pWDICtx
 )
 {
-    wpt_uint8 ucMaxStations;
     /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
     
-    ucMaxStations     = (wpt_uint8) pWDICtx->ucMaxStations;
- 
     return WDI_STATUS_SUCCESS;
 }/*WDI_STATableStart*/
 

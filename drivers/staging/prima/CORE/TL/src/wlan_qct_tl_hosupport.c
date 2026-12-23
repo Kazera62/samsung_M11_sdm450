@@ -247,7 +247,7 @@ void WLANTLPrintPktsRcvdPerRateIdx(v_PVOID_t pAdapter, v_U8_t staId, v_BOOL_t fl
 void WLANTLPrintPktsRcvdPerRssi(v_PVOID_t pAdapter, v_U8_t staId, v_BOOL_t flush)
 {
     v_U16_t ii,jj;
-    v_U32_t count = 0;
+    v_U32_t count __maybe_unused = 0;
     WLANTL_CbType  *tlCtxt = VOS_GET_TL_CB(pAdapter);
 
     if(NULL == tlCtxt)
@@ -411,7 +411,6 @@ VOS_STATUS WLANTL_SetFWRSSIThresholds
    WLANTL_CbType                  *tlCtxt = VOS_GET_TL_CB(pAdapter);
    VOS_STATUS                      status = VOS_STATUS_SUCCESS;
    WLANTL_HO_SUPPORT_TYPE         *hoSupport;
-   WLANTL_CURRENT_HO_STATE_TYPE   *currentHO;
    tSirRSSIThresholds              bmpsThresholds;
    WLANTL_HSTempPSIndType          tempIndSet[WLANTL_SINGLE_CLNT_THRESHOLD];
    v_U8_t                          bmpsLoop;
@@ -425,7 +424,6 @@ VOS_STATUS WLANTL_SetFWRSSIThresholds
    }
 
    WLANTL_HSDebugDisplay(pAdapter);
-   currentHO = &(tlCtxt->hoSupport.currentHOState);
    hoSupport = &(tlCtxt->hoSupport);
 
    memset((v_U8_t *)&tempIndSet[0], 0, WLANTL_SINGLE_CLNT_THRESHOLD * sizeof(WLANTL_HSTempPSIndType));
@@ -819,7 +817,6 @@ VOS_STATUS WLANTL_HSGetRSSI
    WLANTL_CbType   *tlCtxt = VOS_GET_TL_CB(pAdapter);
    VOS_STATUS       status = VOS_STATUS_SUCCESS;
    v_S7_t           currentRSSI, currentRSSI0, currentRSSI1;
-   WLANTL_CURRENT_HO_STATE_TYPE *currentHO = NULL;
 
 
    if(NULL == tlCtxt)
@@ -844,8 +841,6 @@ VOS_STATUS WLANTL_HSGetRSSI
            return VOS_STATUS_E_FAILURE;
           }
     }
-
-   currentHO = &tlCtxt->hoSupport.currentHOState;
 
    currentRSSI0 = WLANTL_GETRSSI0(pBDHeader);
    currentRSSI1 = WLANTL_GETRSSI1(pBDHeader);
@@ -903,7 +898,6 @@ VOS_STATUS WLANTL_HSGetDataRSSI
    WLANTL_CbType   *tlCtxt = VOS_GET_TL_CB(pAdapter);
    VOS_STATUS       status = VOS_STATUS_SUCCESS;
    v_S7_t           currentRSSI, currentRSSI0, currentRSSI1;
-   WLANTL_CURRENT_HO_STATE_TYPE *currentHO = NULL;
 
 
    if(NULL == tlCtxt)
@@ -929,8 +923,6 @@ VOS_STATUS WLANTL_HSGetDataRSSI
            return VOS_STATUS_E_FAILURE;
           }
     }
-
-   currentHO = &tlCtxt->hoSupport.currentHOState;
 
    currentRSSI0 = WLANTL_GETRSSI0(pBDHeader);
    currentRSSI1 = WLANTL_GETRSSI0(pBDHeader);

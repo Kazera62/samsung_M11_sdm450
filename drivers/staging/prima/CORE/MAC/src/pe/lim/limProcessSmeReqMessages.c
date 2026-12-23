@@ -4417,7 +4417,6 @@ __limProcessSmeDeltsReq(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
     tpDphHashNode   pStaDs = NULL;
     tpPESession     psessionEntry;
     tANI_U8         sessionId;
-    tANI_U32        status = eSIR_SUCCESS;
     tANI_U8         smesessionId;
     tANI_U16        smetransactionId;    
 
@@ -4426,7 +4425,6 @@ __limProcessSmeDeltsReq(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
     if((psessionEntry = peFindSessionByBssid(pMac, pDeltsReq->bssId, &sessionId))== NULL)
     {
         limLog(pMac, LOGE, "Session Does not exist for given bssId");
-        status = eSIR_FAILURE;
         goto end;
     }
 #ifdef FEATURE_WLAN_DIAG_SUPPORT_LIM //FEATURE_WLAN_DIAG_SUPPORT 
@@ -4437,7 +4435,6 @@ __limProcessSmeDeltsReq(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
     if (eSIR_SUCCESS != limValidateDeltsReq(pMac, pDeltsReq, peerMacAddr,psessionEntry))
     {
         PELOGE(limLog(pMac, LOGE, FL("limValidateDeltsReq failed"));)
-        status = eSIR_FAILURE;
         limSendSmeDeltsRsp(pMac, pDeltsReq, eSIR_FAILURE,psessionEntry,smesessionId,smetransactionId);
         return;
     }
@@ -4488,12 +4485,10 @@ __limProcessSmeDeltsReq(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
             limSendEdcaParams(pMac, psessionEntry->gLimEdcaParamsActive, pStaDs->bssId, eANI_BOOLEAN_TRUE);
         else
             limSendEdcaParams(pMac, psessionEntry->gLimEdcaParamsActive, pStaDs->bssId, eANI_BOOLEAN_FALSE);
-        status = eSIR_SUCCESS;
     }
     else
     {
         limLog(pMac, LOGE, FL("Self entry missing in Hash Table "));
-     status = eSIR_FAILURE;
     }     
 #ifdef FEATURE_WLAN_ESE
 #ifdef FEATURE_WLAN_ESE_UPLOAD
@@ -4649,11 +4644,8 @@ __limProcessSmeStatsRequest(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
 static void
 __limProcessSmeGetStatisticsRequest(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
 {
-    tpAniGetPEStatsReq    pPEStatsReq;
     tSirMsgQ msgQ;
 
-    pPEStatsReq = (tpAniGetPEStatsReq) pMsgBuf;
-    
     //pPEStatsReq->msgType should be eWNI_SME_GET_STATISTICS_REQ
 
     msgQ.type = WDA_GET_STATISTICS_REQ;    
@@ -4721,10 +4713,8 @@ __limProcessSmeGetTsmStatsRequest(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
 static void
 __limProcessSmeGetRoamRssiRequest(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
 {
-    tpAniGetRssiReq    pPEGetRoamRssiReq = NULL;
     tSirMsgQ msgQ;
 
-    pPEGetRoamRssiReq = (tpAniGetRssiReq) pMsgBuf;
     msgQ.type = WDA_GET_ROAM_RSSI_REQ;
 
     msgQ.reserved = 0;
@@ -5327,7 +5317,6 @@ __limProcessSmeDelStaSelfReq(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
 static void
 __limProcessSmeRegisterMgmtFrameReq(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
 {
-    VOS_STATUS vosStatus;
     tpSirRegisterMgmtFrame pSmeReq = (tpSirRegisterMgmtFrame)pMsgBuf;
     tpLimMgmtFrameRegistration pLimMgmtRegistration = NULL, pNext = NULL;
     tANI_BOOLEAN match = VOS_FALSE;
@@ -5364,7 +5353,7 @@ __limProcessSmeRegisterMgmtFrameReq(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
                 break;
             }
         }
-        vosStatus = vos_list_peek_next (
+        vos_list_peek_next (
                 &pMac->lim.gLimMgmtFrameRegistratinQueue,
                 (vos_list_node_t*) pLimMgmtRegistration,
                 (vos_list_node_t**) &pNext );

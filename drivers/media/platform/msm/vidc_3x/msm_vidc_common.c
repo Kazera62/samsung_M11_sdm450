@@ -1464,7 +1464,6 @@ int msm_comm_queue_output_buffers(struct msm_vidc_inst *inst)
 	struct msm_smem *handle;
 	struct vidc_frame_data frame_data = {0};
 	struct hal_buffer_requirements *output_buf, *extra_buf;
-	int rc = 0;
 
 	if (!inst || !inst->core || !inst->core->device) {
 		dprintk(VIDC_ERR, "%s invalid parameters\n", __func__);
@@ -1502,7 +1501,7 @@ int msm_comm_queue_output_buffers(struct msm_vidc_inst *inst)
 		frame_data.buffer_type = HAL_BUFFER_OUTPUT;
 		frame_data.extradata_size = extra_buf ?
 			extra_buf->buffer_size : 0;
-		rc = call_hfi_op(hdev, session_ftb,
+		call_hfi_op(hdev, session_ftb,
 			(void *) inst->session, &frame_data);
 		binfo->buffer_ownership = FIRMWARE;
 	}
@@ -1576,7 +1575,6 @@ exit:
 static void handle_session_error(enum hal_command_response cmd, void *data)
 {
 	struct msm_vidc_cb_cmd_done *response = data;
-	struct hfi_device *hdev = NULL;
 	struct msm_vidc_inst *inst = NULL;
 	int event = V4L2_EVENT_MSM_VIDC_SYS_ERROR;
 
@@ -1593,7 +1591,6 @@ static void handle_session_error(enum hal_command_response cmd, void *data)
 		return;
 	}
 
-	hdev = inst->core->device;
 	dprintk(VIDC_WARN, "Session error received for session %pK\n", inst);
 	change_inst_state(inst, MSM_VIDC_CORE_INVALID);
 
@@ -2389,14 +2386,12 @@ int msm_comm_scale_clocks_load(struct msm_vidc_core *core,
 void msm_comm_scale_clocks_and_bus(struct msm_vidc_inst *inst)
 {
 	struct msm_vidc_core *core;
-	struct hfi_device *hdev;
 
 	if (!inst || !inst->core || !inst->core->device) {
 		dprintk(VIDC_ERR, "%s Invalid params\n", __func__);
 		return;
 	}
 	core = inst->core;
-	hdev = core->device;
 
 	if (msm_comm_scale_clocks(core)) {
 		dprintk(VIDC_WARN,
@@ -2679,7 +2674,6 @@ fail_cap_alloc:
 static int msm_vidc_deinit_core(struct msm_vidc_inst *inst)
 {
 	struct msm_vidc_core *core;
-	struct hfi_device *hdev;
 
 	if (!inst || !inst->core || !inst->core->device) {
 		dprintk(VIDC_ERR, "%s invalid parameters\n", __func__);
@@ -2687,7 +2681,6 @@ static int msm_vidc_deinit_core(struct msm_vidc_inst *inst)
 	}
 
 	core = inst->core;
-	hdev = core->device;
 
 	mutex_lock(&core->lock);
 	if (core->state == VIDC_CORE_UNINIT) {
@@ -5011,7 +5004,6 @@ int msm_vidc_check_session_supported(struct msm_vidc_inst *inst)
 {
 	struct msm_vidc_capability *capability;
 	int rc = 0;
-	struct hfi_device *hdev;
 	struct msm_vidc_core *core;
 	int mbs_per_frame = 0;
 
@@ -5020,7 +5012,6 @@ int msm_vidc_check_session_supported(struct msm_vidc_inst *inst)
 		return -EINVAL;
 	}
 	capability = &inst->capability;
-	hdev = inst->core->device;
 	core = inst->core;
 	rc = msm_vidc_load_supported(inst);
 	if (rc) {

@@ -146,7 +146,6 @@ static int32_t msm_isp_stats_buf_divert(struct vfe_device *vfe_dev,
 	int32_t rc = 0, frame_id = 0, drop_buffer = 0;
 	struct msm_isp_stats_event *stats_event = NULL;
 	struct msm_isp_sw_framskip *sw_skip = NULL;
-	int32_t buf_index = -1;
 	uint32_t pingpong_bit;
 	struct msm_isp_buffer *done_buf;
 	uint32_t stats_pingpong_offset;
@@ -212,7 +211,6 @@ static int32_t msm_isp_stats_buf_divert(struct vfe_device *vfe_dev,
 	if (!done_buf)
 		return rc;
 
-	buf_index = done_buf->buf_idx;
 	if (drop_buffer) {
 		vfe_dev->buf_mgr->ops->put_buf(
 			vfe_dev->buf_mgr,
@@ -309,7 +307,7 @@ void msm_isp_process_stats_irq(struct vfe_device *vfe_dev,
 	uint32_t irq_status0, uint32_t irq_status1,
 	uint32_t pingpong_status, struct msm_isp_timestamp *ts)
 {
-	int j, rc;
+	int j;
 	uint32_t atomic_stats_mask = 0;
 	uint32_t stats_comp_mask = 0, stats_irq_mask = 0;
 	bool comp_flag = false;
@@ -334,7 +332,7 @@ void msm_isp_process_stats_irq(struct vfe_device *vfe_dev,
 
 	/* Process non-composite irq */
 	if (stats_irq_mask) {
-		rc = msm_isp_stats_configure(vfe_dev, stats_irq_mask, ts,
+		msm_isp_stats_configure(vfe_dev, stats_irq_mask, ts,
 			pingpong_status, comp_flag);
 	}
 
@@ -347,7 +345,7 @@ void msm_isp_process_stats_irq(struct vfe_device *vfe_dev,
 			atomic_stats_mask = atomic_read(
 				&vfe_dev->stats_data.stats_comp_mask[j]);
 
-			rc = msm_isp_stats_configure(vfe_dev, atomic_stats_mask,
+			msm_isp_stats_configure(vfe_dev, atomic_stats_mask,
 				ts, pingpong_status, !comp_flag);
 		}
 	}
@@ -1090,9 +1088,8 @@ static int msm_isp_start_stats_stream(struct vfe_device *vfe_dev_ioctl,
 	struct msm_vfe_stats_stream_cfg_cmd *stream_cfg_cmd)
 {
 	int i, rc = 0;
-	uint32_t stats_mask = 0, idx;
+	uint32_t idx;
 	uint32_t comp_stats_mask[MAX_NUM_STATS_COMP_MASK] = {0};
-	uint32_t num_stats_comp_mask = 0;
 	struct msm_vfe_stats_stream *stream_info;
 	struct msm_vfe_stats_shared_data *stats_data = NULL;
 	int num_stream = 0;
@@ -1107,8 +1104,6 @@ static int msm_isp_start_stats_stream(struct vfe_device *vfe_dev_ioctl,
 	msm_isp_get_timestamp(&timestamp, vfe_dev_ioctl);
 	mutex_lock(&vfe_dev_ioctl->buf_mgr->lock);
 
-	num_stats_comp_mask =
-		vfe_dev_ioctl->hw_info->stats_hw_info->num_stats_comp_mask;
 	if (stream_cfg_cmd->num_streams >= MSM_ISP_STATS_MAX)
 		stream_cfg_cmd->num_streams = MSM_ISP_STATS_MAX;
 	for (i = 0; i < stream_cfg_cmd->num_streams; i++) {
@@ -1145,7 +1140,6 @@ static int msm_isp_start_stats_stream(struct vfe_device *vfe_dev_ioctl,
 		}
 		spin_unlock_irqrestore(&stream_info->lock, flags);
 
-		stats_mask |= 1 << idx;
 		for (k = 0; k < stream_info->num_isp; k++) {
 			vfe_dev = stream_info->vfe_dev[k];
 			stats_data = &vfe_dev->stats_data;
@@ -1192,7 +1186,6 @@ static int msm_isp_stop_stats_stream(struct vfe_device *vfe_dev,
 {
 	int i, rc = 0;
 	uint32_t idx;
-	uint32_t num_stats_comp_mask = 0;
 	struct msm_vfe_stats_stream *stream_info;
 	struct msm_isp_timestamp timestamp;
 	int num_stream = 0;
@@ -1200,9 +1193,6 @@ static int msm_isp_stop_stats_stream(struct vfe_device *vfe_dev,
 	unsigned long flags;
 
 	msm_isp_get_timestamp(&timestamp, vfe_dev);
-
-	num_stats_comp_mask =
-		vfe_dev->hw_info->stats_hw_info->num_stats_comp_mask;
 
 	for (i = 0; i < stream_cfg_cmd->num_streams; i++) {
 		if (stream_cfg_cmd->stream_handle[i] == 0)

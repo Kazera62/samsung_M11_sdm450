@@ -88,11 +88,11 @@ static int noc_div(uint64_t *a, uint32_t b)
 static uint64_t noc_bw(uint32_t bw_field, uint32_t qos_freq)
 {
 	uint64_t res;
-	uint32_t rem, scale;
+	uint32_t scale;
 
 	res = 2 * qos_freq * bw_field;
 	scale = BW_SCALE * 1000;
-	rem = noc_div(&res, scale);
+	noc_div(&res, scale);
 	MSM_BUS_DBG("NOC: Calculated bw: %llu\n", res * 1000000ULL);
 	return res * 1000000ULL;
 }
@@ -135,13 +135,12 @@ static uint32_t noc_bw_field(uint64_t bw_bps, uint32_t qos_freq_khz)
 	uint32_t bw_field = 0;
 
 	if (bw_bps) {
-		uint32_t rem;
 		uint64_t bw_capped = min_t(uint64_t, bw_bps,
 						MAX_BW(qos_freq_khz));
 		uint64_t bwc = bw_capped * BW_SCALE;
 		uint64_t qf = 2 * qos_freq_khz * 1000;
 
-		rem = noc_div(&bwc, qf);
+		noc_div(&bwc, qf);
 		bw_field = (uint32_t)max_t(unsigned long, bwc, MIN_BW_FIELD);
 		bw_field = (uint32_t)min_t(unsigned long, bw_field,
 								MAX_BW_FIELD);
@@ -159,7 +158,7 @@ static uint32_t noc_sat_field(uint64_t bw, uint32_t ws, uint32_t qos_freq)
 		/* Limit to max bw and scale bw to 100 KB increments */
 		uint64_t tbw, tscale;
 		uint64_t bw_scaled = min_t(uint64_t, bw, MAX_BW(qos_freq));
-		uint32_t rem = noc_div(&bw_scaled, 100000);
+		noc_div(&bw_scaled, 100000);
 
 		/*
 		 *	SATURATION =
@@ -168,7 +167,7 @@ static uint32_t noc_sat_field(uint64_t bw, uint32_t ws, uint32_t qos_freq)
 		 */
 		tbw = bw_scaled * ws * qos_freq;
 		tscale = BW_SCALE * SAT_SCALE * 1000000LL;
-		rem = noc_div(&tbw, tscale);
+		noc_div(&tbw, tscale);
 		sat_field = (uint32_t)max_t(unsigned long, tbw, MIN_SAT_FIELD);
 		sat_field = (uint32_t)min_t(unsigned long, sat_field,
 							MAX_SAT_FIELD);

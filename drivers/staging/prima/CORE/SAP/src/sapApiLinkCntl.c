@@ -127,7 +127,6 @@
 void sapSetOperatingChannel(ptSapContext psapContext, v_U8_t operChannel)
 {
     v_U8_t i = 0;
-    v_U32_t event;
     tHalHandle hHal = NULL;
     uint32_t operating_band = 0;
 
@@ -213,7 +212,6 @@ void sapSetOperatingChannel(ptSapContext psapContext, v_U8_t operChannel)
             psapContext->allBandScanned = eSAP_TRUE;
             //go back to DISCONNECT state, scan next band
             psapContext->sapsMachine = eSAP_DISCONNECTED;
-            event = eSAP_CHANNEL_SELECTION_FAILED;
         }
     }
 #else

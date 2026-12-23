@@ -378,7 +378,6 @@ static void dsi_pll_disable(struct clk *c)
 {
 	struct dsi_pll_vco_clk *vco = to_vco_clk(c);
 	struct mdss_pll_resources *pll = vco->priv;
-	struct mdss_pll_resources *slave;
 
 	if (!pll->pll_on &&
 		mdss_pll_resource_enable(pll, true)) {
@@ -387,7 +386,6 @@ static void dsi_pll_disable(struct clk *c)
 	}
 
 	pll->handoff_resources = false;
-	slave = pll->slave;
 
 	dsi_pll_stop_8996(pll->pll_base);
 

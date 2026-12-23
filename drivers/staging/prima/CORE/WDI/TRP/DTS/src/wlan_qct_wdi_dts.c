@@ -550,10 +550,10 @@ WDTS_GetReplayCounterFromRxBD
 v_VOID_t
 WDTS_StoreMetaInfo(wpt_packet *pFrame, wpt_uint8 *pBDHeader)
 {
-    wpt_uint8  usMPDUHLen;
-    wpt_boolean usAsf, usAef, usLsf, usESF;
-    wpt_uint16 usMPDULen;
-    wpt_uint32 usPmiCmd24to25;
+    wpt_uint8  usMPDUHLen __maybe_unused;
+    wpt_boolean usAsf __maybe_unused, usAef __maybe_unused, usLsf __maybe_unused, usESF __maybe_unused;
+    wpt_uint16 usMPDULen __maybe_unused;
+    wpt_uint32 usPmiCmd24to25 __maybe_unused;
     struct WDTS_RxPktInfo *current_data =
            &WDTS_Pkt_Data_Buff.PktInfo[WDTS_Pkt_Data_Buff.current_position];
 

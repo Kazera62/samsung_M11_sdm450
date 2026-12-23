@@ -263,7 +263,7 @@ static int msm_ldo_enable(struct msm_ssphy_qmp *phy,
 
 static int msm_ssusb_qmp_ldo_enable(struct msm_ssphy_qmp *phy, int on)
 {
-	int min, rc = 0;
+	int rc = 0;
 
 	dev_dbg(phy->phy.dev, "reg (%s)\n", on ? "HPM" : "LPM");
 
@@ -275,7 +275,7 @@ static int msm_ssusb_qmp_ldo_enable(struct msm_ssphy_qmp *phy, int on)
 
 	phy->power_enabled = on;
 
-	min = on ? 1 : 0; /* low or none? */
+	 /* low or none? */
 
 	if (!on)
 		goto disable_regulators;

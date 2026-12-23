@@ -4504,7 +4504,7 @@ WLANTL_GetFrames
    v_U32_t             ucResult = 0;
    VOS_STATUS          vosStatus;
    WLANTL_STAEventType   wSTAEvent;
-   tBssSystemRole       systemRole;
+   tBssSystemRole       systemRole __maybe_unused;
    tpAniSirGlobal pMac;
   /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 
@@ -6307,7 +6307,7 @@ WLANTL_RxFrames
   v_U8_t              ac;
 #endif
   uint8_t            ucMPDUHLen;
-  uint16_t           seq_no;
+  uint16_t           seq_no __maybe_unused;
   u64                pn_num;
   uint16_t           usEtherType = 0;
   bool               sta_mon_data = false;
@@ -7049,7 +7049,6 @@ WLANTL_RxCachedFrames
   VOS_STATUS          vosStatus;
   v_PVOID_t           pvBDHeader = NULL;
   WLANTL_STAEventType wSTAEvent  = WLANTL_RX_EVENT;
-  v_U8_t              ucTid      = 0;
   v_BOOL_t            broadcast  = VOS_FALSE;
   v_BOOL_t            bSigMatch  = VOS_FALSE; 
   v_BOOL_t            selfBcastLoopback = VOS_FALSE;
@@ -7124,8 +7123,6 @@ WLANTL_RxCachedFrames
       WDA_DS_RxAmsduBdFix(vos_get_global_context(VOS_MODULE_ID_TL,pTLCb), 
                            pvBDHeader);
     }
-
-    ucTid   = (v_U8_t)WDA_GET_RX_TID( pvBDHeader );
 
     VOS_TRACE( VOS_MODULE_ID_TL, VOS_TRACE_LEVEL_INFO_HIGH,
                "WLAN TL:Data packet cached for STA %d", ucSTAId);
@@ -7360,7 +7357,6 @@ WLANTL_RxProcessMsg
   vos_msg_t*       message
 )
 {
-   VOS_STATUS      vosStatus = VOS_STATUS_SUCCESS;
    v_U32_t         uData;
    v_U8_t          ucSTAId;
    v_U8_t          ucUcastSig;
@@ -7395,13 +7391,13 @@ WLANTL_RxProcessMsg
     ucSTAId     = ( uData & 0x000000FF);
     ucUcastSig  = ( uData & 0x0000FF00)>>8;
     ucBcastSig  = (v_U8_t)(( uData & 0x00FF0000)>>16);
-    vosStatus   = WLANTL_ForwardSTAFrames( pvosGCtx, ucSTAId,
+    WLANTL_ForwardSTAFrames( pvosGCtx, ucSTAId,
                                            ucUcastSig, ucBcastSig);
     break;
 
   case WLANTL_RX_FWD_PRE_ASSOC_CACHED:
     uData = message->bodyval;
-    vosStatus = WLANTL_ForwardPkts(pvosGCtx, uData);
+    WLANTL_ForwardPkts(pvosGCtx, uData);
     break;
 
   default:
@@ -8361,7 +8357,7 @@ WLANTL_STATxAuth
    WLANTL_ACEnumType     ucAC;
    WLANTL_ACEnumType     ucNextAC;
    v_U8_t                ucTid;
-   v_U8_t                ucSwFrmXtl = 0;
+   v_U8_t                ucSwFrmXtl __maybe_unused = 0;
    v_U8_t                extraHeadSpace = 0;
    WLANTL_STAClientType *pStaClient = NULL;
    v_U8_t                ucWDSEnabled = 0;
@@ -8920,7 +8916,7 @@ WLANTL_STARxConn
    v_U16_t                  usPktLen;
    v_U8_t                   ucMPDUHOffset;
    v_U16_t                  usMPDUDOffset;
-   v_U16_t                  usMPDULen;
+   v_U16_t                  usMPDULen __maybe_unused;
    v_U8_t                   ucMPDUHLen;
    v_U16_t                  usActualHLen = 0;
    VOS_STATUS               vosStatus  = VOS_STATUS_SUCCESS;

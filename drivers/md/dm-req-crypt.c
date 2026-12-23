@@ -145,7 +145,6 @@ static  bool req_crypt_should_encrypt(struct req_dm_crypt_io *req)
 {
 	int ret = 0;
 	bool should_encrypt = false;
-	struct bio *bio = NULL;
 	bool is_encrypted = false;
 	bool is_inplace = false;
 
@@ -154,7 +153,6 @@ static  bool req_crypt_should_encrypt(struct req_dm_crypt_io *req)
 
 	if (encryption_mode == DM_REQ_CRYPT_ENCRYPTION_MODE_TRANSPARENT)
 		return false;
-	bio = req->cloned_request->bio;
 
 	/* req->key_id = key_id; @todo support more than 1 pfe key */
 	if ((ret == 0) && (is_encrypted || is_inplace)) {
@@ -172,7 +170,6 @@ static  bool req_crypt_should_deccrypt(struct req_dm_crypt_io *req)
 {
 	int ret = 0;
 	bool should_deccrypt = false;
-	struct bio *bio = NULL;
 	bool is_encrypted = false;
 	bool is_inplace = false;
 
@@ -180,8 +177,6 @@ static  bool req_crypt_should_deccrypt(struct req_dm_crypt_io *req)
 		return false;
 	if (encryption_mode == DM_REQ_CRYPT_ENCRYPTION_MODE_TRANSPARENT)
 		return false;
-
-	bio = req->cloned_request->bio;
 
 	/* req->key_id = key_id; @todo support more than 1 pfe key */
 	if ((ret == 0) && (is_encrypted && !is_inplace)) {

@@ -753,7 +753,6 @@ void msm_isp_check_for_output_error(struct vfe_device *vfe_dev,
 	struct msm_isp_timestamp *ts, struct msm_isp_sof_info *sof_info)
 {
 	struct msm_vfe_axi_stream *stream_info;
-	struct msm_vfe_axi_shared_data *axi_data;
 	int i;
 	uint32_t stream_idx;
 
@@ -765,8 +764,6 @@ void msm_isp_check_for_output_error(struct vfe_device *vfe_dev,
 	sof_info->regs_not_updated = 0;
 	sof_info->reg_update_fail_mask = 0;
 	sof_info->stream_get_buf_fail_mask = 0;
-
-	axi_data = &vfe_dev->axi_data;
 
 	for (i = 0; i < RDI_INTF_0; i++) {
 		stream_info = msm_isp_get_stream_common_data(vfe_dev,
@@ -901,7 +898,6 @@ void msm_isp_increment_frame_id(struct vfe_device *vfe_dev,
 	struct msm_vfe_src_info *src_info = NULL;
 	struct msm_vfe_sof_info *sof_info = NULL;
 	enum msm_vfe_dual_hw_type dual_hw_type;
-	enum msm_vfe_dual_hw_ms_type ms_type;
 	unsigned long flags;
 	int i;
 	struct master_slave_resource_info *ms_res =
@@ -910,9 +906,6 @@ void msm_isp_increment_frame_id(struct vfe_device *vfe_dev,
 	spin_lock_irqsave(&vfe_dev->common_data->common_dev_data_lock, flags);
 	dual_hw_type =
 		vfe_dev->axi_data.src_info[frame_src].dual_hw_type;
-	ms_type =
-		vfe_dev->axi_data.src_info[frame_src].
-		dual_hw_ms_info.dual_hw_ms_type;
 
 	src_info = &vfe_dev->axi_data.src_info[frame_src];
 	if (dual_hw_type == DUAL_HW_MASTER_SLAVE) {
@@ -2775,7 +2768,6 @@ int msm_isp_axi_reset(struct vfe_device *vfe_dev,
 	struct msm_vfe_frame_request_queue *queue_req;
 	unsigned long flags;
 	uint32_t pingpong_status;
-	int vfe_idx;
 	uint32_t pingpong_bit = 0;
 	uint32_t frame_id = 0;
 	struct timeval *time_stamp;
@@ -2868,7 +2860,7 @@ int msm_isp_axi_reset(struct vfe_device *vfe_dev,
 		for (k = 0; k < stream_info->num_isp; k++) {
 			struct vfe_device *temp_vfe_dev =
 					stream_info->vfe_dev[k];
-			vfe_idx = msm_isp_get_vfe_idx_for_stream(
+			msm_isp_get_vfe_idx_for_stream(
 					temp_vfe_dev, stream_info);
 			if (stream_info->num_planes > 1) {
 				temp_vfe_dev->hw_info->vfe_ops.axi_ops.
@@ -3276,7 +3268,6 @@ static int msm_isp_start_axi_stream(struct vfe_device *vfe_dev_ioctl,
 	uint8_t src_state;
 	uint32_t wm_reload_mask[MAX_VFE] = {0, 0};
 	struct msm_vfe_axi_stream *stream_info;
-	uint32_t src_mask = 0;
 	unsigned long flags;
 	struct msm_vfe_axi_stream *streams[MAX_NUM_STREAM];
 	int num_streams = 0;
@@ -3371,7 +3362,6 @@ static int msm_isp_start_axi_stream(struct vfe_device *vfe_dev_ioctl,
 			stream_info->stream_src, src_state,
 			vfe_dev_ioctl->pdev->id);
 		if (src_state) {
-			src_mask |= (1 << SRC_TO_INTF(stream_info->stream_src));
 			if (stream_info->lpm_mode) {
 				while (stream_info->state != ACTIVE)
 					__msm_isp_axi_stream_update(
@@ -4334,7 +4324,7 @@ void msm_isp_process_axi_irq_stream(struct vfe_device *vfe_dev,
 	struct msm_isp_buffer *done_buf = NULL;
 	unsigned long flags;
 	struct timeval *time_stamp;
-	uint32_t frame_id, buf_index = -1;
+	uint32_t frame_id;
 	int vfe_idx;
 	struct vfe_device *temp_dev;
 	int other_vfe_id;
@@ -4401,9 +4391,6 @@ void msm_isp_process_axi_irq_stream(struct vfe_device *vfe_dev,
 		spin_unlock_irqrestore(&stream_info->lock, flags);
 		return;
 	}
-
-	if (done_buf)
-		buf_index = done_buf->buf_idx;
 
 	ISP_DBG("%s: vfe %d: stream 0x%x, frame id %d, pingpong bit %d\n",
 		__func__,
@@ -4545,7 +4532,7 @@ void msm_isp_process_axi_irq(struct vfe_device *vfe_dev,
 	uint32_t irq_status0, uint32_t irq_status1,
 	uint32_t pingpong_status, struct msm_isp_timestamp *ts)
 {
-	int i, rc = 0;
+	int i;
 	uint32_t comp_mask = 0, wm_mask = 0;
 	uint32_t stream_idx;
 	struct msm_vfe_axi_stream *stream_info;
@@ -4563,7 +4550,6 @@ void msm_isp_process_axi_irq(struct vfe_device *vfe_dev,
 	ISP_DBG("%s: status: 0x%x\n", __func__, irq_status0);
 
 	for (i = 0; i < axi_data->hw_info->num_comp_mask; i++) {
-		rc = 0;
 		comp_info = &axi_data->composite_info[i];
 		wm_mask &= ~(comp_info->stream_composite_mask);
 		if (comp_mask & (1 << i)) {

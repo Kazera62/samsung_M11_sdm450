@@ -830,7 +830,7 @@ static int oem_msg_callback(struct sk_buff *skb)
    int ret;
    char *sign_str = NULL;
    char* aniMsgBody;
-   tANI_U32 *oemMsgSubType;
+   tANI_U32 *oemMsgSubType __maybe_unused;
 
    nlh = (struct nlmsghdr *)skb->data;
 

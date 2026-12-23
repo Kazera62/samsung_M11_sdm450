@@ -790,14 +790,12 @@ static void
 frmnet_cmd_complete(struct usb_ep *ep, struct usb_request *req)
 {
 	struct f_rmnet			*dev = req->context;
-	struct usb_composite_dev	*cdev;
 
 	if (!dev) {
 		pr_err("%s: rmnet dev is null\n", __func__);
 		return;
 	}
 	pr_debug("%s: dev: %pK\n", __func__, dev);
-	cdev = dev->cdev;
 
 	if (dev->port.send_encap_cmd)
 		dev->port.send_encap_cmd(QTI_PORT_RMNET, req->buf, req->actual);

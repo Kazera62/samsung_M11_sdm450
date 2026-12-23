@@ -1571,7 +1571,6 @@ static ssize_t print_dtds(struct device *dev,
 	struct ci13xxx *udc = container_of(dev, struct ci13xxx, gadget.dev);
 	struct ci13xxx_ep *mEp;
 	unsigned int ep_num, dir;
-	int n;
 	struct list_head   *ptr = NULL;
 	struct ci13xxx_req *req = NULL;
 
@@ -1585,7 +1584,7 @@ static ssize_t print_dtds(struct device *dev,
 	else
 		mEp = &udc->ci13xxx_ep[ep_num];
 
-	n = hw_ep_bit(mEp->num, mEp->dir);
+	hw_ep_bit(mEp->num, mEp->dir);
 	pr_info("%s: prime:%08x stat:%08x ep#%d dir:%s dTD_update_fail_count: %lu mEp->dTD_update_fail_count: %lu mEp->dTD_active_re_q_count: %lu mEp->prime_fail_count: %lu\n",
 			__func__,
 			hw_cread(CAP_ENDPTPRIME, ~0),

@@ -469,7 +469,6 @@ static int ipa_generate_rt_hw_tbl_v1_1(enum ipa_ip_type ip,
 {
 	u32 hdr_sz;
 	u8 *hdr;
-	u8 *body;
 	u8 *base;
 	int max_rt_idx;
 	int i;
@@ -500,7 +499,6 @@ static int ipa_generate_rt_hw_tbl_v1_1(enum ipa_ip_type ip,
 
 	/* build the rt tbl in the DMA buffer to submit to IPA HW */
 	base = hdr = (u8 *)mem->base;
-	body = base + hdr_sz;
 
 	/* setup all indices to point to the empty sys rt tbl */
 	for (i = 0; i <= max_rt_idx; i++)
@@ -650,7 +648,6 @@ static int ipa_generate_rt_hw_tbl_v2(enum ipa_ip_type ip,
 {
 	u32 hdr_sz;
 	u8 *hdr;
-	u8 *body;
 	u8 *base;
 	int max_rt_idx;
 	int i;
@@ -711,7 +708,7 @@ static int ipa_generate_rt_hw_tbl_v2(enum ipa_ip_type ip,
 	}
 
 	/* build the rt tbl in the DMA buffer to submit to IPA HW */
-	body = base = (u8 *)mem->base;
+	base = (u8 *)mem->base;
 
 	if (ipa_generate_rt_hw_tbl_common(ip, base, hdr, body_start_offset,
 				apps_start_idx)) {

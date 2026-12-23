@@ -5080,7 +5080,7 @@ int mdss_mdp_hist_intr_setup(struct mdss_intr *intr, int type)
 	unsigned long flag;
 	int ret = 0, req_clk = 0;
 	u32 en = 0, dis = 0;
-	u32 diff, init_curr;
+	u32 diff;
 	int init_state;
 
 	if (!intr) {
@@ -5092,7 +5092,6 @@ int mdss_mdp_hist_intr_setup(struct mdss_intr *intr, int type)
 	spin_lock_irqsave(&intr->lock, flag);
 
 	init_state = intr->state;
-	init_curr = intr->curr;
 
 	if (type == MDSS_IRQ_RESUME) {
 		/* resume intrs */
@@ -5927,7 +5926,7 @@ static void pp_ad_init_write(struct mdss_mdp_ad *ad_hw, struct mdss_ad_info *ad,
 	u32 num;
 	int side;
 	char __iomem *base;
-	bool is_calc, is_dual_pipe, split_mode;
+	bool is_dual_pipe, split_mode;
 	u32 mixer_id[MDSS_MDP_INTF_MAX_LAYERMIXER];
 	u32 mixer_num;
 
@@ -5938,7 +5937,6 @@ static void pp_ad_init_write(struct mdss_mdp_ad *ad_hw, struct mdss_ad_info *ad,
 		is_dual_pipe = false;
 
 	base = ad_hw->base;
-	is_calc = ad->calc_hw_num == ad_hw->num;
 	split_mode = !!(ad->ops & MDSS_PP_SPLIT_MASK);
 
 	writel_relaxed(ad->init.i_control[0] & 0x1F,
@@ -6179,7 +6177,6 @@ static int mdss_mdp_ad_setup(struct msm_fb_data_type *mfd)
 	struct mdss_ad_info *ad;
 	struct mdss_mdp_ctl *ctl, *sctl;
 	struct msm_fb_data_type *bl_mfd;
-	struct mdss_data_type *mdata;
 	u32 bypass = MDSS_PP_AD_BYPASS_DEF, bl;
 	u32 width;
 
@@ -6217,7 +6214,7 @@ static int mdss_mdp_ad_setup(struct msm_fb_data_type *mfd)
 		bl_mfd = mfd;
 	}
 
-	mdata = mdss_mdp_get_mdata();
+	mdss_mdp_get_mdata();
 
 	mutex_lock(&ad->lock);
 	if (ad->state & PP_AD_STATE_RUN && ad->state & PP_AD_STATE_IPC_RESUME) {

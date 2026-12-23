@@ -4178,7 +4178,6 @@ VOS_STATUS hdd_parse_config_ini(hdd_context_t* pHddCtx)
    /** Pointer for firmware image data */
    const struct firmware *fw = NULL;
    char *buffer, *line, *pTemp = NULL;
-   size_t size;
    char *name, *value;
    /* cfgIniTable is static to avoid excess stack usage */
    static tCfgIniEntry cfgIniTable[MAX_CFG_INI_ITEMS];
@@ -4214,7 +4213,6 @@ VOS_STATUS hdd_parse_config_ini(hdd_context_t* pHddCtx)
    pTemp = buffer;
 
    vos_mem_copy((void*)buffer,(void *)fw->data, fw->size);
-   size = fw->size;
 
    while (buffer != NULL)
    {
@@ -4804,7 +4802,7 @@ VOS_STATUS hdd_cfg_get_config(hdd_context_t *pHddCtx, char *pBuf, int buflen)
    void *pField;
    v_MACADDR_t *pMacAddr;
    char *pCur = pBuf;
-   int curlen;
+   int curlen __maybe_unused;
 
    // start with an empty string
    *pCur = '\0';

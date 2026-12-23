@@ -1899,7 +1899,7 @@ tSirRetStatus
 limSetContextReqSerDes(tpAniSirGlobal pMac, tpSirSmeSetContextReq pSetContextReq, tANI_U8 *pBuf)
 {
     tANI_S16 len = 0;
-    tANI_U16 totalKeySize = sizeof(tANI_U8); // initialized to sizeof numKeys
+     // initialized to sizeof numKeys
     tANI_U8  numKeys;
     tANI_U8 *pKeys;
 
@@ -1997,7 +1997,6 @@ limSetContextReqSerDes(tpAniSirGlobal pMac, tpSirSmeSetContextReq pSetContextReq
             vos_mem_zero(pBuf, keySize);
             pBuf         += keySize;
             pKeys        += sizeof(tSirKeys);
-            totalKeySize += (tANI_U16) keySize;
             if (numKeys == 0)
                 break;
             numKeys--;            

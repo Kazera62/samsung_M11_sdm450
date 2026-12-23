@@ -1917,8 +1917,7 @@ static int mdss_mdp_setup_vsync(struct mdss_mdp_cmd_ctx *ctx,
 static int mdss_mdp_cmd_add_vsync_handler(struct mdss_mdp_ctl *ctl,
 		struct mdss_mdp_vsync_handler *handle)
 {
-	struct mdss_mdp_ctl *sctl = NULL;
-	struct mdss_mdp_cmd_ctx *ctx, *sctx = NULL;
+	struct mdss_mdp_cmd_ctx *ctx;
 	unsigned long flags;
 	bool enable_rdptr = false;
 	int ret = 0;
@@ -1935,9 +1934,7 @@ static int mdss_mdp_cmd_add_vsync_handler(struct mdss_mdp_ctl *ctl,
 		__builtin_return_address(0), __func__, ctl->num);
 
 	MDSS_XLOG(ctl->num, atomic_read(&ctx->koff_cnt));
-	sctl = mdss_mdp_get_split_ctl(ctl);
-	if (sctl)
-		sctx = (struct mdss_mdp_cmd_ctx *) sctl->intf_ctx[MASTER_CTX];
+	mdss_mdp_get_split_ctl(ctl);
 
 	spin_lock_irqsave(&ctx->clk_lock, flags);
 	if (!handle->enabled) {
@@ -1968,8 +1965,7 @@ done:
 static int mdss_mdp_cmd_remove_vsync_handler(struct mdss_mdp_ctl *ctl,
 		struct mdss_mdp_vsync_handler *handle)
 {
-	struct mdss_mdp_ctl *sctl;
-	struct mdss_mdp_cmd_ctx *ctx, *sctx = NULL;
+	struct mdss_mdp_cmd_ctx *ctx;
 	unsigned long flags;
 	bool disable_vsync_irq = false;
 
@@ -1983,9 +1979,7 @@ static int mdss_mdp_cmd_remove_vsync_handler(struct mdss_mdp_ctl *ctl,
 		__builtin_return_address(0), __func__, ctl->num);
 
 	MDSS_XLOG(ctl->num, atomic_read(&ctx->koff_cnt), 0x88888);
-	sctl = mdss_mdp_get_split_ctl(ctl);
-	if (sctl)
-		sctx = (struct mdss_mdp_cmd_ctx *) sctl->intf_ctx[MASTER_CTX];
+	mdss_mdp_get_split_ctl(ctl);
 
 	spin_lock_irqsave(&ctx->clk_lock, flags);
 	if (handle->enabled) {
@@ -2470,14 +2464,12 @@ exit:
 int mdss_mdp_cmd_get_autorefresh_mode(struct mdss_mdp_ctl *mctl)
 {
 	struct mdss_mdp_cmd_ctx *ctx = mctl->intf_ctx[MASTER_CTX];
-	int autorefresh_frame_cnt;
 
 	/* check the ctl to make sure the lock was initialized */
 	if (!ctx || !ctx->ctl)
 		return 0;
 
 	mutex_lock(&ctx->autorefresh_lock);
-	autorefresh_frame_cnt = ctx->autorefresh_frame_cnt;
 	mutex_unlock(&ctx->autorefresh_lock);
 
 	return ctx->autorefresh_frame_cnt;
@@ -3096,12 +3088,8 @@ int mdss_mdp_cmd_restore(struct mdss_mdp_ctl *ctl, bool locked)
 int mdss_mdp_cmd_ctx_stop(struct mdss_mdp_ctl *ctl,
 		struct mdss_mdp_cmd_ctx *ctx, int panel_power_state)
 {
-	struct mdss_mdp_cmd_ctx *sctx = NULL;
-	struct mdss_mdp_ctl *sctl = NULL;
 
-	sctl = mdss_mdp_get_split_ctl(ctl);
-	if (sctl)
-		sctx = (struct mdss_mdp_cmd_ctx *) sctl->intf_ctx[MASTER_CTX];
+	mdss_mdp_get_split_ctl(ctl);
 
 	/* intf stopped,  no more kickoff */
 	ctx->intf_stopped = 1;

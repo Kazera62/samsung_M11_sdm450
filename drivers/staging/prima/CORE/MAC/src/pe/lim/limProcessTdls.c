@@ -573,7 +573,6 @@ tSirRetStatus limSendTdlsDisReqFrame(tpAniSirGlobal pMac, tSirMacAddr peer_mac,
     tDot11fTDLSDisReq   tdlsDisReq ;
     tANI_U32            status = 0 ;
     tANI_U32            nPayload = 0 ;
-    tANI_U32            size = 0 ;
     tANI_U32            nBytes = 0 ;
     tANI_U32            header_offset = 0 ;
     tANI_U8            *pFrame;
@@ -599,8 +598,6 @@ tSirRetStatus limSendTdlsDisReqFrame(tpAniSirGlobal pMac, tSirMacAddr peer_mac,
     tdlsDisReq.DialogToken.token = dialog ;
 
 
-    size = sizeof(tSirMacAddr) ;
-   
     PopulateDot11fLinkIden( pMac, psessionEntry, &tdlsDisReq.LinkIdentifier, 
                                                  peer_mac, TDLS_INITIATOR) ;
 
@@ -2508,7 +2505,6 @@ static void limTdlsUpdateHashNodeInfo(tpAniSirGlobal pMac, tDphHashNode *pStaDs,
     tDot11fIEVHTCaps vhtCap;
     tANI_U8 cbMode;
 #endif
-    tpDphHashNode pSessStaDs = NULL;
     tANI_U16 aid;
 
     if (pTdlsAddStaReq->tdlsAddOper == TDLS_OPER_ADD)
@@ -2597,8 +2593,8 @@ static void limTdlsUpdateHashNodeInfo(tpAniSirGlobal pMac, tDphHashNode *pStaDs,
     }
 #endif
 
-    pSessStaDs = dphLookupHashEntry(pMac, psessionEntry->bssId, &aid, 
-                                          &psessionEntry->dph.dphHashTable) ;
+    dphLookupHashEntry(pMac, psessionEntry->bssId, &aid, 
+                                          &psessionEntry->dph.dphHashTable);
 
     /* Lets enable QOS parameter */
     pStaDs->qosMode = (pTdlsAddStaReq->capability & CAPABILITIES_QOS_OFFSET) ||
@@ -2694,7 +2690,6 @@ static tSirRetStatus limTdlsSetupAddSta(tpAniSirGlobal pMac,
 static tpDphHashNode limTdlsDelSta(tpAniSirGlobal pMac, tSirMacAddr peerMac, 
                                                     tpPESession psessionEntry)
 {
-    tSirRetStatus status = eSIR_SUCCESS ;
     tANI_U16 peerIdx = 0 ;
     tpDphHashNode pStaDs = NULL ;
  
@@ -2711,7 +2706,7 @@ static tpDphHashNode limTdlsDelSta(tpAniSirGlobal pMac, tSirMacAddr peerMac,
                            pStaDs->staIndex);
         limDeleteBASessions(pMac, psessionEntry, BA_BOTH_DIRECTIONS,
                             eSIR_MAC_PEER_TIMEDOUT_REASON);
-        status = limDelSta(pMac, pStaDs, false, psessionEntry) ;
+        limDelSta(pMac, pStaDs, false, psessionEntry);
     }
            
     return pStaDs ;

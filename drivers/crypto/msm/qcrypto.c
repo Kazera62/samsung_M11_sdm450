@@ -3750,14 +3750,13 @@ static int _sha_update(struct ahash_request  *req, uint32_t sha_block_size)
 	struct qcrypto_sha_ctx *sha_ctx = crypto_tfm_ctx(req->base.tfm);
 	struct crypto_priv *cp = sha_ctx->cp;
 	struct qcrypto_sha_req_ctx *rctx = ahash_request_ctx(req);
-	uint32_t total, len, num_sg;
+	uint32_t total, len;
 	struct scatterlist *sg_last;
 	uint8_t *k_src = NULL;
 	uint32_t sha_pad_len = 0;
 	uint32_t trailing_buf_len = 0;
 	uint32_t nbytes;
 	uint32_t offset = 0;
-	uint32_t bytes = 0;
 	uint8_t  *staging;
 	int ret = 0;
 
@@ -3767,8 +3766,7 @@ static int _sha_update(struct ahash_request  *req, uint32_t sha_block_size)
 
 	if (total <= sha_block_size) {
 		k_src = &rctx->trailing_buf[rctx->trailing_buf_len];
-		num_sg = qcrypto_count_sg(req->src, len);
-		bytes = qcrypto_sg_copy_to_buffer(req->src, num_sg, k_src, len);
+		qcrypto_count_sg(req->src, len);
 
 		rctx->trailing_buf_len = total;
 		return 0;
@@ -3792,7 +3790,7 @@ static int _sha_update(struct ahash_request  *req, uint32_t sha_block_size)
 						trailing_buf_len, 0);
 
 	nbytes = total - trailing_buf_len;
-	num_sg = qcrypto_count_sg(req->src, req->nbytes);
+	qcrypto_count_sg(req->src, req->nbytes);
 
 	len = rctx->trailing_buf_len;
 	sg_last = req->src;

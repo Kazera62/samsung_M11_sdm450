@@ -1400,10 +1400,10 @@ limSendAssocRspMgmtFrame(tpAniSirGlobal pMac,
                          assoc_rsp_tx_context *tx_complete_context)
 {
     static tDot11fAssocResponse frm;
-    tANI_U8             *pFrame, *macAddr;
+    tANI_U8             *pFrame;
     tpSirMacMgmtHdr      pMacHdr;
     tSirRetStatus        nSirStatus;
-    tANI_U8              lleMode = 0, fAddTS, edcaInclude = 0;
+    tANI_U8              lleMode = 0;
     tHalBitVal           qosMode, wmeMode;
     tANI_U32             nPayload, nStatus;
     void                *pPacket;
@@ -1437,7 +1437,6 @@ limSendAssocRspMgmtFrame(tpAniSirGlobal pMac,
 
     // An Add TS IE is added only if the AP supports it and the requesting
     // STA sent a traffic spec.
-    fAddTS = ( qosMode && pSta && pSta->qos.addtsPresent ) ? 1 : 0;
 
     PopulateDot11fCapabilities( pMac, &frm.Capabilities, psessionEntry );
 
@@ -1512,7 +1511,6 @@ limSendAssocRspMgmtFrame(tpAniSirGlobal pMac,
             if ( ( lleMode && PROP_CAPABILITY_GET( 11EQOS, pSta->propCapability ) ) ||
                  ( pSta->wmeEnabled && PROP_CAPABILITY_GET( WME, pSta->propCapability ) ) )
             {
-                edcaInclude = 1;
             }
 
         } // End if on Airgo peer.
@@ -1735,8 +1733,6 @@ limSendAssocRspMgmtFrame(tpAniSirGlobal pMac,
         limLog( pMac, LOGW, FL("There were warnings while packing an "
                                "Association Response (0x%08x)."), nStatus );
     }
-
-    macAddr = pMacHdr->da;
 
     if (subType == LIM_ASSOC)
     {
@@ -2795,7 +2791,7 @@ limSendReassocReqWithFTIEsMgmtFrame(tpAniSirGlobal     pMac,
     tANI_U8               *wpsIe = NULL;
 #endif
     tANI_U32              txFlag = 0;
-    tpSirMacMgmtHdr       pMacHdr;
+    tpSirMacMgmtHdr       pMacHdr __maybe_unused;
 
     if (NULL == psessionEntry)
     {
@@ -3351,7 +3347,7 @@ limSendReassocReqMgmtFrame(tpAniSirGlobal     pMac,
 #if defined WLAN_FEATURE_VOWIFI
     tANI_U8               PowerCapsPopulated = FALSE;
 #endif
-    tpSirMacMgmtHdr       pMacHdr;
+    tpSirMacMgmtHdr       pMacHdr __maybe_unused;
 
     if(NULL == psessionEntry)
     {
@@ -7389,7 +7385,6 @@ void lim_send_mgmt_frame_tx(tpAniSirGlobal mac_ctx, tpSirMsgQ msg)
     struct sir_mgmt_msg *mb_msg = (struct sir_mgmt_msg *)msg->bodyptr;
     uint32_t msg_len;
     tpSirMacFrameCtl fc = (tpSirMacFrameCtl)mb_msg->data;
-    uint8_t sme_session_id;
     eHalStatus halstatus;
     uint8_t *frame;
     void *packet;
@@ -7397,7 +7392,6 @@ void lim_send_mgmt_frame_tx(tpAniSirGlobal mac_ctx, tpSirMsgQ msg)
     msg_len = mb_msg->msg_len - sizeof(*mb_msg);
     limLog(mac_ctx, LOG1, FL("sending fc->type: %d fc->subType: %d"),
            fc->type, fc->subType);
-    sme_session_id = mb_msg->session_id;
     halstatus = palPktAlloc(mac_ctx->hHdd, HAL_TXRX_FRM_802_11_MGMT,
                             (uint16_t)msg_len, (void **)&frame,
                             (void **)&packet);

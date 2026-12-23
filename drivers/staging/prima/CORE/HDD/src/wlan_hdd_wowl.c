@@ -52,7 +52,6 @@
 
 static char *g_hdd_wowl_ptrns[WOWL_MAX_PTRNS_ALLOWED]; //Patterns 0-15
 static v_BOOL_t g_hdd_wowl_ptrns_debugfs[WOWL_MAX_PTRNS_ALLOWED] = {0};
-static v_U8_t g_hdd_wowl_ptrns_count = 0;
 
 int hdd_parse_hex(unsigned char c)
 {
@@ -500,7 +499,6 @@ v_BOOL_t hdd_add_wowl_ptrn_debugfs(hdd_adapter_t *pAdapter, v_U8_t pattern_idx,
   if (!g_hdd_wowl_ptrns_debugfs[pattern_idx])
   {
     g_hdd_wowl_ptrns_debugfs[pattern_idx] = 1;
-    g_hdd_wowl_ptrns_count++;
   }
 
   dump_hdd_wowl_ptrn(&localPattern);
@@ -556,7 +554,6 @@ v_BOOL_t hdd_del_wowl_ptrn_debugfs(hdd_adapter_t *pAdapter, v_U8_t pattern_idx)
   }
 
   g_hdd_wowl_ptrns_debugfs[pattern_idx] = 0;
-  g_hdd_wowl_ptrns_count--;
 
   return VOS_TRUE;
 }

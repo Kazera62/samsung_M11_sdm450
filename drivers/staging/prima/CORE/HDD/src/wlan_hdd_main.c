@@ -2851,7 +2851,6 @@ static int hdd_parse_setmaxtxpower_command(unsigned char *pValue, int *pTxPower)
 {
 	unsigned char *inPtr = pValue;
 	int tempInt;
-	int v = 0;
 	*pTxPower = 0;
 
 	inPtr = strnchr(pValue, strlen(pValue), SPACE_ASCII_VALUE);
@@ -2869,7 +2868,8 @@ static int hdd_parse_setmaxtxpower_command(unsigned char *pValue, int *pTxPower)
 	if ('\0' == *inPtr)
 		return 0;
 
-	v = kstrtos32(inPtr, 10, &tempInt);
+	if (kstrtos32(inPtr, 10, &tempInt))
+	    return -EINVAL;
 
 	/* Range checking for passed parameter */
 	if ((tempInt < HDD_MIN_TX_POWER) || (tempInt > HDD_MAX_TX_POWER))
@@ -11938,8 +11938,8 @@ void hdd_dump_concurrency_info(hdd_context_t *pHddCtx)
    hdd_hostapd_state_t * pHostapdState;
    tCsrBssid staBssid = { 0 }, p2pBssid = { 0 }, apBssid = { 0 };
    v_U8_t staChannel = 0, p2pChannel = 0, apChannel = 0;
-   const char *p2pMode = "DEV";
-   const char *ccMode = "Standalone";
+   const char *p2pMode __maybe_unused = "DEV";
+   const char *ccMode __maybe_unused = "Standalone";
 
    status =  hdd_get_front_adapter ( pHddCtx, &pAdapterNode );
    while ( NULL != pAdapterNode && VOS_STATUS_SUCCESS == status )
@@ -16840,7 +16840,6 @@ VOS_STATUS hdd_sta_id_hash_remove_entry(hdd_adapter_t *pAdapter,
 int hdd_sta_id_find_from_mac_addr(hdd_adapter_t *pAdapter,
                                   v_MACADDR_t *mac_addr_in)
 {
-    uint8 is_found = 0;
     uint8 sta_id = HDD_WLAN_INVALID_STA_ID;
     uint16 index;
     VOS_STATUS status;
@@ -16864,7 +16863,6 @@ int hdd_sta_id_find_from_mac_addr(hdd_adapter_t *pAdapter,
     {
         if (vos_mem_compare(&sta_info_node->mac_addr,
                             mac_addr_in, sizeof(v_MACADDR_t))) {
-            is_found = 1;
             sta_id = sta_info_node->sta_id;
             break;
         }
@@ -18385,7 +18383,6 @@ void wlan_hdd_start_sap(hdd_adapter_t *ap_adapter)
 	hdd_hostapd_state_t *hostapd_state;
 	VOS_STATUS vos_status;
 	hdd_context_t *hdd_ctx;
-	tsap_Config_t *pConfig;
 
 	if (NULL == ap_adapter) {
 		VOS_TRACE(VOS_MODULE_ID_HDD, VOS_TRACE_LEVEL_ERROR,
@@ -18396,7 +18393,6 @@ void wlan_hdd_start_sap(hdd_adapter_t *ap_adapter)
 	hdd_ctx = WLAN_HDD_GET_CTX(ap_adapter);
 	hdd_ap_ctx = WLAN_HDD_GET_AP_CTX_PTR(ap_adapter);
 	hostapd_state = WLAN_HDD_GET_HOSTAP_STATE_PTR(ap_adapter);
-	pConfig = &ap_adapter->sessionCtx.ap.sapConfig;
 
 	mutex_lock(&hdd_ctx->sap_lock);
 	if (test_bit(SOFTAP_BSS_STARTED, &ap_adapter->event_flags))

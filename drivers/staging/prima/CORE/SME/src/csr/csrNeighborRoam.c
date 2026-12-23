@@ -2307,7 +2307,7 @@ static eHalStatus csrNeighborRoamScanRequestCallback(tHalHandle halHandle, void 
 {
     tpAniSirGlobal                  pMac = (tpAniSirGlobal) halHandle;
     tpCsrNeighborRoamControlInfo    pNeighborRoamInfo = &pMac->roam.neighborRoamInfo;
-    tANI_U8                         currentChanIndex;
+    tANI_U8                         currentChanIndex __maybe_unused;
     eHalStatus              hstatus;
 #ifdef FEATURE_WLAN_LFR
     tANI_U32 sessionId = CSR_SESSION_ID_INVALID;

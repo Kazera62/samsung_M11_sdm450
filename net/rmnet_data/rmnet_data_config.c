@@ -551,10 +551,9 @@ void rmnet_config_netlink_msg_handler(struct sk_buff *skb)
 {
 	struct nlmsghdr *nlmsg_header, *resp_nlmsg;
 	struct rmnet_nl_msg_s *rmnet_header, *resp_rmnet;
-	int return_pid, response_data_length;
+	int return_pid;
 	struct sk_buff *skb_response;
 
-	response_data_length = 0;
 	nlmsg_header = (struct nlmsghdr *)skb->data;
 	rmnet_header = (struct rmnet_nl_msg_s *)nlmsg_data(nlmsg_header);
 

@@ -339,7 +339,6 @@ static int init_events_group(void)
 static int __init msm_performance_init(void)
 {
 	unsigned int cpu;
-	int rc;
 
 	cpufreq_register_notifier(&perf_cpufreq_nb, CPUFREQ_POLICY_NOTIFIER);
 

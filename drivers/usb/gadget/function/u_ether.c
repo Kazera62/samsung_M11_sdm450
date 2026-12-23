@@ -1228,7 +1228,7 @@ static int ether_ioctl(struct net_device *dev, struct ifreq *ifr, int cmd)
 	struct eth_dev	*eth_dev = netdev_priv(dev);
 	void __user *addr = (void __user *) ifr->ifr_ifru.ifru_data;
 	int		prev_mtu = dev->mtu;
-	u32		state, old_opmode;
+	u32		state, old_opmode __maybe_unused;
 	int		rc = -EFAULT;
 
 	old_opmode = eth_dev->flags;

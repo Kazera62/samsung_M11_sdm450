@@ -678,7 +678,7 @@ rrmFillBeaconIes( tpAniSirGlobal pMac,
                   tANI_U8 *eids, tANI_U8 numEids,
                   tpSirBssDescription pBssDesc )
 {
-   tANI_U8 len, *pBcnIes, count = 0, i;
+   tANI_U8 len, *pBcnIes, i;
    tANI_U16 BcnNumIes = 0;
 
    if( (pIes == NULL) || (pNumIes == NULL) || (pBssDesc == NULL) )
@@ -728,7 +728,6 @@ rrmFillBeaconIes( tpAniSirGlobal pMac,
             vos_mem_copy(pIes, pBcnIes, len);
             pIes += len;
             *pNumIes += len;
-            count++;
             break;
          }
          i++;

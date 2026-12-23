@@ -1075,7 +1075,7 @@ int slim_xfer_msg(struct slim_controller *ctrl, struct slim_device *sbdev,
 	DEFINE_SLIM_LDEST_TXN(txn_stack, mc, len, 6, rbuf, wbuf, sbdev->laddr);
 	struct slim_msg_txn *txn;
 	int ret;
-	u16 sl, cur;
+	u16 sl;
 
 	if (msg->comp && rbuf) {
 		txn = kmalloc(sizeof(struct slim_msg_txn),
@@ -1099,7 +1099,7 @@ int slim_xfer_msg(struct slim_controller *ctrl, struct slim_device *sbdev,
 	dev_dbg(&ctrl->dev, "SB xfer msg:os:%x, len:%d, MC:%x, sl:%x\n",
 				msg->start_offset, len, mc, sl);
 
-	cur = slim_slicecodefromsize(sl);
+	slim_slicecodefromsize(sl);
 	txn->ec = ((sl | (1 << 3)) | ((msg->start_offset & 0xFFF) << 4));
 
 	if (wbuf)
@@ -2193,7 +2193,6 @@ static void shiftsegoffsets(struct slim_controller *ctrl, struct slim_ich **ach,
 				int sz, u32 shft)
 {
 	int i;
-	u32 oldoff;
 
 	for (i = 0; i < sz; i++) {
 		struct slim_ich *slc;
@@ -2203,7 +2202,6 @@ static void shiftsegoffsets(struct slim_controller *ctrl, struct slim_ich **ach,
 		slc = ach[i];
 		if (slc->state == SLIM_CH_PENDING_REMOVAL)
 			continue;
-		oldoff = slc->newoff;
 		slc->newoff += shft;
 		/* seg. offset must be <= interval */
 		if (slc->newoff >= slc->newintr)

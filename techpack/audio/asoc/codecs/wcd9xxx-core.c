@@ -80,9 +80,6 @@ static struct regmap_config wcd9xxx_i2c_base_regmap_config = {
 	.use_single_rw = true,
 };
 
-static u8 wcd9xxx_pgd_la;
-static u8 wcd9xxx_inf_la;
-
 static const int wcd9xxx_cdc_types[] = {
 	[WCD9XXX] = WCD9XXX,
 	[WCD9330] = WCD9330,
@@ -610,10 +607,6 @@ static void wcd9xxx_device_exit(struct wcd9xxx *wcd9xxx)
 struct wcd9xxx *debugCodec;
 
 static struct dentry *debugfs_wcd9xxx_dent;
-static struct dentry *debugfs_peek;
-static struct dentry *debugfs_poke;
-static struct dentry *debugfs_power_state;
-static struct dentry *debugfs_reg_dump;
 
 static unsigned char read_data;
 
@@ -851,7 +844,6 @@ static int wcd9xxx_i2c_write_device(struct wcd9xxx *wcd9xxx, u16 reg, u8 *value,
 
 	struct i2c_msg *msg;
 	int ret = 0;
-	u8 reg_addr = 0;
 	u8 data[bytes + 1];
 	struct wcd9xxx_i2c *wcd9xxx_i2c;
 
@@ -860,7 +852,6 @@ static int wcd9xxx_i2c_write_device(struct wcd9xxx *wcd9xxx, u16 reg, u8 *value,
 		pr_err("failed to get device info\n");
 		return -ENODEV;
 	}
-	reg_addr = (u8)reg;
 	msg = &wcd9xxx_i2c->xfer_msg[0];
 	msg->addr = wcd9xxx_i2c->client->addr;
 	msg->len = bytes + 1;
@@ -972,7 +963,6 @@ static int wcd9xxx_i2c_probe(struct i2c_client *client,
 	int val = 0;
 	int ret = 0;
 	int wcd9xx_index = 0;
-	struct device *dev;
 	int intf_type;
 	const struct of_device_id *of_id;
 
@@ -996,7 +986,6 @@ static int wcd9xxx_i2c_probe(struct i2c_client *client,
 		}
 		return ret;
 	} else if (intf_type == WCD9XXX_INTERFACE_TYPE_PROBING) {
-		dev = &client->dev;
 		if (client->dev.of_node) {
 			dev_dbg(&client->dev, "%s:Platform data\n"
 				"from device tree\n", __func__);
@@ -1380,7 +1369,6 @@ static int wcd9xxx_slim_probe(struct slim_device *slim)
 	}
 	wcd9xxx->read_dev = wcd9xxx_slim_read_device;
 	wcd9xxx->write_dev = wcd9xxx_slim_write_device;
-	wcd9xxx_pgd_la = wcd9xxx->slim->laddr;
 	wcd9xxx->slim_slave = &pdata->slimbus_slave_device;
 	if (!wcd9xxx->dev->of_node)
 		wcd9xxx_assign_irq(&wcd9xxx->core_res,
@@ -1402,7 +1390,6 @@ static int wcd9xxx_slim_probe(struct slim_device *slim)
 		       __func__, wcd9xxx->slim->name, ret);
 		goto err_slim_add;
 	}
-	wcd9xxx_inf_la = wcd9xxx->slim_slave->laddr;
 	wcd9xxx_set_intf_type(WCD9XXX_INTERFACE_TYPE_SLIMBUS);
 
 	ret = wcd9xxx_device_init(wcd9xxx);
@@ -1417,19 +1404,19 @@ static int wcd9xxx_slim_probe(struct slim_device *slim)
 	debugfs_wcd9xxx_dent = debugfs_create_dir
 		("wcd9xxx_core", 0);
 	if (!IS_ERR(debugfs_wcd9xxx_dent)) {
-		debugfs_peek = debugfs_create_file("slimslave_peek",
+		debugfs_create_file("slimslave_peek",
 		S_IFREG | 0444, debugfs_wcd9xxx_dent,
 		(void *) "slimslave_peek", &codec_debug_ops);
 
-		debugfs_poke = debugfs_create_file("slimslave_poke",
+		debugfs_create_file("slimslave_poke",
 		S_IFREG | 0444, debugfs_wcd9xxx_dent,
 		(void *) "slimslave_poke", &codec_debug_ops);
 
-		debugfs_power_state = debugfs_create_file("power_state",
+		debugfs_create_file("power_state",
 		S_IFREG | 0444, debugfs_wcd9xxx_dent,
 		(void *) "power_state", &codec_debug_ops);
 
-		debugfs_reg_dump = debugfs_create_file("slimslave_reg_dump",
+		debugfs_create_file("slimslave_reg_dump",
 		S_IFREG | 0444, debugfs_wcd9xxx_dent,
 		(void *) "slimslave_reg_dump", &codec_debug_ops);
 	}

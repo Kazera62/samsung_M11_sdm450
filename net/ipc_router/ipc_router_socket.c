@@ -58,7 +58,6 @@ static struct sk_buff_head *msm_ipc_router_build_msg(struct msghdr *m,
 	int last = 1;
 	size_t data_size = 0;
 	size_t alloc_size, align_size;
-	void *data;
 	size_t total_copied_size = 0, copied_size;
 
 	if (iov_iter_count(&m->msg_iter) == total_len)
@@ -99,7 +98,7 @@ static struct sk_buff_head *msm_ipc_router_build_msg(struct msghdr *m,
 			first = 0;
 		}
 
-		data = skb_put(msg, data_size);
+		skb_put(msg, data_size);
 		copied_size = copy_from_iter(msg->data, data_size,
 					     &m->msg_iter);
 		if (copied_size != data_size) {

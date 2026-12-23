@@ -116,7 +116,6 @@ static struct dentry *dfile_ep_reg;
 static struct dentry *dfile_keep_awake;
 static struct dentry *dfile_ep_holb;
 static struct dentry *dfile_hdr;
-static struct dentry *dfile_proc_ctx;
 static struct dentry *dfile_ip4_rt;
 static struct dentry *dfile_ip6_rt;
 static struct dentry *dfile_ip4_flt;
@@ -2079,7 +2078,7 @@ void ipa_debugfs_init(void)
 		goto fail;
 	}
 
-	dfile_proc_ctx = debugfs_create_file("proc_ctx", read_only_mode, dent,
+	debugfs_create_file("proc_ctx", read_only_mode, dent,
 		0, &ipa_proc_ctx_ops);
 	if (!dfile_hdr || IS_ERR(dfile_hdr)) {
 		IPAERR("fail to create file for debug_fs proc_ctx\n");

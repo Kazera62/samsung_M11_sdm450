@@ -1623,7 +1623,6 @@ static int qpnp_adc_tm_activate_trip_type(struct qpnp_adc_tm_sensor *adc_tm,
 {
 	struct qpnp_adc_tm_chip *chip = adc_tm->chip;
 	int rc = 0, sensor_mask = 0;
-	u8 thr_int_en = 0;
 	bool state = false;
 	uint32_t btm_chan_idx = 0, btm_chan = 0;
 
@@ -1651,7 +1650,6 @@ static int qpnp_adc_tm_activate_trip_type(struct qpnp_adc_tm_sensor *adc_tm,
 	switch (trip) {
 	case ADC_TM_TRIP_HIGH_WARM:
 		/* low_thr (lower voltage) for higher temp */
-		thr_int_en = adc_tm_data[btm_chan_idx].low_thr_int_chan_en;
 		if (!chip->adc_tm_hc)
 			rc = qpnp_adc_tm_reg_update(chip,
 					QPNP_ADC_TM_LOW_THR_INT_EN,
@@ -1665,7 +1663,6 @@ static int qpnp_adc_tm_activate_trip_type(struct qpnp_adc_tm_sensor *adc_tm,
 	break;
 	case ADC_TM_TRIP_LOW_COOL:
 		/* high_thr (higher voltage) for cooler temp */
-		thr_int_en = adc_tm_data[btm_chan_idx].high_thr_int_chan_en;
 		if (!chip->adc_tm_hc)
 			rc = qpnp_adc_tm_reg_update(chip,
 				QPNP_ADC_TM_HIGH_THR_INT_EN,

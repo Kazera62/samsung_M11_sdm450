@@ -128,9 +128,6 @@ MODULE_PARM_DESC(wsa881x_ocp_poll_timer_sec, "timer for ocp ctl polling");
 
 static struct wsa881x_priv *dbgwsa881x;
 static struct dentry *debugfs_wsa881x_dent;
-static struct dentry *debugfs_peek;
-static struct dentry *debugfs_poke;
-static struct dentry *debugfs_reg_dump;
 static unsigned int read_data;
 static unsigned int devnum;
 
@@ -1303,17 +1300,17 @@ static int wsa881x_swr_probe(struct swr_device *pdev)
 		debugfs_wsa881x_dent = debugfs_create_dir(
 						"wsa881x_swr_slave", 0);
 		if (!IS_ERR(debugfs_wsa881x_dent)) {
-			debugfs_peek = debugfs_create_file("swrslave_peek",
+			debugfs_create_file("swrslave_peek",
 					S_IFREG | 0444, debugfs_wsa881x_dent,
 					(void *) "swrslave_peek",
 					&codec_debug_ops);
 
-			debugfs_poke = debugfs_create_file("swrslave_poke",
+			debugfs_create_file("swrslave_poke",
 					S_IFREG | 0444, debugfs_wsa881x_dent,
 					(void *) "swrslave_poke",
 					&codec_debug_ops);
 
-			debugfs_reg_dump = debugfs_create_file(
+			debugfs_create_file(
 						"swrslave_reg_dump",
 						S_IFREG | 0444,
 						debugfs_wsa881x_dent,

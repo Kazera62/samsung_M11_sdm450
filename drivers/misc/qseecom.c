@@ -8730,7 +8730,6 @@ static int qseecom_get_ce_info(struct qseecom_dev_handle *data,
 	unsigned int entries;
 	struct qseecom_ce_info_use *pce_info_use, *p;
 	int total = 0;
-	bool found = false;
 	struct qseecom_ce_pipe_entry *pce_entry;
 
 	ret = copy_from_user(pinfo, argp,
@@ -8773,7 +8772,6 @@ static int qseecom_get_ce_info(struct qseecom_dev_handle *data,
 		else if (!memcmp(p->handle, pinfo->handle,
 						MAX_CE_INFO_HANDLE_SIZE)) {
 			pce_info_use = p;
-			found = true;
 			break;
 		}
 		p++;
@@ -8816,7 +8814,6 @@ static int qseecom_free_ce_info(struct qseecom_dev_handle *data,
 	struct qseecom_ce_info_use *p;
 	int total = 0;
 	int i;
-	bool found = false;
 
 	ret = copy_from_user(pinfo, argp,
 				sizeof(struct qseecom_ce_info_req));
@@ -8855,7 +8852,6 @@ static int qseecom_free_ce_info(struct qseecom_dev_handle *data,
 					MAX_CE_INFO_HANDLE_SIZE)) {
 			memset(p->handle, 0, MAX_CE_INFO_HANDLE_SIZE);
 			p->alloc = false;
-			found = true;
 			break;
 		}
 		p++;
@@ -8873,7 +8869,6 @@ static int qseecom_query_ce_info(struct qseecom_dev_handle *data,
 	unsigned int entries;
 	struct qseecom_ce_info_use *pce_info_use, *p;
 	int total = 0;
-	bool found = false;
 	struct qseecom_ce_pipe_entry *pce_entry;
 
 	ret = copy_from_user(pinfo, argp,
@@ -8918,7 +8913,6 @@ static int qseecom_query_ce_info(struct qseecom_dev_handle *data,
 		if (p->alloc && !memcmp(p->handle,
 				pinfo->handle, MAX_CE_INFO_HANDLE_SIZE)) {
 			pce_info_use = p;
-			found = true;
 			break;
 		}
 		p++;

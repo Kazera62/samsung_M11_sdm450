@@ -1902,7 +1902,7 @@ void hdd_log_ip_addr(struct sk_buff *skb)
    union generic_ethhdr *pHdr;
    struct iphdr *pIpHdr;
    unsigned char * pPkt;
-   char *buf;
+   char *buf __maybe_unused;
 
    pPkt = skb->data;
    pHdr = (union generic_ethhdr *)pPkt;

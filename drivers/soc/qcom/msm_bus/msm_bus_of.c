@@ -621,7 +621,6 @@ struct msm_bus_fabric_registration
 {
 	struct device_node *of_node;
 	struct msm_bus_fabric_registration *pdata;
-	bool mem_err = false;
 	int ret = 0;
 	const char *sel_str;
 	u32 temp;
@@ -635,7 +634,6 @@ struct msm_bus_fabric_registration
 	pdata = devm_kzalloc(&pdev->dev,
 			sizeof(struct msm_bus_fabric_registration), GFP_KERNEL);
 	if (!pdata) {
-		mem_err = true;
 		goto err;
 	}
 

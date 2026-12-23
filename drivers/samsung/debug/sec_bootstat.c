@@ -385,7 +385,6 @@ void sec_boot_stat_record(int idx, int time)
 void sec_boot_stat_add(const char *c)
 {
 	size_t i;
-	unsigned int prefix;
 	char *android_log;
 
 	if (strncmp(c, BOOT_EVT_PREFIX, strlen(BOOT_EVT_PREFIX)))
@@ -393,18 +392,14 @@ void sec_boot_stat_add(const char *c)
 
 	android_log = (char *)(c + strlen(BOOT_EVT_PREFIX));
 	if (!strncmp(android_log, BOOT_EVT_PREFIX_PLATFORM, 2)) {
-		prefix = EVT_PLATFORM;
 		android_log = (char *)(android_log + 2);
 		if (!strncmp(android_log, "bootcomplete", 12))
 			bootcompleted = true;
 	} else if (!strncmp(android_log, BOOT_EVT_PREFIX_RIL, 7)) {
-		prefix = EVT_RIL;
 		android_log = (char *)(android_log + 7);
 	} else if (!strncmp(android_log, BOOT_EVT_PREFIX_DEBUG, 8)) {
-		prefix = EVT_DEBUG;
 		android_log = (char *)(android_log + 8);
 	} else if (!strncmp(android_log, BOOT_EVT_PREFIX_SYSTEMSERVER, 15)) {
-		prefix = EVT_SYSTEMSERVER;
 		android_log = (char *)(android_log + 15);
 		if (bootcompleted == false)
 			sec_boot_stat_record_systemserver(android_log);
@@ -495,9 +490,6 @@ static ssize_t store_suspend_resume(struct device *dev,
 			struct device_attribute *attr,
 			const char *buf, size_t count)
 {
-	static uint64_t t;
-
-	t++;
 
 	return count;
 }

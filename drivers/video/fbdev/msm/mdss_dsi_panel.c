@@ -1089,14 +1089,12 @@ static int mdss_dsi_panel_low_power_config(struct mdss_panel_data *pdata,
 	int enable)
 {
 	struct mdss_dsi_ctrl_pdata *ctrl = NULL;
-	struct mdss_panel_info *pinfo;
 
 	if (pdata == NULL) {
 		pr_err("%s: Invalid input data\n", __func__);
 		return -EINVAL;
 	}
 
-	pinfo = &pdata->panel_info;
 	ctrl = container_of(pdata, struct mdss_dsi_ctrl_pdata,
 				panel_data);
 
@@ -2493,10 +2491,7 @@ static int mdss_dsi_panel_timing_from_dt(struct device_node *np,
 	int rc, i, len;
 	const char *data;
 	struct mdss_dsi_ctrl_pdata *ctrl_pdata;
-	struct mdss_panel_info *pinfo;
 	bool phy_timings_present = false;
-
-	pinfo = &panel_data->panel_info;
 
 	ctrl_pdata = container_of(panel_data, struct mdss_dsi_ctrl_pdata,
 				panel_data);
@@ -2785,7 +2780,6 @@ static int mdss_panel_parse_dt(struct device_node *np,
 	u8 lanes = 0;
 	int rc = 0;
 	const char *data;
-	static const char *pdest;
 	struct mdss_panel_info *pinfo = &(ctrl_pdata->panel_data.panel_info);
 
 	if (mdss_dsi_is_hw_config_split(ctrl_pdata->shared_data))
@@ -2824,7 +2818,7 @@ static int mdss_panel_parse_dt(struct device_node *np,
 		pinfo->mipi.dst_format =
 			DSI_VIDEO_DST_FORMAT_RGB888;
 	}
-	pdest = of_get_property(np,
+	of_get_property(np,
 		"qcom,mdss-dsi-panel-destination", NULL);
 
 	rc = of_property_read_u32(np,

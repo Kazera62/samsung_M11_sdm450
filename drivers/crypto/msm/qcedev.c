@@ -1669,7 +1669,6 @@ static inline long qcedev_ioctl(struct file *file,
 	struct qcedev_handle *handle;
 	struct qcedev_control *podev;
 	struct qcedev_async_req qcedev_areq;
-	struct qcedev_stat *pstat;
 
 	handle =  file->private_data;
 	podev =  handle->cntl;
@@ -1685,7 +1684,6 @@ static inline long qcedev_ioctl(struct file *file,
 		return -ENOTTY;
 
 	init_completion(&qcedev_areq.complete);
-	pstat = &_qcedev_stat;
 
 	switch (cmd) {
 	case QCEDEV_IOCTL_ENC_REQ:

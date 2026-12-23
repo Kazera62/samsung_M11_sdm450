@@ -4804,7 +4804,6 @@ tANI_BOOLEAN csrGetWpaRsnIe( tHalHandle hHal, tANI_U8 *pIes, tANI_U32 len,
     tANI_U32 cbIE;
     int cExpectedIEs = 0;
     int cFoundIEs = 0;
-    int cbPropIETotal;
 
     pIEHeader = (tDot11IEHeader *)pIes;
     if(pWpaIe) cExpectedIEs++;
@@ -4839,7 +4838,6 @@ tANI_BOOLEAN csrGetWpaRsnIe( tHalHandle hHal, tANI_U8 *pIes, tANI_U32 len,
                     aniOUI = i_ntohl( aniOUI );
 
                     pSirMacPropIE = ( tSirMacPropIE *)pIEHeader;
-                    cbPropIETotal = pSirMacPropIE->length;
 
                     // Validate the ANI OUI is in the OUI field in the proprietary IE...
                     if ( ( pSirMacPropIE->length >= WNI_CFG_MANUFACTURER_OUI_LEN ) &&

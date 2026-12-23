@@ -302,7 +302,6 @@ void ipa_data_disconnect(struct data_port *gp, enum ipa_func_type func)
 {
 	struct ipa_data_ch_info *port;
 	unsigned long flags;
-	struct usb_gadget *gadget = NULL;
 
 	pr_debug("dev:%pK port number:%d\n", gp, func);
 	if (func >= USB_IPA_NUM_FUNCS) {
@@ -323,7 +322,6 @@ void ipa_data_disconnect(struct data_port *gp, enum ipa_func_type func)
 
 	spin_lock_irqsave(&port->port_lock, flags);
 	if (port->port_usb) {
-		gadget = port->port_usb->cdev->gadget;
 		port->port_usb->ipa_consumer_ep = -1;
 		port->port_usb->ipa_producer_ep = -1;
 
@@ -930,14 +928,12 @@ static void ipa_data_start(void *param, enum usb_bam_pipe_dir dir)
 static void ipa_data_stop(void *param, enum usb_bam_pipe_dir dir)
 {
 	struct ipa_data_ch_info *port = param;
-	struct usb_gadget *gadget = NULL;
 
 	if (!port || !port->port_usb || !port->port_usb->cdev->gadget) {
 		pr_err("%s:port,cdev or gadget is  NULL\n", __func__);
 		return;
 	}
 
-	gadget = port->port_usb->cdev->gadget;
 	if (dir == USB_TO_PEER_PERIPHERAL) {
 		pr_debug("%s(): stop endless RX transfer\n", __func__);
 		ipa_data_stop_endless_xfer(port, false);

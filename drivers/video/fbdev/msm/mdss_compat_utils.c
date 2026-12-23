@@ -4076,7 +4076,7 @@ static int __from_user_mdp_overlaylist(struct mdp_overlay_list __user *ovlist,
 				   struct mdp_overlay_list32 __user *ovlist32,
 				   struct mdp_overlay **to_list_head)
 {
-	__u32 i, ret;
+	__u32 i;
 	unsigned long data, from_list_head, num_overlays;
 	struct mdp_overlay32 *iter;
 
@@ -4100,20 +4100,17 @@ static int __from_user_mdp_overlaylist(struct mdp_overlay_list __user *ovlist,
 
 	if (get_user(data, &ovlist32->overlay_list) ||
 		get_user(num_overlays, &ovlist32->num_overlays)) {
-		ret = -EFAULT;
 		goto validate_exit;
 	}
 
 	for (i = 0; i < num_overlays; i++) {
 		if (get_user(from_list_head, (__u32 *)data + i)) {
-			ret = -EFAULT;
 			goto validate_exit;
 		}
 
 		iter = compat_ptr(from_list_head);
 		if (__from_user_mdp_overlay(to_list_head[i],
 			       (struct mdp_overlay32 *)(iter))) {
-			ret = -EFAULT;
 			goto validate_exit;
 		}
 	}
@@ -4131,7 +4128,7 @@ static int __to_user_mdp_overlaylist(struct mdp_overlay_list32 __user *ovlist32,
 				   struct mdp_overlay_list __user *ovlist,
 				   struct mdp_overlay **l_ptr)
 {
-	__u32 i, ret;
+	__u32 i;
 	unsigned long data, data1;
 	struct mdp_overlay32 *temp;
 	struct mdp_overlay *l = l_ptr[0];
@@ -4141,21 +4138,18 @@ static int __to_user_mdp_overlaylist(struct mdp_overlay_list32 __user *ovlist32,
 		return -EFAULT;
 
 	if (get_user(data, &ovlist32->overlay_list)) {
-		ret = -EFAULT;
 		pr_err("%s:%u: err\n", __func__, __LINE__);
 		goto validate_exit;
 	}
 
 	for (i = 0; i < ovlist32->num_overlays; i++) {
 		if (get_user(data1, (__u32 *)data + i)) {
-			ret = -EFAULT;
 			goto validate_exit;
 		}
 		temp = compat_ptr(data1);
 		if (__to_user_mdp_overlay(
 				(struct mdp_overlay32 *) temp,
 				l + i)) {
-			ret = -EFAULT;
 			goto validate_exit;
 		}
 	}

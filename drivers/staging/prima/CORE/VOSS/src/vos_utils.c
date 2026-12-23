@@ -1279,7 +1279,7 @@ void vos_reset_roam_timer_log(void)
 
 void vos_dump_roam_time_log_service(void)
 {
-    v_SLONG_t slA, slB, slC, slD, slE, slF, slG, slH, slI, slJ, slK, slL, slM, slRoamDelay;
+    v_SLONG_t slA __maybe_unused, slB __maybe_unused, slC __maybe_unused, slD __maybe_unused, slE __maybe_unused, slF __maybe_unused, slG __maybe_unused, slH __maybe_unused, slI __maybe_unused, slJ __maybe_unused, slK __maybe_unused, slL __maybe_unused, slM __maybe_unused, slRoamDelay __maybe_unused;
     tRoamDelayMetaInfo currentRoamDelayInfo;
     v_ULONG_t index = 0,i=0;
 

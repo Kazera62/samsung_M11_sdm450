@@ -1503,15 +1503,11 @@ static int mdss_rotator_add_request(struct mdss_rot_mgr *mgr,
 {
 	struct mdss_rot_entry *entry;
 	struct mdp_rotation_item *item;
-	u32 flag = 0;
 	int i, ret;
 
 	for (i = 0; i < req->count; i++) {
 		entry = req->entries + i;
 		item = &entry->item;
-
-		if (item->flags & MDP_ROTATION_SECURE)
-			flag = MDP_SECURE_OVERLAY_SESSION;
 
 		ret = mdss_rotator_validate_entry(mgr, private, entry);
 		if (ret) {

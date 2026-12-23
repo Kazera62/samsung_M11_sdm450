@@ -192,8 +192,8 @@ static inline VOS_MODULE_ID getVosModuleId(tANI_U8 modId)
 #define LOG_SIZE 256
 void logDebug(tpAniSirGlobal pMac, tANI_U8 modId, tANI_U32 debugLevel, const char *pStr, va_list marker)
 {
-    VOS_TRACE_LEVEL  vosDebugLevel;
-    VOS_MODULE_ID    vosModuleId;
+    VOS_TRACE_LEVEL  vosDebugLevel __maybe_unused;
+    VOS_MODULE_ID    vosModuleId __maybe_unused;
     char             logBuffer[LOG_SIZE];
 
     vosDebugLevel = getVosDebugLevel(debugLevel);

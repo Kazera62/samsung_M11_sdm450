@@ -190,7 +190,7 @@ static void ptt_proc_quarky_msg(tAniNlHdr *wnl, tAniHdr *wmsg, int radio)
    v_U32_t reg_val;
    v_U32_t len_payload;
    v_U8_t* buf;
-   unsigned int arg1, arg2, arg3, arg4, cmd;
+   unsigned int arg1 __maybe_unused, arg2 __maybe_unused, arg3 __maybe_unused, arg4 __maybe_unused, cmd __maybe_unused;
    VOS_STATUS vosStatus = VOS_STATUS_SUCCESS;
    if (radio < 0 || radio > ANI_MAX_RADIOS) {
       PTT_TRACE(VOS_TRACE_LEVEL_ERROR, "%s: ANI Msg [0x%X] invalid radio id [%d]\n",

@@ -311,7 +311,6 @@ static int getpath(struct device *src_dev, int dest, const char *cl_name)
 	struct msm_bus_node_device_type *src_node;
 	struct bus_search_type *search_node;
 	int found = 0;
-	int depth_index = 0;
 	int first_hop = -1;
 	int src;
 
@@ -385,7 +384,6 @@ static int getpath(struct device *src_dev, int dest, const char *cl_name)
 			/* Add the previous search list to a route list */
 			list_add_tail(&search_node->link, &route_list);
 			/* Advancing the list depth */
-			depth_index++;
 			list_splice_init(&edge_list, &traverse_list);
 		}
 	}
@@ -851,7 +849,7 @@ static void unregister_client_adhoc(uint32_t cl)
 {
 	int i;
 	struct msm_bus_scale_pdata *pdata;
-	int lnode, src, curr, dest;
+	int lnode, curr, dest;
 	uint64_t  cur_clk, cur_bw;
 	struct msm_bus_client *client;
 	struct device *src_dev;
@@ -879,7 +877,6 @@ static void unregister_client_adhoc(uint32_t cl)
 	MSM_BUS_DBG("%s: Unregistering client %p", __func__, client);
 
 	for (i = 0; i < pdata->usecase->num_paths; i++) {
-		src = client->pdata->usecase[curr].vectors[i].src;
 		dest = client->pdata->usecase[curr].vectors[i].dst;
 
 		lnode = client->src_pnode[i];

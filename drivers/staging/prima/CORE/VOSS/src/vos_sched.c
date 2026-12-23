@@ -2150,8 +2150,7 @@ VOS_STATUS vos_watchdog_wlan_re_init(void)
 */
 void vos_ssr_protect(const char *caller_func)
 {
-     int count;
-     count = atomic_inc_return(&ssr_protect_entry_count);
+     atomic_inc_return(&ssr_protect_entry_count);
 }
 
 /**
@@ -2164,8 +2163,7 @@ void vos_ssr_protect(const char *caller_func)
 */
 void vos_ssr_unprotect(const char *caller_func)
 {
-   int count;
-   count = atomic_dec_return(&ssr_protect_entry_count);
+   atomic_dec_return(&ssr_protect_entry_count);
 }
 /**
  * vos_is_wd_thread()- Check if threadid is

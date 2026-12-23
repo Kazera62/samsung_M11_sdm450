@@ -1570,7 +1570,6 @@ static int msm_cpe_lsm_lab_start(struct snd_pcm_substream *substream,
 	struct cpe_lsm_session *session = NULL;
 	struct cpe_lsm_lab *lab_d = NULL;
 	struct cpe_hw_params *hw_params;
-	struct wcd_cpe_lsm_ops *lsm_ops;
 	struct wcd_cpe_afe_ops *afe_ops;
 	struct wcd_cpe_afe_port_cfg *out_port;
 	int rc;
@@ -1600,7 +1599,6 @@ static int msm_cpe_lsm_lab_start(struct snd_pcm_substream *substream,
 	}
 
 	session = lsm_d->lsm_session;
-	lsm_ops = &cpe->lsm_ops;
 	lab_d = &lsm_d->lab;
 	afe_ops = &cpe->afe_ops;
 	hw_params = &lsm_d->hw_params;
@@ -1662,7 +1660,6 @@ static bool msm_cpe_lsm_is_valid_stream(struct snd_pcm_substream *substream,
 	struct snd_soc_pcm_runtime *rtd;
 	struct cpe_lsm_data *lsm_d = NULL;
 	struct cpe_priv *cpe = NULL;
-	struct cpe_lsm_session *session = NULL;
 	struct wcd_cpe_lsm_ops *lsm_ops;
 
 	if (!substream || !substream->private_data) {
@@ -1689,7 +1686,6 @@ static bool msm_cpe_lsm_is_valid_stream(struct snd_pcm_substream *substream,
 		return false;
 	}
 
-	session = lsm_d->lsm_session;
 	lsm_ops = &cpe->lsm_ops;
 
 	if (!lsm_ops) {
@@ -2112,7 +2108,6 @@ static int msm_cpe_lsm_ioctl(struct snd_pcm_substream *substream,
 	struct cpe_priv *cpe = NULL;
 	struct cpe_lsm_data *lsm_d = NULL;
 	struct cpe_lsm_session *session = NULL;
-	struct wcd_cpe_lsm_ops *lsm_ops;
 
 	if (!substream || !substream->private_data) {
 		pr_err("%s: invalid substream (%pK)\n",
@@ -2142,7 +2137,6 @@ static int msm_cpe_lsm_ioctl(struct snd_pcm_substream *substream,
 			      "lsm_api_lock");
 
 	session = lsm_d->lsm_session;
-	lsm_ops = &cpe->lsm_ops;
 
 	switch (cmd) {
 	case SNDRV_LSM_REG_SND_MODEL_V2: {
@@ -2436,7 +2430,6 @@ static int msm_cpe_lsm_ioctl_compat(struct snd_pcm_substream *substream,
 	struct cpe_priv *cpe = NULL;
 	struct cpe_lsm_data *lsm_d = NULL;
 	struct cpe_lsm_session *session = NULL;
-	struct wcd_cpe_lsm_ops *lsm_ops;
 
 	if (!substream || !substream->private_data) {
 		pr_err("%s: invalid substream (%pK)\n",
@@ -2466,7 +2459,6 @@ static int msm_cpe_lsm_ioctl_compat(struct snd_pcm_substream *substream,
 			      "lsm_api_lock");
 
 	session = lsm_d->lsm_session;
-	lsm_ops = &cpe->lsm_ops;
 
 	switch (cmd) {
 	case SNDRV_LSM_REG_SND_MODEL_V2_32: {
@@ -3062,7 +3054,6 @@ static int msm_cpe_lsm_hwparams(struct snd_pcm_substream *substream,
 	struct snd_soc_pcm_runtime *rtd = substream->private_data;
 	struct cpe_lsm_data *lsm_d = cpe_get_lsm_data(substream);
 	struct cpe_priv *cpe = cpe_get_private_data(substream);
-	struct cpe_lsm_session *session = NULL;
 	struct cpe_hw_params *hw_params = NULL;
 
 	if (!cpe || !cpe->core_handle) {
@@ -3081,7 +3072,6 @@ static int msm_cpe_lsm_hwparams(struct snd_pcm_substream *substream,
 		return -EINVAL;
 	}
 
-	session = lsm_d->lsm_session;
 	hw_params = &lsm_d->hw_params;
 	hw_params->buf_sz = (params_buffer_bytes(params)
 				/ params_periods(params));
@@ -3122,10 +3112,8 @@ static snd_pcm_uframes_t msm_cpe_lsm_pointer(
 	struct cpe_lsm_data *lsm_d = cpe_get_lsm_data(substream);
 	struct snd_pcm_runtime *runtime = substream->runtime;
 	struct snd_soc_pcm_runtime *rtd = substream->private_data;
-	struct cpe_lsm_session *session;
 	struct cpe_lsm_lab *lab_d = &lsm_d->lab;
 
-	session = lsm_d->lsm_session;
 	if (lab_d->dma_write  >= lab_d->pcm_size)
 		lab_d->dma_write = 0;
 	dev_dbg(rtd->dev,
@@ -3141,7 +3129,6 @@ static int msm_cpe_lsm_copy(struct snd_pcm_substream *substream, int a,
 	struct cpe_lsm_data *lsm_d = cpe_get_lsm_data(substream);
 	struct snd_soc_pcm_runtime *rtd = substream->private_data;
 	struct snd_pcm_runtime *runtime = substream->runtime;
-	struct cpe_lsm_session *session;
 	struct cpe_lsm_lab *lab_d = &lsm_d->lab;
 	char *pcm_buf;
 	int fbytes = 0;
@@ -3153,7 +3140,6 @@ static int msm_cpe_lsm_copy(struct snd_pcm_substream *substream, int a,
 		pr_err("%s: XRUN ignore for now\n", __func__);
 		return 0;
 	}
-	session = lsm_d->lsm_session;
 
 	/* Check if buffer reading is already in error state */
 	if (lab_d->thread_status == MSM_LSM_LAB_THREAD_ERROR) {

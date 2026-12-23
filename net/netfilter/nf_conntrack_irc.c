@@ -44,7 +44,6 @@ struct irc_client_info {
 
 static struct irc_client_info client_list;
 
-static unsigned int no_of_clients;
 static DEFINE_SPINLOCK(irc_buffer_lock);
 
 unsigned int (*nf_nat_irc_hook)(struct sk_buff *skb,
@@ -201,7 +200,6 @@ static int handle_nickname(struct nf_conn *ct,
 				       nick_start, temp->nickname_len);
 			} else {
 				list_del(&temp->ptr);
-				no_of_clients--;
 				kfree(temp);
 			}
 		}
@@ -211,7 +209,6 @@ static int handle_nickname(struct nf_conn *ct,
 		j = sizeof(struct irc_client_info);
 		temp = kmalloc(j, GFP_ATOMIC);
 		if (temp) {
-			no_of_clients++;
 			tuple = &ct->tuplehash[dir].tuple;
 			temp->nickname_len = i;
 			temp->nickname =
@@ -336,7 +333,6 @@ static int help(struct sk_buff *skb, unsigned int protoff,
 					temp->conn_to_server = true;
 				} else {
 					list_del(&temp->ptr);
-					no_of_clients--;
 					kfree(temp);
 					ret = NF_ACCEPT;
 				}
@@ -376,7 +372,6 @@ static int help(struct sk_buff *skb, unsigned int protoff,
 			temp = search_client_by_ip(tuple);
 			if (temp) {
 				list_del(&temp->ptr);
-				no_of_clients--;
 				kfree(temp->nickname);
 				kfree(temp);
 			}
@@ -537,7 +532,6 @@ static int __init nf_conntrack_irc_init(void)
 		kfree(irc_buffer);
 		return ret;
 	}
-	no_of_clients = 0;
 	INIT_LIST_HEAD(&client_list.ptr);
 	return 0;
 }

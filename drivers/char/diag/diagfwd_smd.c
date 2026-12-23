@@ -569,7 +569,6 @@ int diag_smd_init(void)
 
 static void smd_late_init(struct diag_smd_info *smd_info)
 {
-	struct diagfwd_info *fwd_info = NULL;
 
 	if (!smd_info)
 		return;
@@ -579,7 +578,6 @@ static void smd_late_init(struct diag_smd_info *smd_info)
 
 	diagfwd_register(TRANSPORT_SMD, smd_info->peripheral, smd_info->type,
 			 (void *)smd_info, &smd_ops, &smd_info->fwd_ctxt);
-	fwd_info = smd_info->fwd_ctxt;
 	smd_info->inited = 1;
 	/*
 	 * The channel is already open by the probe call as a result of other

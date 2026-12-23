@@ -2269,7 +2269,7 @@ static tSirWifiInterfaceMode
 static v_BOOL_t hdd_get_interface_info(hdd_adapter_t *pAdapter,
                            tpSirWifiInterfaceInfo pInfo)
 {
-    v_U8_t *staMac = NULL;
+    v_U8_t *staMac __maybe_unused = NULL;
     hdd_station_ctx_t *pHddStaCtx;
     tHalHandle hHal = WLAN_HDD_GET_HAL_CTX(pAdapter);
     tpAniSirGlobal pMac = PMAC_STRUCT( hHal );
@@ -4748,7 +4748,7 @@ static int __wlan_hdd_cfg80211_extscan_get_valid_channels(struct wiphy *wiphy,
     uint8_t num_chan_new  = 0;
     uint8_t buf[256] = {0};
     struct nlattr *tb[QCA_WLAN_VENDOR_ATTR_EXTSCAN_SUBCMD_CONFIG_PARAM_MAX + 1];
-    tANI_U32 requestId, maxChannels;
+    tANI_U32 requestId __maybe_unused, maxChannels;
     tWifiBand wifiBand;
     eHalStatus status;
     struct sk_buff *replySkb;
@@ -6211,7 +6211,6 @@ static int
 {
     int ret;
     VOS_STATUS status;
-    uint32_t ring_id;
     hdd_context_t *hdd_ctx = wiphy_priv(wiphy);
     struct nlattr *tb
         [QCA_WLAN_VENDOR_ATTR_WIFI_LOGGER_GET_RING_DATA_MAX + 1];
@@ -6236,7 +6235,7 @@ static int
         return -EINVAL;
     }
 
-    ring_id = nla_get_u32(
+    nla_get_u32(
             tb[QCA_WLAN_VENDOR_ATTR_WIFI_LOGGER_GET_RING_DATA_ID]);
 
     hddLog(LOG1, FL("Bug report triggered by framework"));
@@ -6897,7 +6896,7 @@ __wlan_hdd_cfg80211_set_ext_roam_params(struct wiphy *wiphy,
     hdd_adapter_t *pAdapter = WLAN_HDD_GET_PRIV_PTR(dev);
     hdd_context_t *hdd_ctx = wiphy_priv(wiphy);
     tHalHandle hHal = WLAN_HDD_GET_HAL_CTX(pAdapter);
-    uint32_t cmd_type, req_id;
+    uint32_t cmd_type, req_id __maybe_unused;
     struct nlattr *tb_vendor[MAX_ROAMING_PARAM + 1];
     int ret = 0;
     uint8_t blacklist_timeout = 0;
@@ -10509,7 +10508,6 @@ static int __wlan_hdd_cfg80211_set_channel( struct wiphy *wiphy, struct net_devi
                                  )
 {
     hdd_adapter_t *pAdapter = NULL;
-    v_U32_t num_ch = 0;
     int channel = 0;
     int freq = chan->center_freq; /* freq is in MHZ */
     hdd_context_t *pHddCtx;
@@ -10558,8 +10556,6 @@ static int __wlan_hdd_cfg80211_set_channel( struct wiphy *wiphy, struct net_devi
         return -EINVAL;
     }
 
-    num_ch = WNI_CFG_VALID_CHANNEL_LIST_LEN;
-
     if ((WLAN_HDD_SOFTAP != pAdapter->device_mode) &&
        (WLAN_HDD_P2P_GO != pAdapter->device_mode))
     {
@@ -10589,7 +10585,7 @@ static int __wlan_hdd_cfg80211_set_channel( struct wiphy *wiphy, struct net_devi
             return -EINVAL;
         }
 
-        num_ch = pRoamProfile->ChannelInfo.numOfChannels = 1;
+        pRoamProfile->ChannelInfo.numOfChannels = 1;
         pHddStaCtx->conn_info.operationChannel = channel;
         pRoamProfile->ChannelInfo.ChannelList =
             &pHddStaCtx->conn_info.operationChannel;
@@ -11112,7 +11108,7 @@ int wlan_hdd_disable_channels(hdd_context_t *hdd_ctx)
 {
 	struct hdd_cache_channels *cache_chann;
 	struct wiphy *wiphy;
-	int freq, status, rfChannel;
+	int freq, rfChannel;
 	int i, band_num, band_ch_num;
 	struct ieee80211_channel *wiphy_channel;
 
@@ -11135,7 +11131,7 @@ int wlan_hdd_disable_channels(hdd_context_t *hdd_ctx)
 	}
 
 	for (i = 0; i < cache_chann->num_channels; i++) {
-		status = hdd_wlan_get_freq(
+		hdd_wlan_get_freq(
 				cache_chann->channel_info[i].channel_num,
 				&freq);
 
@@ -11203,7 +11199,6 @@ static int wlan_hdd_cfg80211_start_bss(hdd_adapter_t *pHostapdAdapter,
     beacon_data_t *pBeacon = NULL;
     struct ieee80211_mgmt *pMgmt_frame;
     v_U8_t *pIe=NULL;
-    v_U16_t capab_info;
     eCsrEncryptionType RSNEncryptType;
     eCsrEncryptionType mcRSNEncryptType;
     int status = VOS_STATUS_SUCCESS, ret = 0;
@@ -11366,8 +11361,6 @@ static int wlan_hdd_cfg80211_start_bss(hdd_adapter_t *pHostapdAdapter,
     else
         pConfig->authType = eSAP_AUTO_SWITCH;
 #endif
-
-    capab_info = pMgmt_frame->u.beacon.capab_info;
 
     pConfig->privacy = (pMgmt_frame->u.beacon.capab_info &
                         WLAN_CAPABILITY_PRIVACY) ? VOS_TRUE : VOS_FALSE;
@@ -15297,7 +15290,7 @@ v_BOOL_t hdd_isConnectionInProgress(hdd_context_t *pHddCtx, v_U8_t *session_id,
     hdd_adapter_t *pAdapter = NULL;
     VOS_STATUS status = 0;
     v_U8_t staId = 0;
-    v_U8_t *staMac = NULL;
+    v_U8_t *staMac __maybe_unused = NULL;
 
     status = hdd_get_front_adapter ( pHddCtx, &pAdapterNode );
 
@@ -16269,7 +16262,6 @@ int wlan_hdd_cfg80211_connect_start( hdd_adapter_t  *pAdapter,
     int status = 0;
     hdd_wext_state_t *pWextState;
     hdd_context_t *pHddCtx;
-    hdd_station_ctx_t *hdd_sta_ctx;
     v_U32_t roamId;
     tCsrRoamProfile *pRoamProfile;
     eCsrAuthType RSNAuthType;
@@ -16278,7 +16270,6 @@ int wlan_hdd_cfg80211_connect_start( hdd_adapter_t  *pAdapter,
 
     pWextState = WLAN_HDD_GET_WEXT_STATE_PTR(pAdapter);
     pHddCtx = WLAN_HDD_GET_CTX(pAdapter);
-    hdd_sta_ctx = WLAN_HDD_GET_STATION_CTX_PTR(pAdapter);
 
     status = wlan_hdd_validate_context(pHddCtx);
     if (status)
@@ -18772,7 +18763,6 @@ static int __wlan_hdd_cfg80211_get_station(struct wiphy *wiphy, struct net_devic
     int8_t snr = 0;
     tANI_U16 myRate;
     tANI_U16 currentRate = 0;
-    tANI_U8  maxSpeedMCS = 0;
     tANI_U8  maxMCSIdx = 0;
     tANI_U8  rateFlag = 1;
     tANI_U8  i, j, rssidx, mode=0;
@@ -19016,7 +19006,6 @@ static int __wlan_hdd_cfg80211_get_station(struct wiphy *wiphy, struct net_devic
                     maxRate = supported_vht_mcs_rate[maxMCSIdx].supported_VHT20_rate[rateFlag];
                 }
 
-                maxSpeedMCS = 1;
                 if (currentRate > maxRate)
                 {
                     maxRate = currentRate;
@@ -19065,14 +19054,12 @@ static int __wlan_hdd_cfg80211_get_station(struct wiphy *wiphy, struct net_devic
                         maxRate     = currentRate;
                     }
                 }
-                maxSpeedMCS = 1;
             }
         }
 
         else if (!(rate_flags & eHAL_TX_RATE_LEGACY))
         {
             maxRate = myRate;
-            maxSpeedMCS = 1;
             maxMCSIdx = pAdapter->hdd_stats.ClassA_stat.mcs_index;
         }
         // make sure we report a value at least as big as our current rate
@@ -19081,11 +19068,9 @@ static int __wlan_hdd_cfg80211_get_station(struct wiphy *wiphy, struct net_devic
            maxRate = myRate;
            if (rate_flags & eHAL_TX_RATE_LEGACY)
            {
-              maxSpeedMCS = 0;
            }
            else
            {
-              maxSpeedMCS = 1;
               maxMCSIdx = pAdapter->hdd_stats.ClassA_stat.mcs_index;
            }
         }

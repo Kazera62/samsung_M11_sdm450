@@ -206,10 +206,8 @@ static int devfreq_gpubw_event_handler(struct devfreq *devfreq,
 				unsigned int event, void *data)
 {
 	int result = 0;
-	unsigned long freq;
 
 	mutex_lock(&devfreq->lock);
-	freq = devfreq->previous_freq;
 	switch (event) {
 	case DEVFREQ_GOV_START:
 		result = gpubw_start(devfreq);

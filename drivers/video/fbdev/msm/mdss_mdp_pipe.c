@@ -662,7 +662,7 @@ static int mdss_mdp_calc_stride(struct mdss_mdp_pipe *pipe,
 	struct mdss_data_type *mdata = mdss_mdp_get_mdata();
 	u16 width;
 	int rc = 0;
-	u32 format, seg_w = 0;
+	u32 seg_w = 0;
 
 	if (mdata->has_pixel_ram)
 		return 0;
@@ -701,7 +701,6 @@ static int mdss_mdp_calc_stride(struct mdss_mdp_pipe *pipe,
 		pr_debug("BWC SMP strides ystride0=%x ystride1=%x\n",
 			ps->ystride[0], ps->ystride[1]);
 	} else {
-		format = pipe->src_fmt->format;
 		/*
 		 * when decimation block is present, all chroma planes
 		 * are fetched on a single SMP plane for chroma pixels
@@ -709,10 +708,8 @@ static int mdss_mdp_calc_stride(struct mdss_mdp_pipe *pipe,
 		if (mdata->has_decimation) {
 			switch (pipe->src_fmt->chroma_sample) {
 			case MDSS_MDP_CHROMA_H2V1:
-				format = MDP_Y_CRCB_H2V1;
 				break;
 			case MDSS_MDP_CHROMA_420:
-				format = MDP_Y_CBCR_H2V2;
 				break;
 			default:
 				break;
@@ -1630,7 +1627,7 @@ int mdss_mdp_pipe_fetch_halt(struct mdss_mdp_pipe *pipe, bool is_recovery)
 {
 	bool is_idle, forced_on = false, in_use = false;
 	int rc = 0;
-	u32 reg_val, idle_mask, clk_val, clk_mask;
+	u32 reg_val, clk_val, clk_mask;
 	struct mdss_data_type *mdata = mdss_mdp_get_mdata();
 	bool sw_reset_avail = mdss_mdp_pipe_is_sw_reset_available(mdata);
 	bool is_nrt_vbif = mdss_mdp_is_nrt_vbif_client(mdata, pipe);
@@ -1653,7 +1650,6 @@ int mdss_mdp_pipe_fetch_halt(struct mdss_mdp_pipe *pipe, bool is_recovery)
 			__builtin_return_address(0), pipe->num, pipe->xin_id);
 
 		mutex_lock(&mdata->reg_lock);
-		idle_mask = BIT(pipe->xin_id + 16);
 
 		/*
 		 * make sure client clock is not gated while halting by forcing

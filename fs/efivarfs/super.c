@@ -32,8 +32,6 @@ static const struct super_operations efivarfs_ops = {
 	.show_options = generic_show_options,
 };
 
-static struct super_block *efivarfs_sb;
-
 /*
  * Compare two efivarfs file names.
  *
@@ -198,8 +196,6 @@ static int efivarfs_fill_super(struct super_block *sb, void *data, int silent)
 	struct dentry *root;
 	int err;
 
-	efivarfs_sb = sb;
-
 	sb->s_maxbytes          = MAX_LFS_FILESIZE;
 	sb->s_blocksize         = PAGE_SIZE;
 	sb->s_blocksize_bits    = PAGE_SHIFT;
@@ -236,7 +232,6 @@ static struct dentry *efivarfs_mount(struct file_system_type *fs_type,
 static void efivarfs_kill_sb(struct super_block *sb)
 {
 	kill_litter_super(sb);
-	efivarfs_sb = NULL;
 
 	/* Remove all entries and destroy */
 	__efivar_entry_iter(efivarfs_destroy, &efivarfs_list, NULL, NULL);

@@ -102,7 +102,6 @@ int msm_isp_init_bandwidth_mgr(struct vfe_device *vfe_dev,
 int msm_isp_update_bandwidth(enum msm_isp_hw_client client,
 	uint64_t ab, uint64_t ib)
 {
-	int rc;
 
 	mutex_lock(&bandwidth_mgr_mutex);
 	if (!isp_bandwidth_mgr.use_count ||
@@ -116,7 +115,7 @@ int msm_isp_update_bandwidth(enum msm_isp_hw_client client,
 
 	isp_bandwidth_mgr.client_info[client].ab = ab;
 	isp_bandwidth_mgr.client_info[client].ib = ib;
-	rc = isp_bandwidth_mgr.update_bw(&isp_bandwidth_mgr);
+	isp_bandwidth_mgr.update_bw(&isp_bandwidth_mgr);
 	mutex_unlock(&bandwidth_mgr_mutex);
 	return 0;
 }

@@ -1088,7 +1088,6 @@ static int diag_socket_read(void *ctxt, unsigned char *buf, int buf_len,
 	int read_len = 0;
 	int bytes_remaining = 0;
 	int total_recd = 0;
-	int loop_count = 0;
 	uint8_t buf_full = 0;
 	unsigned char *temp = NULL;
 	struct kvec iov = {0};
@@ -1139,7 +1138,6 @@ static int diag_socket_read(void *ctxt, unsigned char *buf, int buf_len,
 	}
 
 	do {
-		loop_count++;
 		iov.iov_base = temp;
 		iov.iov_len = bytes_remaining;
 		read_msg.msg_name = &src_addr;

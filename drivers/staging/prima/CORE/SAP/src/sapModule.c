@@ -2546,7 +2546,6 @@ int wlansap_set_channel_change(v_PVOID_t vos_ctx,
    ptSapContext sap_ctx;
    tWLAN_SAPEvent sap_event = {0};
    v_PVOID_t hal;
-   tpAniSirGlobal mac_ctx;
    eNVChannelEnabledType chan_state;
 
    sap_ctx = VOS_GET_SAP_CB(vos_ctx);
@@ -2561,7 +2560,6 @@ int wlansap_set_channel_change(v_PVOID_t vos_ctx,
         hddLog(LOGE, FL("hal is NULL"));
         return -EINVAL;
    }
-   mac_ctx = PMAC_STRUCT(hal);
 
    if (eSAP_STARTED != sap_ctx->sapsMachine) {
         hddLog(LOGE, FL("SAP is not in eSAP_STARTED state "));

@@ -164,12 +164,8 @@ int g_zero_event_count;
 static bool chip_test_r_flag;
 u8 HX_HW_RESET_ACTIVATE;
 
-static uint8_t AA_press;
 static uint8_t EN_NoiseFilter;
-static uint8_t Last_EN_NoiseFilter;
 
-static int p_point_num = 0xFFFF;
-static int probe_fail_flag;
 #if defined(HX_USB_DETECT_GLOBAL)
 bool USB_detect_flag;
 #endif
@@ -240,7 +236,6 @@ static int himax_palm_detect(uint8_t *buf)
 
 static ssize_t himax_self_test(struct seq_file *s, void *v)
 {
-	int val = 0x00;
 	size_t ret = 0;
 
 	I("%s: enter, %d\n", __func__, __LINE__);
@@ -254,7 +249,7 @@ static ssize_t himax_self_test(struct seq_file *s, void *v)
 
 	private_ts->in_self_test = 1;
 
-	val = g_core_fp.fp_chip_self_test(s, v);
+	g_core_fp.fp_chip_self_test(s, v);
 /*
  *#if defined(HX_EXCP_RECOVERY)
  *	HX_EXCP_RESET_ACTIVATE = 1;
@@ -2192,7 +2187,6 @@ skip_pen_operation:
 	hx_touch_data->finger_num =
 		hx_touch_data->hx_coord_buf[base - 4] & 0x0F;
 	hx_touch_data->finger_on = 1;
-	AA_press = 1;
 
 	g_target_report_data->finger_num = hx_touch_data->finger_num;
 	g_target_report_data->finger_on = hx_touch_data->finger_on;
@@ -2288,7 +2282,6 @@ static int himax_parse_report_data(struct himax_ts_data *ts,
 	/* I("EN_NoiseFilter=%d\n", EN_NoiseFilter); */
 	EN_NoiseFilter = EN_NoiseFilter & 0x01;
 	/* I("EN_NoiseFilter2=%d\n", EN_NoiseFilter); */
-	p_point_num = ts->hx_point_num;
 
 	if (hx_touch_data->hx_coord_buf[HX_TOUCH_INFO_POINT_CNT] == 0xff)
 		ts->hx_point_num = 0;
@@ -2543,7 +2536,6 @@ static void himax_finger_leave(struct himax_ts_data *ts)
 	hx_touch_data->finger_on = 0;
 	g_target_report_data->finger_on  = 0;
 	g_target_report_data->finger_num = 0;
-	AA_press = 0;
 
 #if defined(HX_PROTOCOL_A)
 	input_mt_sync(ts->input_dev);
@@ -2602,8 +2594,6 @@ static void himax_report_points(struct himax_ts_data *ts)
 		himax_finger_report(ts);
 	else
 		himax_finger_leave(ts);
-
-	Last_EN_NoiseFilter = EN_NoiseFilter;
 
 	if (g_ts_dbg != 0)
 		I("%s: end!\n", __func__);
@@ -3128,7 +3118,6 @@ err_dt_platform_data_fail:
 	devm_kfree(ts->dev, ts->xfer_buff);
 	ts->xfer_buff = NULL;
 err_xfer_buff_fail:
-	probe_fail_flag = 1;
 	return err;
 }
 
@@ -3199,7 +3188,6 @@ void himax_chip_common_deinit(void)
 	ts->pdata = NULL;
 	kfree(ts);
 	ts = NULL;
-	probe_fail_flag = 0;
 
 	I("%s: Common section deinited!\n", __func__);
 }

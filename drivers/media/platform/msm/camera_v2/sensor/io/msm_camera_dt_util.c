@@ -702,14 +702,12 @@ int msm_camera_get_dt_power_setting_data(struct device_node *of_node,
 	uint32_t *array = NULL;
 	struct msm_sensor_power_setting *ps;
 
-	struct msm_sensor_power_setting *power_setting;
 	uint16_t *power_setting_size, size = 0;
 	bool need_reverse = 0;
 
 	if (!power_info)
 		return -EINVAL;
 
-	power_setting = power_info->power_setting;
 	power_setting_size = &power_info->power_setting_size;
 
 	count = of_property_count_strings(of_node, "qcom,cam-power-seq-type");
@@ -723,7 +721,6 @@ int msm_camera_get_dt_power_setting_data(struct device_node *of_node,
 	ps = kcalloc(count, sizeof(*ps), GFP_KERNEL);
 	if (!ps)
 		return -ENOMEM;
-	power_setting = ps;
 	power_info->power_setting = ps;
 
 	for (i = 0; i < count; i++) {

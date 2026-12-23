@@ -619,7 +619,6 @@ limCheckMgmtRegisteredFrames(tpAniSirGlobal pMac, tANI_U8 *pBd,
     tANI_U16 framelen;
     tANI_U8 type,subType;
     tANI_BOOLEAN match = VOS_FALSE;
-    VOS_STATUS vosStatus;
 
     pHdr = WDA_GET_RX_MAC_HEADER(pBd);
     fc = pHdr->fc;
@@ -666,8 +665,7 @@ limCheckMgmtRegisteredFrames(tpAniSirGlobal pMac, tANI_U8 *pBd,
             }
         }
              
-        vosStatus = 
-          vos_list_peek_next ( &pMac->lim.gLimMgmtFrameRegistratinQueue, 
+        vos_list_peek_next ( &pMac->lim.gLimMgmtFrameRegistratinQueue, 
                               (vos_list_node_t*) pLimMgmtRegistration, 
                               (vos_list_node_t**) &pNext );
         pLimMgmtRegistration = pNext;
@@ -940,8 +938,7 @@ limHandle80211Frames(tpAniSirGlobal pMac, tpSirMsgQ limMsg, tANI_U8 *pDeferMsg)
     tpSirMacMgmtHdr    pHdr=NULL;
     tpPESession         psessionEntry=NULL;
     tANI_U8             sessionId;
-    tAniBool            isFrmFt = FALSE;
-    tANI_U16            fcOffset = WLANHAL_RX_BD_HEADER_SIZE;
+    tAniBool            isFrmFt __maybe_unused = FALSE;
     tANI_S8             pe_sessionid = -1;
 
     *pDeferMsg= false;
@@ -968,7 +965,6 @@ limHandle80211Frames(tpAniSirGlobal pMac, tpSirMsgQ limMsg, tANI_U8 *pDeferMsg)
 
     pHdr = WDA_GET_RX_MAC_HEADER(pRxPacketInfo);
     isFrmFt = WDA_GET_RX_FT_DONE(pRxPacketInfo);
-    fcOffset = (v_U8_t)WDA_GET_RX_MPDU_HEADER_OFFSET(pRxPacketInfo);
     fc = pHdr->fc;
 
 #ifdef WLAN_DUMP_MGMTFRAMES

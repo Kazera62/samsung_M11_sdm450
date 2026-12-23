@@ -4169,8 +4169,6 @@ eHalStatus sme_QosProcessDelTsRsp(tpAniSirGlobal pMac, void *pMsgBuf)
 eHalStatus sme_QosProcessDelTsInd(tpAniSirGlobal pMac, void *pMsgBuf)
 {
    tpSirDeltsRsp pdeltsind = (tpSirDeltsRsp)pMsgBuf;
-   sme_QosSessionInfo *pSession;
-   sme_QosACInfo *pACInfo;
    v_U8_t sessionId = pdeltsind->sessionId;
    sme_QosEdcaAcType ac;
    sme_QosSearchInfo search_key;
@@ -4192,8 +4190,6 @@ eHalStatus sme_QosProcessDelTsInd(tpAniSirGlobal pMac, void *pMsgBuf)
                 ac, up);
       return eHAL_STATUS_FAILURE;
    }
-   pSession = &sme_QosCb.sessionInfo[sessionId];
-   pACInfo = &pSession->ac_info[ac];
 
    vos_mem_zero(&search_key, sizeof(sme_QosSearchInfo));
    //set the key type & the key to be searched in the Flow List
@@ -6717,7 +6713,7 @@ eHalStatus sme_QosDelTsIndFnp(tpAniSirGlobal pMac, tListElem *pEntry)
    sme_QosFlowInfoEntry *flow_info = NULL;
    sme_QosEdcaAcType ac;
    eHalStatus lock_status = eHAL_STATUS_FAILURE;
-   sme_QosStatusType status;
+   sme_QosStatusType status __maybe_unused;
 
    if(!pEntry)
    {

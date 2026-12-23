@@ -313,7 +313,7 @@ static struct input_handler cpuboost_input_handler = {
 
 static int cpu_boost_init(void)
 {
-	int cpu, ret;
+	int cpu;
 	struct cpu_sync *s;
 
 	cpu_boost_wq = alloc_workqueue("cpuboost_wq", WQ_HIGHPRI, 0);
@@ -329,7 +329,8 @@ static int cpu_boost_init(void)
 	}
 	cpufreq_register_notifier(&boost_adjust_nb, CPUFREQ_POLICY_NOTIFIER);
 
-	ret = input_register_handler(&cpuboost_input_handler);
+	if (input_register_handler(&cpuboost_input_handler))
+		pr_err("Failed to register the input handler\n");
 	return 0;
 }
 late_initcall(cpu_boost_init);

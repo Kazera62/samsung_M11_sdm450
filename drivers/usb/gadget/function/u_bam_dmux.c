@@ -1227,7 +1227,6 @@ void gbam_disconnect(struct data_port *gr, enum bam_dmux_func_type func)
 {
 	struct gbam_port	*port;
 	unsigned long		flags, flags_ul;
-	struct bam_ch_info	*d;
 
 	pr_debug("%s: grmnet:%pK port#%d\n", __func__, gr, func);
 
@@ -1249,7 +1248,6 @@ void gbam_disconnect(struct data_port *gr, enum bam_dmux_func_type func)
 
 	spin_lock_irqsave(&port->port_lock, flags);
 
-	d = &port->data_ch;
 	/* Already disconnected due to suspend with remote wake disabled */
 	if (port->last_event == U_BAM_DISCONNECT_E) {
 		spin_unlock_irqrestore(&port->port_lock, flags);

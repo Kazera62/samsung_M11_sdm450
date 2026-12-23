@@ -1386,7 +1386,7 @@ static void extra_notify_state(struct otg_notify *n,
 			unsigned long event, int enable)
 {
 	struct usb_notify *u_notify = (struct usb_notify *)(n->u_notify);
-	int status = 0;
+	int status __maybe_unused = 0;
 
 	pr_info("%s+ event=%s(%lu), enable=%s\n", __func__,
 		event_string(event), event, enable == 0 ? "off" : "on");

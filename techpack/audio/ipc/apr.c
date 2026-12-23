@@ -60,7 +60,6 @@ static bool apr_cf_debug;
 static struct delayed_work add_chld_dev_work;
 
 #ifdef CONFIG_DEBUG_FS
-static struct dentry *debugfs_apr_debug;
 static ssize_t apr_debug_write(struct file *filp, const char __user *ubuf,
 			       size_t cnt, loff_t *ppos)
 {
@@ -914,7 +913,6 @@ EXPORT_SYMBOL(apr_end_rx_rt);
 int apr_deregister(void *handle)
 {
 	struct apr_svc *svc = handle;
-	struct apr_client *clnt;
 	uint16_t dest_id;
 	uint16_t client_id;
 
@@ -931,7 +929,6 @@ int apr_deregister(void *handle)
 
 	dest_id = svc->dest_id;
 	client_id = svc->client_id;
-	clnt = &client[dest_id][client_id];
 
 	if (svc->svc_cnt > 0) {
 		if (svc->port_cnt)
@@ -1108,7 +1105,7 @@ static struct notifier_block modem_service_nb = {
 #ifdef CONFIG_DEBUG_FS
 static int __init apr_debug_init(void)
 {
-	debugfs_apr_debug = debugfs_create_file("msm_apr_debug",
+	debugfs_create_file("msm_apr_debug",
 						 S_IFREG | 0444, NULL, NULL,
 						 &apr_debug_ops);
 	return 0;

@@ -312,7 +312,6 @@ static inline void reset_ule( struct dvb_net_priv *p )
 static void dvb_net_ule( struct net_device *dev, const u8 *buf, size_t buf_len )
 {
 	struct dvb_net_priv *priv = netdev_priv(dev);
-	unsigned long skipped = 0L;
 	const u8 *ts, *ts_end, *from_where = NULL;
 	u8 ts_remain = 0, how_much = 0, new_ts = 1;
 	struct ethhdr *ethh = NULL;
@@ -385,9 +384,7 @@ static void dvb_net_ule( struct net_device *dev, const u8 *buf, size_t buf_len )
 				/* Skip to destination of pointer field. */
 				from_where = &ts[5] + ts[4];
 				ts_remain -= 1 + ts[4];
-				skipped = 0;
 			} else {
-				skipped++;
 				ts += TS_SZ;
 				priv->ts_count++;
 				continue;

@@ -2037,7 +2037,7 @@ static int msm_csiphy_release(struct csiphy_device *csiphy_dev, void *arg)
 #else
 static int msm_csiphy_release(struct csiphy_device *csiphy_dev, void *arg)
 {
-	int i = 0, rc = 0;
+	int i = 0;
 	struct msm_camera_csi_lane_params *csi_lane_params;
 	uint16_t csi_lane_mask;
 
@@ -2139,7 +2139,7 @@ static int msm_csiphy_release(struct csiphy_device *csiphy_dev, void *arg)
 		}
 	}
 	if (csiphy_dev->csiphy_sof_debug == SOF_DEBUG_ENABLE)
-		rc = msm_camera_enable_irq(csiphy_dev->irq, false);
+		msm_camera_enable_irq(csiphy_dev->irq, false);
 
 	msm_camera_clk_enable(&csiphy_dev->pdev->dev,
 		csiphy_dev->csiphy_clk_info, csiphy_dev->csiphy_clk,

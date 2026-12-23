@@ -411,7 +411,6 @@ static int mdss_mdp_splash_kickoff(struct msm_fb_data_type *mfd,
 				struct mdss_rect *dest_rect)
 {
 	struct mdss_mdp_pipe *pipe;
-	struct fb_info *fbi;
 	struct mdp_overlay *req = NULL;
 	struct mdss_overlay_private *mdp5_data;
 	struct mdss_data_type *mdata;
@@ -423,7 +422,6 @@ static int mdss_mdp_splash_kickoff(struct msm_fb_data_type *mfd,
 	if (!mfd)
 		return -EINVAL;
 
-	fbi = mfd->fbi;
 	mdp5_data = mfd_to_mdp5_data(mfd);
 	mdata = mfd_to_mdata(mfd);
 	sinfo = &mfd->splash_info;

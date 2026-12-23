@@ -1916,7 +1916,7 @@ static int arm_smmu_init_domain_context(struct iommu_domain *domain,
 					struct arm_smmu_device *smmu,
 					struct device *dev)
 {
-	int irq, start, ret = 0;
+	int irq, ret = 0;
 	unsigned long ias, oas;
 	struct io_pgtable_ops *pgtbl_ops;
 	enum io_pgtable_fmt fmt;
@@ -2001,7 +2001,6 @@ static int arm_smmu_init_domain_context(struct iommu_domain *domain,
 	switch (smmu_domain->stage) {
 	case ARM_SMMU_DOMAIN_S1:
 		cfg->cbar = CBAR_TYPE_S1_TRANS_S2_BYPASS;
-		start = smmu->num_s2_context_banks;
 		ias = smmu->va_size;
 		oas = smmu->ipa_size;
 		if (cfg->fmt == ARM_SMMU_CTX_FMT_AARCH64) {
@@ -2025,7 +2024,6 @@ static int arm_smmu_init_domain_context(struct iommu_domain *domain,
 		 */
 	case ARM_SMMU_DOMAIN_S2:
 		cfg->cbar = CBAR_TYPE_S2_TRANS;
-		start = 0;
 		ias = smmu->ipa_size;
 		oas = smmu->pa_size;
 		if (cfg->fmt == ARM_SMMU_CTX_FMT_AARCH64) {

@@ -628,7 +628,6 @@ void hdd_dump_dhcp_pkt(struct sk_buff *skb, int path)
     hdd_context_t *pHddCtx = WLAN_HDD_GET_CTX(pAdapter);
     hdd_ibss_peer_info_t * pPeerInfo;
     v_U8_t STAId = WLAN_MAX_STA_COUNT;
-    v_BOOL_t txSuspended = VOS_FALSE;
     struct sk_buff *skb1;
     v_MACADDR_t *pDestMacAddress = (v_MACADDR_t*)skb->data;
 
@@ -695,7 +694,6 @@ void hdd_dump_dhcp_pkt(struct sk_buff *skb, int path)
              "%s: station %d ac %d queue over limit %d", __func__, STAId, ac, pktListSize);
         pPeerInfo->ibssStaInfo[STAId].txSuspended[ac] = VOS_TRUE;
         netif_stop_subqueue(dev, skb_get_queue_mapping(skb));
-        txSuspended = VOS_TRUE;
         spin_unlock_bh(&pPeerInfo->ibssStaInfo[STAId].wmm_tx_queue[ac].lock);
         VOS_TRACE( VOS_MODULE_ID_HDD, VOS_TRACE_LEVEL_WARN,
                    "%s: TX queue full for AC=%d Disable OS TX queue",
@@ -1147,7 +1145,7 @@ void __hdd_tx_timeout(struct net_device *dev)
 {
    hdd_adapter_t *pAdapter =  WLAN_HDD_GET_PRIV_PTR(dev);
    hdd_context_t *pHddCtx;
-   struct netdev_queue *txq;
+   struct netdev_queue *txq __maybe_unused;
    hdd_remain_on_chan_ctx_t *pRemainChanCtx;
    int i = 0;
    int status = 0;
@@ -1996,7 +1994,7 @@ VOS_STATUS hdd_tx_fetch_packet_cbk( v_VOID_t *vosContext,
    WLANTL_ACEnumType newAc;
    v_SIZE_t size = 0;
    v_U16_t packet_size;
-   tANI_U8   acAdmitted, i;
+   tANI_U8   i;
    v_U8_t proto_type = 0;
    WLANTL_ACEnumType actualAC;
    v_BOOL_t arp_pkt;
@@ -2264,7 +2262,6 @@ VOS_STATUS hdd_tx_fetch_packet_cbk( v_VOID_t *vosContext,
    else
    {
      //Downgrade the UP
-      acAdmitted = pAdapter->hddWmmStatus.wmmAcStatus[actualAC].wmmAcTspecValid;
       newAc = WLANTL_AC_BK;
       for (i=actualAC-1; i>0; i--)
       {

@@ -112,7 +112,6 @@ struct f_rndis_qc {
 
 static struct ipa_usb_init_params rndis_ipa_params;
 static spinlock_t rndis_lock;
-static bool rndis_ipa_supported;
 static void rndis_qc_open(struct f_rndis_qc *rndis);
 
 static inline struct f_rndis_qc *func_to_rndis_qc(struct usb_function *f)
@@ -900,7 +899,6 @@ rndis_qc_bind(struct usb_configuration *c, struct usb_function *f)
 		return status;
 	}
 
-	rndis_ipa_supported = true;
 	/* maybe allocate device-global string IDs */
 	if (rndis_qc_string_defs[0].id == 0) {
 
@@ -1118,7 +1116,6 @@ rndis_qc_unbind(struct usb_configuration *c, struct usb_function *f)
 	 */
 	ipa_data_flush_workqueue();
 	rndis_ipa_cleanup(rndis_ipa_params.private);
-	rndis_ipa_supported = false;
 
 }
 

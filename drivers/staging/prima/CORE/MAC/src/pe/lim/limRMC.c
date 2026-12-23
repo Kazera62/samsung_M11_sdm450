@@ -630,7 +630,6 @@ __limProcessRMCRulerSelectResponse(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
     tpPESession psessionEntry;
     tSirRetStatus status;
     v_PVOID_t pvosGCtx;
-    VOS_STATUS vos_status;
     v_MACADDR_t vosMcastTransmitter;
     tSirRMCInfo RMC;
 
@@ -715,7 +714,7 @@ __limProcessRMCRulerSelectResponse(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
 
     /* Enable TL */
     pvosGCtx = vos_get_global_context(VOS_MODULE_ID_PE, (v_VOID_t *) pMac);
-    vos_status = WLANTL_EnableRMC(pvosGCtx, &vosMcastTransmitter);
+    WLANTL_EnableRMC(pvosGCtx, &vosMcastTransmitter);
 
     pMac->rmcContext.state = eRMC_RULER_ACTIVE;
 

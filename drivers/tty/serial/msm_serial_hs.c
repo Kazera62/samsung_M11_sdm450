@@ -710,7 +710,6 @@ static int msm_hs_remove(struct platform_device *pdev)
 {
 
 	struct msm_hs_port *msm_uport;
-	struct device *dev;
 
 	if (pdev->id < 0 || pdev->id >= UARTDM_NR) {
 		pr_err("Invalid plaform device ID = %d\n", pdev->id);
@@ -721,7 +720,6 @@ static int msm_hs_remove(struct platform_device *pdev)
 	if (!msm_uport)
 		return -EINVAL;
 
-	dev = msm_uport->uport.dev;
 	sysfs_remove_file(&pdev->dev.kobj, &dev_attr_clock.attr);
 	sysfs_remove_file(&pdev->dev.kobj, &dev_attr_debug_mask.attr);
 	debugfs_remove(msm_uport->loopback_dir);
@@ -1663,21 +1661,14 @@ static void msm_serial_hs_rx_work(struct kthread_work *work)
 	struct msm_hs_port *msm_uport;
 	unsigned int flush = FLUSH_DATA_INVALID;
 	struct tty_struct *tty;
-	struct sps_event_notify *notify;
 	struct msm_hs_rx *rx;
-	struct sps_pipe *sps_pipe_handle;
-	struct platform_device *pdev;
-	const struct msm_serial_hs_platform_data *pdata;
 
 	msm_uport = container_of((struct kthread_work *) work,
 				 struct msm_hs_port, rx.kwork);
 	msm_hs_resource_vote(msm_uport);
 	uport = &msm_uport->uport;
 	tty = uport->state->port.tty;
-	notify = &msm_uport->notify;
 	rx = &msm_uport->rx;
-	pdev = to_platform_device(uport->dev);
-	pdata = pdev->dev.platform_data;
 
 	spin_lock_irqsave(&uport->lock, flags);
 
@@ -1804,7 +1795,6 @@ static void msm_serial_hs_rx_work(struct kthread_work *work)
 		if (!msm_uport->rx.buffer_pending) {
 			msm_uport->rx.flush = FLUSH_NONE;
 			msm_uport->rx_bam_inprogress = true;
-			sps_pipe_handle = rx->prod.pipe_handle;
 			MSM_HS_DBG("Queing bam descriptor\n");
 			/* Queue transfer request to SPS */
 			clear_bit(msm_uport->rx.rx_inx,
@@ -3259,7 +3249,6 @@ static int msm_hs_pm_sys_suspend_noirq(struct device *dev)
 {
 	struct platform_device *pdev = to_platform_device(dev);
 	struct msm_hs_port *msm_uport = get_matching_hs_port(pdev);
-	enum msm_hs_pm_state prev_pwr_state;
 	int clk_cnt, client_count, ret = 0;
 
 	if (IS_ERR_OR_NULL(msm_uport))
@@ -3280,7 +3269,6 @@ static int msm_hs_pm_sys_suspend_noirq(struct device *dev)
 		goto exit_suspend_noirq;
 	}
 
-	prev_pwr_state = msm_uport->pm_state;
 	msm_uport->pm_state = MSM_HS_PM_SYS_SUSPENDED;
 	LOG_USR_MSG(msm_uport->ipc_msm_hs_pwr_ctxt,
 		"%s:PM State:Sys-Suspended client_count %d\n", __func__,

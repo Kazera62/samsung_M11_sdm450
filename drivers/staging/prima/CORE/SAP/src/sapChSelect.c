@@ -1447,7 +1447,6 @@ void sapComputeSpectWeight( tSapChSelSpectInfo* pSpectInfoParams,
     v_U16_t channelWidth;
     v_U16_t secondaryChannelOffset;
     v_U16_t centerFreq;
-    v_U16_t vhtSupport;
     v_U32_t ieLen = 0;
     tSirProbeRespBeacon *pBeaconStruct;
     tpAniSirGlobal  pMac = (tpAniSirGlobal) halHandle;
@@ -1477,7 +1476,6 @@ void sapComputeSpectWeight( tSapChSelSpectInfo* pSpectInfoParams,
         // Defining the default values, so that any value will hold the default values
         channelWidth = eHT_CHANNEL_WIDTH_20MHZ;
         secondaryChannelOffset = PHY_SINGLE_CHANNEL_CENTERED;
-        vhtSupport = 0;
         centerFreq = 0;
 
         if (pScanResult->BssDescriptor.ieFields != NULL)
@@ -1493,7 +1491,6 @@ void sapComputeSpectWeight( tSapChSelSpectInfo* pSpectInfoParams,
                     secondaryChannelOffset = pBeaconStruct->HTInfo.secondaryChannelOffset;
                     if(pBeaconStruct->VHTOperation.present)
                     {
-                        vhtSupport = pBeaconStruct->VHTOperation.present;
                         if(pBeaconStruct->VHTOperation.chanWidth > WNI_CFG_VHT_CHANNEL_WIDTH_20_40MHZ)
                         {
                             channelWidth = eHT_CHANNEL_WIDTH_80MHZ;
@@ -2196,7 +2193,7 @@ void sapSortChlWeightAll(ptSapContext pSapCtx,
                            eChannelWidthInfo chWidth,
                            v_U32_t operatingBand)
 {
-    tSapSpectChInfo *pSpectCh = NULL;
+    tSapSpectChInfo *pSpectCh __maybe_unused = NULL;
     v_U32_t j = 0;
 #ifndef  SOFTAP_CHANNEL_RANGE
     v_U32_t i = 0;

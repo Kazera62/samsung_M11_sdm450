@@ -857,7 +857,6 @@ msm_spi_bam_begin_transfer(struct msm_spi *dd)
 
 	while ((rx_bytes_to_recv + tx_bytes_to_send) &&
 		((cons_desc_cnt + prod_desc_cnt) > 0)) {
-		struct spi_transfer *t = NULL;
 
 		if (dd->read_buf && (prod_desc_cnt > 0)) {
 			ret = msm_spi_bam_process_rx(dd, &rx_bytes_to_recv,
@@ -865,9 +864,6 @@ msm_spi_bam_begin_transfer(struct msm_spi *dd)
 			if (ret < 0)
 				goto xfr_err;
 
-			if (!(dd->cur_rx_transfer->len
-				- dd->bam.curr_rx_bytes_recvd))
-				t = dd->cur_rx_transfer;
 			prod_desc_cnt--;
 		}
 
@@ -877,9 +873,6 @@ msm_spi_bam_begin_transfer(struct msm_spi *dd)
 			if (ret < 0)
 				goto xfr_err;
 
-			if (!(dd->cur_tx_transfer->len
-				- dd->bam.curr_tx_bytes_sent))
-				t = dd->cur_tx_transfer;
 			cons_desc_cnt--;
 		}
 
@@ -1357,7 +1350,6 @@ static int msm_spi_process_transfer(struct msm_spi *dd)
 	u32 read_count;
 	u32 timeout;
 	u32 spi_ioc;
-	u32 int_loopback = 0;
 	int ret;
 	int status = 0;
 
@@ -1392,8 +1384,6 @@ static int msm_spi_process_transfer(struct msm_spi *dd)
 			DIV_ROUND_UP(max_speed, MSEC_PER_SEC)));
 
 	read_count = DIV_ROUND_UP(dd->cur_msg_len, dd->bytes_per_word);
-	if (dd->spi->mode & SPI_LOOP)
-		int_loopback = 1;
 
 	ret = msm_spi_set_state(dd, SPI_OP_STATE_RESET);
 	if (ret < 0) {

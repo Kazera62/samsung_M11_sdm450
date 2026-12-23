@@ -300,7 +300,6 @@ static int msm_cpp_notify_frame_done(struct cpp_device *cpp_dev,
 static int32_t cpp_load_fw(struct cpp_device *cpp_dev, char *fw_name_bin);
 static void cpp_timer_callback(unsigned long data);
 
-static uint8_t induce_error;
 static int msm_cpp_enable_debugfs(struct cpp_device *cpp_dev);
 
 static void msm_cpp_write(u32 data, void __iomem *cpp_base)
@@ -707,11 +706,11 @@ static int32_t msm_cpp_poll_rx_empty(void __iomem *cpp_base)
 static int msm_cpp_dump_addr(struct cpp_device *cpp_dev,
 	struct msm_cpp_frame_info_t *frame_info)
 {
-	int32_t s_base, p_base;
+	int32_t s_base;
 	uint32_t rd_off, wr0_off, wr1_off, wr2_off, wr3_off;
 	uint32_t wr0_mdata_off, wr1_mdata_off, wr2_mdata_off, wr3_mdata_off;
 	uint32_t rd_ref_off, wr_ref_off;
-	uint32_t s_size, p_size;
+	uint32_t s_size;
 	uint8_t tnr_enabled, ubwc_enabled, cds_en;
 	int32_t i = 0;
 	uint32_t *cpp_frame_msg;
@@ -721,8 +720,6 @@ static int msm_cpp_dump_addr(struct cpp_device *cpp_dev,
 	/* Update stripe/plane size and base offsets */
 	s_base = cpp_dev->payload_params.stripe_base;
 	s_size = cpp_dev->payload_params.stripe_size;
-	p_base = cpp_dev->payload_params.plane_base;
-	p_size = cpp_dev->payload_params.plane_size;
 
 	/* Fetch engine Offset */
 	rd_off = cpp_dev->payload_params.rd_pntr_off;
@@ -1019,7 +1016,6 @@ err:
 static void msm_cpp_do_tasklet(unsigned long data)
 {
 	unsigned long flags;
-	uint32_t irq_status;
 	uint32_t tx_level;
 	uint32_t msg_id, cmd_len;
 	uint32_t i;
@@ -1040,7 +1036,6 @@ static void msm_cpp_do_tasklet(unsigned long data)
 		atomic_sub(1, &cpp_dev->irq_cnt);
 		list_del(&queue_cmd->list);
 		queue_cmd->cmd_used = 0;
-		irq_status = queue_cmd->irq_status;
 		tx_level = queue_cmd->tx_level;
 		for (i = 0; i < tx_level; i++)
 			tx_fifo[i] = queue_cmd->tx_fifo[i];
@@ -1191,7 +1186,6 @@ reg_enable_failed:
 
 static void cpp_release_hardware(struct cpp_device *cpp_dev)
 {
-	int32_t rc;
 
 	if (cpp_dev->state != CPP_STATE_BOOT) {
 		msm_camera_unregister_irq(cpp_dev->pdev, cpp_dev->irq, cpp_dev);
@@ -1208,7 +1202,7 @@ static void cpp_release_hardware(struct cpp_device *cpp_dev)
 	msm_camera_regulator_enable(cpp_dev->cpp_vdd, cpp_dev->num_reg, false);
 	if (cpp_dev->stream_cnt > 0) {
 		pr_warn("stream count active\n");
-		rc = msm_cpp_update_bandwidth_setting(cpp_dev, 0, 0);
+		msm_cpp_update_bandwidth_setting(cpp_dev, 0, 0);
 	}
 	cpp_dev->stream_cnt = 0;
 	pr_info("cpp hw release done\n");
@@ -4786,7 +4780,6 @@ static void __exit msm_cpp_exit_module(void)
 static int msm_cpp_debugfs_error_s(void *data, u64 val)
 {
 	pr_err("setting error inducement");
-	induce_error = val;
 	return 0;
 }
 

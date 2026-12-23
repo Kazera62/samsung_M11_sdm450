@@ -211,7 +211,6 @@ static eHalStatus hdd_IndicateScanResult(hdd_scan_info_t *scanInfo, tCsrScanResu
    v_U16_t ie_length = 0;
    v_U16_t capabilityInfo;
    char *modestr;
-   int error;
    char custom[MAX_CUSTOM_LEN];
    char *p;
    tANI_U32 status;
@@ -219,7 +218,6 @@ static eHalStatus hdd_IndicateScanResult(hdd_scan_info_t *scanInfo, tCsrScanResu
    hddLog( LOG1, "hdd_IndicateScanResult " MAC_ADDRESS_STR,
           MAC_ADDR_ARRAY(descriptor->bssId));
 
-   error = 0;
    last_event = current_event;
    vos_mem_zero(&event, sizeof (event));
 
@@ -337,11 +335,8 @@ static eHalStatus hdd_IndicateScanResult(hdd_scan_info_t *scanInfo, tCsrScanResu
        tDot11fIESSID *pDot11SSID;
        tDot11fIESuppRates *pDot11SuppRates;
        tDot11fIEExtSuppRates *pDot11ExtSuppRates;
-       tDot11fIEHTCaps *pDot11IEHTCaps;
        int numBasicRates = 0;
        int maxNumRates = 0;
-
-       pDot11IEHTCaps = NULL;
 
        status = dot11fUnpackBeaconIEs ((tpAniSirGlobal)
            hHal, (tANI_U8 *) descriptor->ieFields, ie_length,  &dot11BeaconIEs);
@@ -921,7 +916,7 @@ int __iw_get_scan(struct net_device *dev,
    eHalStatus status = eHAL_STATUS_SUCCESS;
    hdd_scan_info_t scanInfo;
    tScanResultHandle pResult;
-   int i = 0, ret = 0;
+   int i __maybe_unused = 0, ret = 0;
 
    ENTER();
    VOS_TRACE(VOS_MODULE_ID_HDD, VOS_TRACE_LEVEL_INFO, "%s: enter buffer length %d!!!",

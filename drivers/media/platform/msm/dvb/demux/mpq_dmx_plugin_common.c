@@ -1364,7 +1364,6 @@ static int mpq_dmx_init_external_buffers(
 {
 	struct ion_handle *temp_handle = NULL;
 	void *payload_buffer = NULL;
-	int actual_buffer_size = 0;
 	int ret = 0;
 	int i;
 
@@ -1374,7 +1373,6 @@ static int mpq_dmx_init_external_buffers(
 	 */
 	MPQ_DVB_DBG_PRINT("%s: External decoder buffer allocation\n", __func__);
 
-	actual_buffer_size = dec_buffs->buffers_size;
 	if (!dec_buffs->is_linear) {
 		MPQ_DVB_DBG_PRINT("%s: Ex. Ring-buffer\n", __func__);
 		feed_data->buffer_desc.decoder_buffers_num = 1;
@@ -1669,7 +1667,6 @@ static int mpq_dmx_init_audio_external_buffers(
 {
 	struct ion_handle *temp_handle = NULL;
 	void *payload_buffer = NULL;
-	int actual_buffer_size = 0;
 	int ret = 0;
 	int i;
 
@@ -1680,7 +1677,6 @@ static int mpq_dmx_init_audio_external_buffers(
 	MPQ_DVB_DBG_PRINT("%s: External audio decoder buffer allocation\n",
 				__func__);
 
-	actual_buffer_size = dec_buffs->buffers_size;
 	if (!dec_buffs->is_linear) {
 		MPQ_DVB_DBG_PRINT("%s: Ex. Ring-buffer\n", __func__);
 		feed_data->buffer_desc.decoder_buffers_num = 1;
@@ -6393,7 +6389,6 @@ static int mpq_sdmx_process_buffer(struct mpq_demux *mpq_demux,
 	u8 flags = 0;
 	u32 errors;
 	u32 status;
-	u32 prev_read_offset;
 	u32 prev_fill_count;
 	enum sdmx_status sdmx_res;
 	int i;
@@ -6455,7 +6450,6 @@ static int mpq_sdmx_process_buffer(struct mpq_demux *mpq_demux,
 
 	process_start_time = ktime_get();
 
-	prev_read_offset = read_offset;
 	prev_fill_count = fill_count;
 	sdmx_res = sdmx_process(mpq_demux->sdmx_session_handle, flags, input,
 		&fill_count, &read_offset, &errors, &status,

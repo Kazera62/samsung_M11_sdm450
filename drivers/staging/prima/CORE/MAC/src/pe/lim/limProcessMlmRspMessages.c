@@ -2457,7 +2457,6 @@ void limProcessBtAmpApMlmDelStaRsp( tpAniSirGlobal pMac, tpSirMsgQ limMsgQ,tpPES
 
 void limProcessStaMlmDelStaRsp( tpAniSirGlobal pMac, tpSirMsgQ limMsgQ,tpPESession psessionEntry)
 {
-    tSirResultCodes   statusCode    = eSIR_SME_SUCCESS;
     tpDeleteStaParams pDelStaParams = (tpDeleteStaParams) limMsgQ->bodyptr;
     tpDphHashNode     pStaDs        = NULL;
 
@@ -2490,7 +2489,6 @@ void limProcessStaMlmDelStaRsp( tpAniSirGlobal pMac, tpSirMsgQ limMsgQ,tpPESessi
         //TODO: any response to be sent out here ?
         limLog( pMac, LOGE, FL( "DPH Entry for STA %X missing."),
                 pDelStaParams->assocId);
-        statusCode = eSIR_SME_REFUSED;
         goto end;
     }
 
@@ -2499,7 +2497,6 @@ void limProcessStaMlmDelStaRsp( tpAniSirGlobal pMac, tpSirMsgQ limMsgQ,tpPESessi
         //TODO: any response to be sent out here ?
         limLog( pMac, LOGE, FL( "Received unexpected WDA_DELETE_STA_RSP in state %s" ),
                 limMlmStateStr(psessionEntry->limMlmState));
-        statusCode = eSIR_SME_REFUSED;
         goto end;
     }
 
@@ -2514,7 +2511,7 @@ void limProcessStaMlmDelStaRsp( tpAniSirGlobal pMac, tpSirMsgQ limMsgQ,tpPESessi
     }
 
     // Proceed to do DelBSS even if DelSta resulted in failure
-    statusCode = (tSirResultCodes) limDelBss(pMac, pStaDs, 0,psessionEntry);
+    limDelBss(pMac, pStaDs, 0,psessionEntry);
     return;
 
 end:

@@ -1342,7 +1342,6 @@ static int wlan_logging_proc_sock_rx_msg(struct sk_buff *skb)
 {
 	tAniNlHdr *wnl;
 	int radio;
-	int type;
 	int ret, len;
 	unsigned long flags;
 
@@ -1354,7 +1353,6 @@ static int wlan_logging_proc_sock_rx_msg(struct sk_buff *skb)
 
 	wnl = (tAniNlHdr *) skb->data;
 	radio = wnl->radio;
-	type = wnl->nlh.nlmsg_type;
 
 	if (radio < 0 || radio > ANI_MAX_RADIOS) {
 		pr_err("%s: invalid radio id [%d]\n",

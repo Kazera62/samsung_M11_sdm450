@@ -142,7 +142,6 @@ static int fastrpc_pdr_notifier_cb(struct notifier_block *nb,
 					unsigned long code,
 					void *data);
 static struct dentry *debugfs_root;
-static struct dentry *debugfs_global_file;
 
 static inline uint64_t buf_page_start(uint64_t buf)
 {
@@ -4049,7 +4048,7 @@ static int fastrpc_cb_probe(struct device *dev)
 	sess->smmu.dev = dev;
 	sess->smmu.enabled = 1;
 	chan->sesscount++;
-	debugfs_global_file = debugfs_create_file("global", 0644, debugfs_root,
+	debugfs_create_file("global", 0644, debugfs_root,
 							NULL, &debugfs_fops);
 bail:
 	return err;

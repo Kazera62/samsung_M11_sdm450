@@ -647,7 +647,6 @@ tANI_BOOLEAN smeProcessScanQueue(tpAniSirGlobal pMac)
 {
     tListElem *pEntry;
     tSmeCmd *pCommand;
-    tListElem *pSmeEntry;
     tSmeCmd *pSmeCommand;
     tANI_BOOLEAN status = eANI_BOOLEAN_TRUE;
 
@@ -679,7 +678,7 @@ tANI_BOOLEAN smeProcessScanQueue(tpAniSirGlobal pMac)
                 if ((!csrLLIsListEmpty(&pMac->sme.smeCmdActiveList,
                                        LL_ACCESS_LOCK )))
                 {
-                    pSmeEntry = csrLLPeekHead(&pMac->sme.smeCmdActiveList,
+                    csrLLPeekHead(&pMac->sme.smeCmdActiveList,
                                               LL_ACCESS_LOCK);
                     if (pEntry)
                     {

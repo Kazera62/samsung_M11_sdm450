@@ -703,12 +703,11 @@ static int __init ff_ctl_driver_init(void)
 
 static void __exit ff_ctl_driver_exit(void)
 {
-    int err = 0;
     FF_LOGV("'%s' enter.", __func__);
 
     /* Release the HW resources if needs. */
     if (g_context->b_driver_inited) {
-        err = ff_ctl_free_driver();
+        ff_ctl_free_driver();
         g_context->b_driver_inited = false;
     }
 

@@ -735,10 +735,9 @@ static int __msm_wakeup_all_cmdack_session_stream(void *d1, void *d2)
 
 static int __msm_close_wakeup_all_cmdack_session(void *d1, void *d2)
 {
-	struct msm_stream  *stream = NULL;
 	struct msm_session *session = d1;
 
-	stream = msm_queue_find(&session->stream_q, struct msm_stream,
+	msm_queue_find(&session->stream_q, struct msm_stream,
 		list, __msm_wakeup_all_cmdack_session_stream, d1);
 	return 0;
 }
@@ -1263,7 +1262,6 @@ static void msm_sd_notify(struct v4l2_subdev *sd,
 	unsigned int notification, void *arg)
 {
 	int rc = 0;
-	struct v4l2_subdev *subdev = NULL;
 
 	if (WARN_ON(!sd))
 		return;
@@ -1287,7 +1285,7 @@ static void msm_sd_notify(struct v4l2_subdev *sd,
 	case MSM_SD_NOTIFY_PUT_SD: {
 		struct msm_sd_req_sd *put_sd = arg;
 
-		subdev = msm_sd_find(put_sd->name);
+		msm_sd_find(put_sd->name);
 	}
 		break;
 

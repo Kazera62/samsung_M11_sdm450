@@ -1207,8 +1207,6 @@ static wpt_status dxeChannelInitProgram
 {
    wpt_status                status = eWLAN_PAL_STATUS_SUCCESS;
    wpt_uint32                idx;
-   WLANDXE_DescType         *currentDesc = NULL;
-   WLANDXE_DescCtrlBlkType  *currentCtrlBlk = NULL;
 
    HDXE_MSG(eWLAN_MODULE_DAL_DATA, eWLAN_PAL_TRACE_LEVEL_INFO_LOW,
             "%s Enter", __func__);
@@ -1259,11 +1257,8 @@ static wpt_status dxeChannelInitProgram
            (WDTS_CHANNEL_RX_LOG == channelEntry->channelType))
    {
       /* Initialize Descriptor control Word First */
-      currentCtrlBlk = channelEntry->headCtrlBlk;
       for(idx = 0; idx < channelEntry->channelConfig.nDescs; idx++)
       {
-         currentDesc = currentCtrlBlk->linkedDesc;
-         currentCtrlBlk = currentCtrlBlk->nextCtrlBlk;         
       }
 
       /* RX DMA channel, DMA source address is work Q */
@@ -1476,8 +1471,6 @@ static wpt_status dxeChannelClose
    wpt_uint32                idx;
    WLANDXE_DescCtrlBlkType  *currentCtrlBlk    = NULL;
    WLANDXE_DescCtrlBlkType  *nextCtrlBlk       = NULL;
-   WLANDXE_DescType         *currentDescriptor = NULL;
-   WLANDXE_DescType         *nextDescriptor    = NULL;
 
    HDXE_MSG(eWLAN_MODULE_DAL_DATA, eWLAN_PAL_TRACE_LEVEL_INFO_LOW,
             "%s Enter", __func__);
@@ -1493,18 +1486,15 @@ static wpt_status dxeChannelClose
    currentCtrlBlk    = channelEntry->headCtrlBlk;
    if(NULL != currentCtrlBlk)
    {
-      currentDescriptor = currentCtrlBlk->linkedDesc;
       for(idx = 0; idx < channelEntry->numDesc; idx++)
       {
           if (idx + 1 != channelEntry->numDesc)
           {
               nextCtrlBlk    = currentCtrlBlk->nextCtrlBlk;
-              nextDescriptor = nextCtrlBlk->linkedDesc;
           }
           else
           {
               nextCtrlBlk = NULL;
-              nextDescriptor = NULL;
           }
           if((WDTS_CHANNEL_RX_LOW_PRI  == channelEntry->channelType) ||
              (WDTS_CHANNEL_RX_HIGH_PRI == channelEntry->channelType) ||
@@ -1534,7 +1524,6 @@ static wpt_status dxeChannelClose
          wpalMemoryFree(currentCtrlBlk);
 
          currentCtrlBlk    = nextCtrlBlk;
-         currentDescriptor = nextDescriptor;
          if(NULL == currentCtrlBlk)
          {
             /* Already reach last of the control block
@@ -4252,7 +4241,6 @@ void dxeTXCompleteProcessing
    WLANDXE_CtrlBlkType *dxeCtxt
 )
 {
-   wpt_status                status     = eWLAN_PAL_STATUS_SUCCESS;
    WLANDXE_ChannelCBType    *channelCb  = NULL;
 
    HDXE_MSG(eWLAN_MODULE_DAL_DATA, eWLAN_PAL_TRACE_LEVEL_INFO_LOW,
@@ -4262,13 +4250,13 @@ void dxeTXCompleteProcessing
    channelCb = &dxeCtxt->dxeChannel[WDTS_CHANNEL_TX_HIGH_PRI];
 
    /* Handle TX complete for high priority channel */
-   status = dxeTXCompFrame(dxeCtxt, channelCb);
+   dxeTXCompFrame(dxeCtxt, channelCb);
 
    /* Test Low Priority Channel interrupt is enabled or not */
    channelCb = &dxeCtxt->dxeChannel[WDTS_CHANNEL_TX_LOW_PRI];
 
    /* Handle TX complete for low priority channel */
-   status = dxeTXCompFrame(dxeCtxt, channelCb);
+   dxeTXCompFrame(dxeCtxt, channelCb);
   
    if((eWLAN_PAL_FALSE == dxeCtxt->txIntEnable) &&
       ((dxeCtxt->txCompletedFrames > 0) ||

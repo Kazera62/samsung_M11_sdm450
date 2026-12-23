@@ -2393,7 +2393,7 @@ static void qpnp_vadc_unlock(struct qpnp_vadc_chip *vadc)
 int32_t qpnp_vadc_iadc_sync_request(struct qpnp_vadc_chip *vadc,
 				enum qpnp_vadc_channels channel)
 {
-	int rc = 0, dt_index = 0, calib_type = 0;
+	int rc = 0, dt_index = 0;
 
 	if (qpnp_vadc_is_valid(vadc))
 		return -EPROBE_DEFER;
@@ -2413,7 +2413,6 @@ int32_t qpnp_vadc_iadc_sync_request(struct qpnp_vadc_chip *vadc,
 		goto fail;
 	}
 
-	calib_type = vadc->adc->adc_channels[dt_index].calib_type;
 	if (!vadc->vadc_init_calib) {
 		rc = qpnp_vadc_version_check(vadc);
 		if (rc)
@@ -2707,10 +2706,9 @@ static int32_t qpnp_vadc_init_hwmon(struct qpnp_vadc_chip *vadc,
 {
 	struct device_node *child;
 	struct device_node *node = pdev->dev.of_node;
-	int rc = 0, i = 0, channel;
+	int rc = 0, i = 0;
 
 	for_each_child_of_node(node, child) {
-		channel = vadc->adc->adc_channels[i].channel_num;
 		qpnp_adc_attr.index = vadc->adc->adc_channels[i].channel_num;
 		qpnp_adc_attr.dev_attr.attr.name =
 						vadc->adc->adc_channels[i].name;

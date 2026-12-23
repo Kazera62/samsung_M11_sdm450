@@ -230,11 +230,9 @@ eHalStatus csr_neighbor_roam_issue_preauth_reassoc(tpAniSirGlobal mac)
  */
 void csr_stop_preauth_reassoc_mbb_timer(tpAniSirGlobal mac)
 {
-    VOS_STATUS vos_status = VOS_STATUS_SUCCESS;
 
     if (mac->roam.neighborRoamInfo.is_pre_auth_reassoc_mbb_timer_started) {
-        vos_status =
-            vos_timer_stop(&mac->ft.ftSmeContext.pre_auth_reassoc_mbb_timer);
+        vos_timer_stop(&mac->ft.ftSmeContext.pre_auth_reassoc_mbb_timer);
         mac->roam.neighborRoamInfo.is_pre_auth_reassoc_mbb_timer_started =
                                                                        false;
     }

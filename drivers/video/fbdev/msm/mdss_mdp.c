@@ -2114,7 +2114,6 @@ static void mdss_hw_rev_init(struct mdss_data_type *mdata)
  */
 void mdss_hw_init(struct mdss_data_type *mdata)
 {
-	struct mdss_mdp_pipe *vig;
 
 	mdss_hw_rev_init(mdata);
 
@@ -2131,8 +2130,6 @@ void mdss_hw_init(struct mdss_data_type *mdata)
 			hws++;
 		}
 	}
-
-	vig = mdata->vig_pipes;
 
 	mdata->nmax_concurrent_ad_hw =
 		(mdata->mdp_rev < MDSS_MDP_HW_REV_103) ? 1 : 2;
@@ -2400,15 +2397,11 @@ static int mdss_mdp_parse_dt_pan_intf(struct platform_device *pdev)
 static int mdss_mdp_get_cmdline_config(struct platform_device *pdev)
 {
 	int rc, len = 0;
-	int *intf_type;
-	char *panel_name;
 	struct mdss_panel_cfg *pan_cfg;
 	struct mdss_data_type *mdata = platform_get_drvdata(pdev);
 
 	mdata->pan_cfg.arg_cfg[MDSS_MAX_PANEL_LEN] = 0;
 	pan_cfg = &mdata->pan_cfg;
-	panel_name = &pan_cfg->arg_cfg[0];
-	intf_type = &pan_cfg->pan_intf;
 
 	/* reads from dt by default */
 	pan_cfg->lk_cfg = true;

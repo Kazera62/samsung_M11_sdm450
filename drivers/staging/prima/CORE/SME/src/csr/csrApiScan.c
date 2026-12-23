@@ -1932,7 +1932,6 @@ eHalStatus csrScanHandleCapChangeScanComplete(tpAniSirGlobal pMac, tANI_U32 sess
     eHalStatus status = eHAL_STATUS_FAILURE;
     tScanResultHandle hBSSList = NULL;
     tCsrScanResultFilter *pScanFilter = NULL;
-    tANI_U32 roamId = 0;
     tCsrRoamProfile *pProfile = NULL;
     tCsrRoamSession *pSession = CSR_GET_SESSION( pMac, sessionId );
 
@@ -1968,7 +1967,6 @@ eHalStatus csrScanHandleCapChangeScanComplete(tpAniSirGlobal pMac, tANI_U32 sess
                 break;
             status = csrRoamPrepareFilterFromProfile(pMac, pProfile, pScanFilter);
         }//We have a profile
-        roamId = GET_NEXT_ROAM_ID(&pMac->roam);
         if(HAL_STATUS_SUCCESS(status))
         {
             status = csrScanGetResult(pMac, pScanFilter, &hBSSList);
@@ -3266,13 +3264,12 @@ eHalStatus csrScanningStateMsgProcessor( tpAniSirGlobal pMac, void *pMsgBuf )
                 tSirSmeAssocIndToUpperLayerCnf *pUpperLayerAssocCnf;
                 tCsrRoamInfo *pRoamInfo = NULL;
                 tANI_U32 sessionId;
-                eHalStatus status;
 
                 smsLog( pMac, LOG1,
                         FL("Scanning : ASSOCIATION confirmation can be given to upper layer "));
                 pRoamInfo = &roamInfo;
                 pUpperLayerAssocCnf = (tSirSmeAssocIndToUpperLayerCnf *)pMsgBuf;
-                status = csrRoamGetSessionIdFromBSSID( pMac,
+                csrRoamGetSessionIdFromBSSID( pMac,
                                       (tCsrBssid *)pUpperLayerAssocCnf->bssId,
                                       &sessionId );
                 pSession = CSR_GET_SESSION(pMac, sessionId);
@@ -3309,7 +3306,7 @@ eHalStatus csrScanningStateMsgProcessor( tpAniSirGlobal pMac, void *pMsgBuf )
                     pMac->roam.roamSession[sessionId].connectState =
                                         eCSR_ASSOC_STATE_TYPE_INFRA_CONNECTED;
                     pRoamInfo->fReassocReq = pUpperLayerAssocCnf->reassocReq;
-                    status = csrRoamCallCallback(pMac, sessionId, pRoamInfo,
+                    csrRoamCallCallback(pMac, sessionId, pRoamInfo,
                                        0, eCSR_ROAM_INFRA_IND,
                                        eCSR_ROAM_RESULT_INFRA_ASSOCIATION_CNF);
                 }
@@ -3318,7 +3315,7 @@ eHalStatus csrScanningStateMsgProcessor( tpAniSirGlobal pMac, void *pMsgBuf )
                     vos_sleep( 100 );
                     pMac->roam.roamSession[sessionId].connectState =
                                     eCSR_ASSOC_STATE_TYPE_WDS_CONNECTED;//Sta
-                    status = csrRoamCallCallback(pMac, sessionId, pRoamInfo, 0,
+                    csrRoamCallCallback(pMac, sessionId, pRoamInfo, 0,
                                     eCSR_ROAM_WDS_IND,
                                     eCSR_ROAM_RESULT_WDS_ASSOCIATION_IND);//Sta
                 }
@@ -3837,13 +3834,11 @@ static void csrMoveTempScanResultsToMainList( tpAniSirGlobal pMac, tANI_U8 reaso
     if (csrIs11dSupported(pMac))
     {
         tANI_U32 i;
-        tCsrRoamSession *pSession;
 
         for (i = 0; i < CSR_ROAM_SESSION_MAX; i++ )
         {
             if (CSR_IS_SESSION_VALID( pMac, i ) )
             {
-                pSession = CSR_GET_SESSION( pMac, i );
                 if (csrIsConnStateConnected(pMac, i))
                 {
                     smsLog(pMac, LOGW, FL("No need for updating CC in"
@@ -3952,7 +3947,6 @@ static tCsrScanResult *csrScanSaveBssDescription( tpAniSirGlobal pMac, tSirBssDe
     tCsrScanResult *pCsrBssDescription = NULL;
     tANI_U32 cbBSSDesc;
     tANI_U32 cbAllocated;
-    tListElem *pEntry;
 
     // figure out how big the BSS description is (the BSSDesc->length does NOT
     // include the size of the length field itself).
@@ -3970,7 +3964,7 @@ static tCsrScanResult *csrScanSaveBssDescription( tpAniSirGlobal pMac, tSirBssDe
         VOS_ASSERT( pCsrBssDescription->Result.pvIes == NULL );
 #endif
         csrScanAddResult(pMac, pCsrBssDescription, pIes);
-        pEntry = csrLLPeekHead( &pMac->scan.scanResultList, LL_ACCESS_LOCK );
+        csrLLPeekHead( &pMac->scan.scanResultList, LL_ACCESS_LOCK );
     }
 
     return( pCsrBssDescription );
@@ -5918,7 +5912,6 @@ eHalStatus csrScanSmeScanResponse( tpAniSirGlobal pMac, void *pMsgBuf )
     tSirSmeScanRsp *pScanRsp;
     tSmeGetScanChnRsp *pScanChnInfo;
     tANI_BOOLEAN fRemoveCommand = eANI_BOOLEAN_TRUE;
-    eCsrScanReason reason = eCsrScanOther;
 
     if (pMac->fScanOffload)
         pEntry = csrLLPeekHead(&pMac->sme.smeScanCmdActiveList,
@@ -5934,7 +5927,6 @@ eHalStatus csrScanSmeScanResponse( tpAniSirGlobal pMac, void *pMsgBuf )
             /* Purge the scan results based on Aging */
             if (pEntry && pMac->scan.scanResultCfgAgingTime)
                 csrPurgeScanResultByAge(pMac);
-            reason = pCommand->u.scanCmd.reason;
             switch(pCommand->u.scanCmd.reason)
             {
             case eCsrScanAbortBgScan:
@@ -9172,7 +9164,6 @@ eHalStatus csrScanSavePreferredNetworkFound(tpAniSirGlobal pMac,
    tpSirProbeRespBeacon pParsedFrame;
    tCsrScanResult *pScanResult = NULL;
    tSirBssDescription *pBssDescr = NULL;
-   tANI_BOOLEAN fDupBss;
    tDot11fBeaconIEs *pIesLocal = NULL;
    tAniSSID tmpSsid;
    v_TIME_t timer=0;
@@ -9181,7 +9172,6 @@ eHalStatus csrScanSavePreferredNetworkFound(tpAniSirGlobal pMac,
    v_U32_t indx;
    u8 channelsAllowed[WNI_CFG_VALID_CHANNEL_LIST_LEN];
    v_U32_t numChannelsAllowed = WNI_CFG_VALID_CHANNEL_LIST_LEN;
-   tListElem *pEntry;
 
 
    pParsedFrame =
@@ -9395,7 +9385,7 @@ eHalStatus csrScanSavePreferredNetworkFound(tpAniSirGlobal pMac,
       return eHAL_STATUS_RESOURCES;
    }
 
-   fDupBss = csrRemoveDupBssDescription( pMac,
+   csrRemoveDupBssDescription( pMac,
            &pScanResult->Result.BssDescriptor, pIesLocal, &tmpSsid, &timer, FALSE);
    //Check whether we have reach out limit
    if ( CSR_SCAN_IS_OVER_BSS_LIMIT(pMac) )
@@ -9419,7 +9409,7 @@ eHalStatus csrScanSavePreferredNetworkFound(tpAniSirGlobal pMac,
     }
    //Add to scan cache
    csrScanAddResult(pMac, pScanResult, pIesLocal);
-   pEntry = csrLLPeekHead( &pMac->scan.scanResultList, LL_ACCESS_LOCK );
+   csrLLPeekHead( &pMac->scan.scanResultList, LL_ACCESS_LOCK );
    if( (pScanResult->Result.pvIes == NULL) && pIesLocal )
    {
        vos_mem_free(pIesLocal);

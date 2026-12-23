@@ -1144,7 +1144,6 @@ int usb_bam_connect(enum usb_ctrl cur_bam, int idx, u32 *bam_pipe_idx,
 	struct usb_bam_pipe_connect *pipe_connect =
 				&ctx->usb_bam_connections[idx];
 	struct device *bam_dev = &ctx->usb_bam_pdev->dev;
-	enum usb_bam_mode cur_mode;
 
 	if (pipe_connect->enabled) {
 		pr_warn("%s: connection %d was already established\n",
@@ -1160,8 +1159,6 @@ int usb_bam_connect(enum usb_ctrl cur_bam, int idx, u32 *bam_pipe_idx,
 		log_event_err("idx is wrong %d\n", idx);
 		return -EINVAL;
 	}
-
-	cur_mode = pipe_connect->bam_mode;
 
 	log_event_dbg("%s: PM Runtime GET %d, count: %d\n",
 			__func__, idx, get_pm_runtime_counter(bam_dev));
@@ -3434,12 +3431,10 @@ int msm_do_bam_disable_enable(enum usb_ctrl bam)
 	struct usb_bam_sps_type usb_bam_sps = ctx->usb_bam_sps;
 	struct usb_bam_pipe_connect *pipe_connect;
 	int qdss_idx;
-	struct msm_usb_bam_data *usb_bam_data;
 
 	if (!ctx->usb_bam_pdev)
 		return 0;
 
-	usb_bam_data = ctx->usb_bam_data;
 	if (bam != CI_CTRL)
 		return 0;
 
@@ -3542,7 +3537,6 @@ EXPORT_SYMBOL(msm_do_bam_disable_enable);
 
 bool msm_usb_bam_enable(enum usb_ctrl bam, bool bam_enable)
 {
-	struct msm_usb_bam_data *usb_bam_data;
 	struct usb_bam_ctx_type *ctx = &msm_usb_bam[bam];
 	static bool bam_enabled;
 	int ret;
@@ -3550,7 +3544,6 @@ bool msm_usb_bam_enable(enum usb_ctrl bam, bool bam_enable)
 	if (!ctx->usb_bam_pdev)
 		return 0;
 
-	usb_bam_data = ctx->usb_bam_data;
 	if (bam != CI_CTRL)
 		return 0;
 

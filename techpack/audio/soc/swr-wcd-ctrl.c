@@ -218,9 +218,6 @@ static void swrm_copy_data_port_config(struct swr_master *master,
 				       u8 inactive_bank);
 static struct swr_mstr_ctrl *dbgswrm;
 static struct dentry *debugfs_swrm_dent;
-static struct dentry *debugfs_peek;
-static struct dentry *debugfs_poke;
-static struct dentry *debugfs_reg_dump;
 static unsigned int read_data;
 
 
@@ -1533,15 +1530,15 @@ static int swrm_probe(struct platform_device *pdev)
 	dbgswrm = swrm;
 	debugfs_swrm_dent = debugfs_create_dir(dev_name(&pdev->dev), 0);
 	if (!IS_ERR(debugfs_swrm_dent)) {
-		debugfs_peek = debugfs_create_file("swrm_peek",
+		debugfs_create_file("swrm_peek",
 				S_IFREG | 0444, debugfs_swrm_dent,
 				(void *) "swrm_peek", &swrm_debug_ops);
 
-		debugfs_poke = debugfs_create_file("swrm_poke",
+		debugfs_create_file("swrm_poke",
 				S_IFREG | 0444, debugfs_swrm_dent,
 				(void *) "swrm_poke", &swrm_debug_ops);
 
-		debugfs_reg_dump = debugfs_create_file("swrm_reg_dump",
+		debugfs_create_file("swrm_reg_dump",
 				   S_IFREG | 0444, debugfs_swrm_dent,
 				   (void *) "swrm_reg_dump",
 				   &swrm_debug_ops);

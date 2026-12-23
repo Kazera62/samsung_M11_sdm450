@@ -1088,12 +1088,10 @@ int snd_pcm_start(struct snd_pcm_substream *substream)
 static int snd_compressed_ioctl(struct snd_pcm_substream *substream,
 				 unsigned int cmd, void __user *arg)
 {
-	struct snd_pcm_runtime *runtime;
 	int err = 0;
 
 	if (PCM_RUNTIME_CHECK(substream))
 		return -ENXIO;
-	runtime = substream->runtime;
 	pr_debug("%s called with cmd = %d\n", __func__, cmd);
 	err = substream->ops->ioctl(substream, cmd, arg);
 	return err;
@@ -1102,12 +1100,10 @@ static int snd_compressed_ioctl(struct snd_pcm_substream *substream,
 static int snd_user_ioctl(struct snd_pcm_substream *substream,
 			  unsigned int cmd, void __user *arg)
 {
-	struct snd_pcm_runtime *runtime;
 	int err = 0;
 
 	if (PCM_RUNTIME_CHECK(substream))
 		return -ENXIO;
-	runtime = substream->runtime;
 	err = substream->ops->ioctl(substream, cmd, arg);
 	return err;
 }

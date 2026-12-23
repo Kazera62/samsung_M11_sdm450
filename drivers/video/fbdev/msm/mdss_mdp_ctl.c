@@ -2029,14 +2029,12 @@ static u64 mdss_mdp_ctl_calc_client_vote(struct mdss_data_type *mdata,
 	u64 bw_sum_of_intfs = 0;
 	int i;
 	struct mdss_mdp_ctl *ctl;
-	struct mdss_mdp_mixer *mixer;
 	struct mdss_mdp_perf_params perf_temp;
 
 	bitmap_zero(perf_temp.bw_vote_mode, MDSS_MDP_BW_MODE_MAX);
 
 	for (i = 0; i < mdata->nctl; i++) {
 		ctl = mdata->ctl_off + i;
-		mixer = ctl->mixer_left;
 		if (mdss_mdp_ctl_is_power_on(ctl) &&
 		    /* RealTime clients */
 		    ((!nrt_client && ctl->mixer_left &&

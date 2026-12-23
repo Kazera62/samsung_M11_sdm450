@@ -519,10 +519,9 @@ static int msm_csid_irq_routine(struct v4l2_subdev *sd, u32 status,
 	bool *handled)
 {
 	struct csid_device *csid_dev = v4l2_get_subdevdata(sd);
-	irqreturn_t ret;
 
 	CDBG("%s E\n", __func__);
-	ret = msm_csid_irq(csid_dev->irq->start, csid_dev);
+	msm_csid_irq(csid_dev->irq->start, csid_dev);
 	*handled = TRUE;
 	return 0;
 }

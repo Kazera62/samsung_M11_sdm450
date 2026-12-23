@@ -466,7 +466,7 @@ static ssize_t himax_layout_write(char *buf, size_t len)
 {
 	struct himax_ts_data *ts = private_ts;
 	char buf_tmp[5] = {0};
-	int i = 0, j = 0, k = 0, ret;
+	int i = 0, j = 0, k = 0;
 	unsigned long value;
 	int layout[4] = {0};
 
@@ -489,7 +489,8 @@ static ssize_t himax_layout_write(char *buf, size_t len)
 			j = i + 1;
 
 			if (k < 4) {
-				ret = kstrtoul(buf_tmp, 10, &value);
+				if (kstrtoul(buf_tmp, 10, &value))
+					pr_warn("Invalid layout value\n");
 				layout[k++] = value;
 			}
 		}
@@ -1570,12 +1571,8 @@ static int himax_diag_print(struct seq_file *s, void *v)
 	int x_num = ic_data->HX_RX_NUM;
 	int y_num = ic_data->HX_TX_NUM;
 	size_t ret = 0;
-	uint16_t mutual_num, self_num, width;
 
-	mutual_num	= x_num * y_num;
-	self_num	= x_num + y_num;
 	/* don't add KEY_COUNT */
-	width		= x_num;
 	seq_printf(s, "ChannelStart: %4d, %4d\n\n", x_num, y_num);
 
 	/*	start to show out the raw data in adb shell */

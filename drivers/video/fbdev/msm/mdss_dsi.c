@@ -1599,7 +1599,6 @@ static int mdss_dsi_update_panel_config(struct mdss_dsi_ctrl_pdata *ctrl_pdata,
 int mdss_dsi_on(struct mdss_panel_data *pdata)
 {
 	int ret = 0;
-	struct mdss_panel_info *pinfo;
 	struct mipi_panel_info *mipi;
 	struct mdss_dsi_ctrl_pdata *ctrl_pdata = NULL;
 	int cur_power_state;
@@ -1619,7 +1618,6 @@ int mdss_dsi_on(struct mdss_panel_data *pdata)
 	pr_debug("%s+: ctrl=%pK ndx=%d cur_power_state=%d\n", __func__,
 		ctrl_pdata, ctrl_pdata->ndx, cur_power_state);
 
-	pinfo = &pdata->panel_info;
 	mipi = &pdata->panel_info.mipi;
 
 	if (mdss_dsi_is_panel_on_interactive(pdata)) {
@@ -2032,7 +2030,6 @@ static irqreturn_t test_hw_vsync_handler(int irq, void *data)
 int mdss_dsi_cont_splash_on(struct mdss_panel_data *pdata)
 {
 	int ret = 0;
-	struct mipi_panel_info *mipi;
 	struct mdss_dsi_ctrl_pdata *ctrl_pdata = NULL;
 
 	pr_info("%s:%d DSI on for continuous splash.\n", __func__, __LINE__);
@@ -2041,8 +2038,6 @@ int mdss_dsi_cont_splash_on(struct mdss_panel_data *pdata)
 		pr_err("%s: Invalid input data\n", __func__);
 		return -EINVAL;
 	}
-
-	mipi = &pdata->panel_info.mipi;
 
 	ctrl_pdata = container_of(pdata, struct mdss_dsi_ctrl_pdata,
 				panel_data);
@@ -4081,7 +4076,6 @@ static int mdss_dsi_remove(struct platform_device *pdev)
 
 static int mdss_dsi_ctrl_remove(struct platform_device *pdev)
 {
-	struct msm_fb_data_type *mfd;
 	struct mdss_dsi_ctrl_pdata *ctrl_pdata = platform_get_drvdata(pdev);
 
 	if (!ctrl_pdata) {
@@ -4098,7 +4092,6 @@ static int mdss_dsi_ctrl_remove(struct platform_device *pdev)
 				__func__, __mdss_dsi_pm_name(DSI_PANEL_PM));
 	mdss_dsi_put_dt_vreg_data(&pdev->dev, &ctrl_pdata->panel_power_data);
 
-	mfd = platform_get_drvdata(pdev);
 	msm_mdss_iounmap(&ctrl_pdata->mmss_misc_io);
 	msm_mdss_iounmap(&ctrl_pdata->phy_io);
 	msm_mdss_iounmap(&ctrl_pdata->ctrl_io);

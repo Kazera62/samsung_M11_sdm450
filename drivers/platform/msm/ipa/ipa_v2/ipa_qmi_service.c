@@ -106,12 +106,10 @@ static struct msg_desc ipa_config_resp_desc = {
 
 static int handle_indication_req(void *req_h, void *req)
 {
-	struct ipa_indication_reg_req_msg_v01 *indication_req;
 	struct ipa_indication_reg_resp_msg_v01 resp;
 	struct ipa_master_driver_init_complt_ind_msg_v01 ind;
 	int rc;
 
-	indication_req = (struct ipa_indication_reg_req_msg_v01 *)req;
 	IPAWANDBG("Received INDICATION Request\n");
 
 	memset(&resp, 0, sizeof(struct ipa_indication_reg_resp_msg_v01));
@@ -356,7 +354,6 @@ static void ipa_q6_clnt_svc_exit(struct work_struct *work);
 static DECLARE_DELAYED_WORK(work_svc_exit, ipa_q6_clnt_svc_exit);
 /* Test client port for IPC Router */
 static struct qmi_handle *ipa_q6_clnt;
-static int ipa_q6_clnt_reset;
 
 static int ipa_check_qmi_response(int rc,
 				  int req_id,
@@ -861,7 +858,6 @@ static void ipa_q6_clnt_svc_arrive(struct work_struct *work)
 	if (rc < 0)
 		IPAWANERR("Unable to register for indications\n");
 
-	ipa_q6_clnt_reset = 0;
 	IPAWANDBG("Q6 QMI service available now\n");
 	/* Initialize modem IPA-driver */
 	IPAWANDBG("send qmi_init_modem_send_sync_msg to modem\n");
@@ -914,7 +910,6 @@ static void ipa_q6_clnt_svc_exit(struct work_struct *work)
 
 	if (ipa_q6_clnt)
 		qmi_handle_destroy(ipa_q6_clnt);
-	ipa_q6_clnt_reset = 1;
 	ipa_q6_clnt = NULL;
 
 	mutex_unlock(&ipa_qmi_lock);

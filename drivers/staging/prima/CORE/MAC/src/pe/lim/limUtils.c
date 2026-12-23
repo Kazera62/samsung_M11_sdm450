@@ -5668,7 +5668,7 @@ limValidateDeltsReq(tpAniSirGlobal pMac, tpSirDeltsReq pDeltsReq, tSirMacAddr pe
 
     if ((psessionEntry->limSystemRole == eLIM_STA_ROLE)||(psessionEntry->limSystemRole == eLIM_BT_AMP_STA_ROLE))
     {
-        tANI_U32 val;
+        tANI_U32 val __maybe_unused;
 
         // station always talks to the AP
         pSta = dphGetHashEntry(pMac, DPH_STA_HASH_INDEX_PEER, &psessionEntry->dph.dphHashTable);
@@ -8691,7 +8691,6 @@ eHalStatus limAssocRspTxCompleteCnf(tpAniSirGlobal pMac, void *pData)
     tpSirTxBdStatus pTxBdStatus;
     tpDphHashNode pStaDs;
     tpPESession psessionEntry;
-    VOS_STATUS vosStatus;
     vos_list_node_t *pNode= NULL, *pNext = NULL;
     assoc_rsp_tx_context *tmp_tx_context = NULL;
 
@@ -8717,7 +8716,7 @@ eHalStatus limAssocRspTxCompleteCnf(tpAniSirGlobal pMac, void *pData)
         limLog(pMac, LOG1, FL("expecting txBdToken %u, got txBdToken %u"),
             tmp_tx_context->txBdToken, pTxBdStatus->txBdToken);
 
-        vosStatus = vos_list_peek_next (
+        vos_list_peek_next (
                 &pMac->assoc_rsp_completion_list,
                 pNode, &pNext );
         pNode = pNext;

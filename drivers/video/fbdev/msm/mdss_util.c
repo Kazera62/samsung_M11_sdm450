@@ -22,13 +22,10 @@ static DEFINE_SPINLOCK(mdss_lock);
 int mdss_register_irq(struct mdss_hw *hw)
 {
 	unsigned long irq_flags;
-	u32 ndx_bit;
 	bool err = false;
 
 	if (!hw || hw->hw_ndx >= MDSS_MAX_HW_BLK)
 		return -EINVAL;
-
-	ndx_bit = BIT(hw->hw_ndx);
 
 	spin_lock_irqsave(&mdss_lock, irq_flags);
 	if (!mdss_irq_handlers[hw->hw_ndx])

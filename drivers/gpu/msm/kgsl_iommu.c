@@ -2109,7 +2109,7 @@ static int kgsl_iommu_set_pt(struct kgsl_mmu *mmu, struct kgsl_pagetable *pt)
 {
 	struct kgsl_iommu *iommu = _IOMMU_PRIV(mmu);
 	struct kgsl_iommu_context *ctx = &iommu->ctx[KGSL_IOMMU_CONTEXT_USER];
-	uint64_t ttbr0, temp;
+	uint64_t ttbr0;
 	unsigned int contextidr;
 	unsigned long wait_for_flush;
 
@@ -2126,7 +2126,7 @@ static int kgsl_iommu_set_pt(struct kgsl_mmu *mmu, struct kgsl_pagetable *pt)
 
 	/* memory barrier before reading TTBR0 register */
 	mb();
-	temp = KGSL_IOMMU_GET_CTX_REG_Q(ctx, TTBR0);
+	KGSL_IOMMU_GET_CTX_REG_Q(ctx, TTBR0);
 
 	KGSL_IOMMU_SET_CTX_REG(ctx, TLBIALL, 1);
 	/* make sure the TBLI write completes before we wait */

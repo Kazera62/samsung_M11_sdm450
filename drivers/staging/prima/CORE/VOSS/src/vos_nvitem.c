@@ -833,7 +833,7 @@ VOS_STATUS vos_nv_parseV2bin(tANI_U8 *pnvEncodedBuf, tANI_U32 nvReadBufSize,
    void *targetPtr;
    void *sourcePtr;
 
-   v_U32_t structSize = 0;
+   v_U32_t structSize __maybe_unused = 0;
 
    nv2Table = (sHalNvV2 *)pnvEncodedBuf;
    /* NV Field Default Copy */

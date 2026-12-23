@@ -3576,7 +3576,6 @@ static ssize_t cyttsp5_run_and_get_selftest_result_noprint(struct device *dev,
 	u8 cmd_status = 0;
 	u8 summary_result = 0;
 	u16 act_length = 0;
-	int length = 0;
 
 	mutex_lock(&dad->sysfs_lock);
 
@@ -3608,8 +3607,6 @@ static ssize_t cyttsp5_run_and_get_selftest_result_noprint(struct device *dev,
 	dad->ic_buf[0] = cmd_status;
 	dad->ic_buf[1] = summary_result;
 
-	length = 2;
-
 	/* Get data if command status is success */
 	if (cmd_status != CY_CMD_STATUS_SUCCESS)
 		goto status_success;
@@ -3631,8 +3628,6 @@ static ssize_t cyttsp5_run_and_get_selftest_result_noprint(struct device *dev,
 	dad->ic_buf[3] = test_id;
 	dad->ic_buf[4] = LOW_BYTE(act_length);
 	dad->ic_buf[5] = HI_BYTE(act_length);
-
-	length = 6 + act_length;
 
 status_success:
 	status = STATUS_SUCCESS;
@@ -4387,7 +4382,6 @@ static ssize_t tthe_get_panel_data_debugfs_read(struct file *filp,
 	int elem_offset = 0;
 	int print_idx = 0;
 	int rc;
-	int rc1;
 	int i;
 
 	mutex_lock(&dad->debugfs_lock);
@@ -4476,7 +4470,7 @@ static ssize_t tthe_get_panel_data_debugfs_read(struct file *filp,
 	put_unaligned_le16(elem_offset, &dad->ic_buf[7]);
 
 release_exclusive:
-	rc1 = cmd->release_exclusive(dev);
+	cmd->release_exclusive(dev);
 put_runtime:
 	pm_runtime_put(dev);
 

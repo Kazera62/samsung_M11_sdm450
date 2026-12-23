@@ -3858,7 +3858,6 @@ static void mmc_blk_cmdq_err(struct mmc_queue *mq)
 	struct mmc_host *host = mq->card->host;
 	struct mmc_request *mrq = host->err_mrq;
 	struct mmc_cmdq_context_info *ctx_info = &host->cmdq_ctx;
-	struct request_queue *q;
 	int err, ret;
 	u32 status = 0;
 
@@ -3870,7 +3869,6 @@ static void mmc_blk_cmdq_err(struct mmc_queue *mq)
 		return;
 
 	down_write(&ctx_info->err_rwsem);
-	q = mrq->req->q;
 	err = mmc_cmdq_halt(host, true);
 	if (err) {
 		pr_err("halt: failed: %d\n", err);

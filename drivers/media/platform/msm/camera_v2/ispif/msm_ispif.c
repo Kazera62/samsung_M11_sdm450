@@ -505,10 +505,6 @@ static int msm_ispif_get_clk_info(struct ispif_device *ispif_dev,
 	struct clk **clks, **temp_clks;
 	struct msm_cam_clk_info *clk_info, *temp_clk_info;
 
-	struct device_node *of_node;
-
-	of_node = pdev->dev.of_node;
-
 	rc = msm_camera_get_clk_info(pdev, &clk_info,
 			&clks, &num_clks);
 
@@ -1201,7 +1197,6 @@ static int msm_ispif_restart_frame_boundary(struct ispif_device *ispif,
 	enum msm_ispif_intftype intftype;
 	enum msm_ispif_vfe_intf vfe_intf;
 	uint32_t vfe_mask = 0;
-	uint32_t intf_addr;
 
 	if (ispif->ispif_state != ISPIF_POWER_UP) {
 		pr_err("%s: ispif invalid state %d\n", __func__,
@@ -1284,19 +1279,14 @@ static int msm_ispif_restart_frame_boundary(struct ispif_device *ispif,
 
 		switch (params->entries[0].intftype) {
 		case PIX0:
-			intf_addr = ISPIF_VFE_m_PIX_INTF_n_STATUS(vfe_intf, 0);
 			break;
 		case RDI0:
-			intf_addr = ISPIF_VFE_m_RDI_INTF_n_STATUS(vfe_intf, 0);
 			break;
 		case PIX1:
-			intf_addr = ISPIF_VFE_m_PIX_INTF_n_STATUS(vfe_intf, 1);
 			break;
 		case RDI1:
-			intf_addr = ISPIF_VFE_m_RDI_INTF_n_STATUS(vfe_intf, 1);
 			break;
 		case RDI2:
-			intf_addr = ISPIF_VFE_m_RDI_INTF_n_STATUS(vfe_intf, 2);
 			break;
 		default:
 			pr_err("%s: invalid intftype=%d\n", __func__,

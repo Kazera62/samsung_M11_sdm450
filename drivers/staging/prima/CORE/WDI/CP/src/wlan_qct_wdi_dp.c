@@ -781,7 +781,6 @@ WDI_FillTxBd
                    {
                      //Found self Sta index.
                      WDI_StaStruct* pSTATable = (WDI_StaStruct*) pWDICtx->staTable;
-                     wpt_uint8                 bssIdx  = 0;
 
                      pBSSSes = NULL;
                      //Initialize WDI status to error.
@@ -792,7 +791,7 @@ WDI_FillTxBd
                      {
                        //Use BSSIdx to get the association sequence and use
                        //macBssId to get the peerMac Address(MacBSSID).
-                       bssIdx = WDI_FindAssocSessionByBSSIdx( pWDICtx,
+                       WDI_FindAssocSessionByBSSIdx( pWDICtx,
                            pSTATable[ucStaId].bssIdx,
                            &pBSSSes);
 

@@ -530,7 +530,6 @@ int kgsl_devfreq_target(struct device *dev, unsigned long *freq, u32 flags)
 {
 	struct kgsl_device *device = dev_get_drvdata(dev);
 	struct kgsl_pwrctrl *pwr;
-	struct kgsl_pwrlevel *pwr_level;
 	int level;
 	unsigned int i;
 	unsigned long cur_freq, rec_freq;
@@ -557,7 +556,6 @@ int kgsl_devfreq_target(struct device *dev, unsigned long *freq, u32 flags)
 	mutex_lock(&device->mutex);
 	cur_freq = kgsl_pwrctrl_active_freq(pwr);
 	level = pwr->active_pwrlevel;
-	pwr_level = &pwr->pwrlevels[level];
 
 	/* If the governor recommends a new frequency, update it here */
 	if (rec_freq != cur_freq) {
@@ -989,7 +987,6 @@ int kgsl_pwrscale_init(struct device *dev, const char *governor)
 	struct devfreq_dev_profile *profile;
 	struct devfreq_msm_adreno_tz_data *data;
 	int i, out = 0;
-	int ret;
 
 	device = dev_get_drvdata(dev);
 	if (device == NULL)
@@ -1101,8 +1098,9 @@ int kgsl_pwrscale_init(struct device *dev, const char *governor)
 			pwrscale->gpu_profile.bus_devfreq = bus_devfreq;
 	}
 
-	ret = sysfs_create_link(&device->dev->kobj,
-			&devfreq->dev.kobj, "devfreq");
+	if (sysfs_create_link(&device->dev->kobj,
+			&devfreq->dev.kobj, "devfreq"))
+		dev_warn(device->dev, "devfreq link not created\n");
 
 	pwrscale->devfreq_wq = create_freezable_workqueue("kgsl_devfreq_wq");
 	INIT_WORK(&pwrscale->devfreq_suspend_ws, do_devfreq_suspend);

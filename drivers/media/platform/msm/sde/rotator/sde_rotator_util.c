@@ -827,14 +827,10 @@ static int sde_mdp_get_img(struct sde_fb_data *img,
 		bool rotator, int dir)
 {
 	int ret = -EINVAL;
-	unsigned long *len;
 	u32 domain;
-	dma_addr_t *start;
 	struct sde_rot_data_type *mdata = sde_rot_get_mdata();
 	struct ion_client *iclient = mdata->iclient;
 
-	start = &data->addr;
-	len = &data->len;
 	data->flags |= img->flags;
 	data->offset = img->offset;
 	if (data->flags & SDE_ROT_EXT_DMA_BUF) {

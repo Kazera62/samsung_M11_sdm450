@@ -145,7 +145,7 @@ static void hdd_state_info_dump(void)
     hdd_context_t *hdd_ctx_ptr = NULL;
     hdd_adapter_list_node_t *adapter_node = NULL, *next = NULL;
     VOS_STATUS status;
-    hdd_station_ctx_t *hdd_sta_ctx = NULL;
+    hdd_station_ctx_t *hdd_sta_ctx __maybe_unused = NULL;
     hdd_adapter_t *adapter =NULL;
 
     /* get the global voss context */

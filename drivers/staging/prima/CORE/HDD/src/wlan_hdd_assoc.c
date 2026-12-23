@@ -1485,7 +1485,6 @@ static VOS_STATUS hdd_ibss_RegisterSTA( hdd_adapter_t *pAdapter,
    VOS_STATUS vosStatus = VOS_STATUS_E_FAILURE;
    WLAN_STADescType staDesc = {0};
    eCsrEncryptionType connectedCipherAlgo;
-   v_BOOL_t  fConnected;
    hdd_station_ctx_t *pHddStaCtx = WLAN_HDD_GET_STATION_CTX_PTR(pAdapter);
    hdd_ibss_peer_info_t * pPeerInfo = &pHddStaCtx->ibss_peer_info;
    hdd_context_t *pHddCtx = WLAN_HDD_GET_CTX(pAdapter);
@@ -1520,7 +1519,7 @@ static VOS_STATUS hdd_ibss_RegisterSTA( hdd_adapter_t *pAdapter,
               "HDD SOFTAP register TL QoS_enabled=%d",
               staDesc.ucQosEnabled );
 
-   fConnected = hdd_connGetConnectedCipherAlgo( pHddStaCtx, &connectedCipherAlgo );
+   hdd_connGetConnectedCipherAlgo( pHddStaCtx, &connectedCipherAlgo );
    if ( connectedCipherAlgo != eCSR_ENCRYPT_TYPE_NONE )
    {
       staDesc.ucProtectedFrame = 1;
@@ -1605,7 +1604,7 @@ static VOS_STATUS hdd_roamDeregisterSTA( hdd_adapter_t *pAdapter, tANI_U8 staId 
  */
 void hdd_print_bss_info(hdd_station_ctx_t *hdd_sta_ctx)
 {
-    uint32_t *cap_info;
+    uint32_t *cap_info __maybe_unused;
 
     VOS_TRACE(VOS_MODULE_ID_HDD, VOS_TRACE_LEVEL_INFO,"WIFI DATA LOGGER");
     VOS_TRACE(VOS_MODULE_ID_HDD, VOS_TRACE_LEVEL_INFO,"channel: %d",
@@ -1660,7 +1659,7 @@ static void hdd_check_and_move_if_sap_is_on_dfs_chan(hdd_context_t *hdd_ctx,
     hdd_adapter_t *sap_adapter;
     ptSapContext sap_ctx;
     v_CONTEXT_t vos_ctx;
-    eNVChannelEnabledType chan_state;
+    eNVChannelEnabledType chan_state __maybe_unused;
 
     if (hdd_is_sta_sap_scc_allowed_on_dfs_chan(hdd_ctx)) {
         sap_adapter = hdd_get_adapter(hdd_ctx, WLAN_HDD_SOFTAP);
@@ -4679,7 +4678,6 @@ static tANI_S32 hdd_ProcessGENIE(hdd_adapter_t *pAdapter,
                 u_int8_t *gen_ie)
 {
     tHalHandle halHandle = WLAN_HDD_GET_HAL_CTX(pAdapter);
-    eHalStatus result;
     tDot11fIERSN dot11RSNIE = {0};
     tDot11fIEWPA dot11WPAIE = {0};
     tANI_U32 i;
@@ -4770,7 +4768,7 @@ static tANI_S32 hdd_ProcessGENIE(hdd_adapter_t *pAdapter,
             hddLog(LOG1, FL("%s: Calling csrRoamSetPMKIDCache with cache entry %d."),
                                                                             __func__, i );
             // Finally set the PMKSA ID Cache in CSR
-            result = sme_RoamSetPMKIDCache(halHandle,pAdapter->sessionId,
+            sme_RoamSetPMKIDCache(halHandle,pAdapter->sessionId,
                                            PMKIDCache,
                                            dot11RSNIE.pmkid_count,
                                            FALSE);

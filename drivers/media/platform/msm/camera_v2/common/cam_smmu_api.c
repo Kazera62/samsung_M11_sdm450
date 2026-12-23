@@ -2066,10 +2066,9 @@ static int cam_smmu_populate_sids(struct device *dev,
 {
 	int i, j, rc = 0;
 	unsigned int cnt = 0;
-	const void *property;
 
 	/* set the name of the context bank */
-	property = of_get_property(dev->of_node, "iommus", &cnt);
+	of_get_property(dev->of_node, "iommus", &cnt);
 	cnt /= 4;
 	for (i = 0, j = 0; i < cnt; i = i + 3, j++) {
 		rc = of_property_read_u32_index(dev->of_node,

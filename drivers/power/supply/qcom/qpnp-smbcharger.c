@@ -4780,7 +4780,6 @@ static bool is_usbin_uv_high(struct smbchg_chip *chip)
 static void handle_usb_insertion(struct smbchg_chip *chip)
 {
 	enum power_supply_type usb_supply_type;
-	int rc;
 	char *usb_type_name = "null";
 
 	pr_smb(PR_STATUS, "triggered\n");
@@ -4829,7 +4828,7 @@ static void handle_usb_insertion(struct smbchg_chip *chip)
 
 	if (chip->parallel.avail && chip->aicl_done_irq
 			&& !chip->enable_aicl_wake) {
-		rc = enable_irq_wake(chip->aicl_done_irq);
+		enable_irq_wake(chip->aicl_done_irq);
 		chip->enable_aicl_wake = true;
 	}
 }

@@ -1004,7 +1004,6 @@ EXPORT_SYMBOL(usb_qdss_open);
 void usb_qdss_close(struct usb_qdss_ch *ch)
 {
 	struct f_qdss *qdss = ch->priv_usb;
-	struct usb_gadget *gadget;
 	unsigned long flags;
 	int status;
 
@@ -1024,7 +1023,6 @@ void usb_qdss_close(struct usb_qdss_ch *ch)
 		usb_ep_free_request(qdss->port.data, qdss->endless_req);
 		qdss->endless_req = NULL;
 	}
-	gadget = qdss->gadget;
 	ch->app_conn = 0;
 	spin_unlock_irqrestore(&qdss_lock, flags);
 

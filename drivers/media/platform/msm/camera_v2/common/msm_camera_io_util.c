@@ -594,7 +594,6 @@ disable_vreg:
 void msm_camera_bus_scale_cfg(uint32_t bus_perf_client,
 		enum msm_bus_perf_setting perf_setting)
 {
-	int rc = 0;
 
 	if (!bus_perf_client) {
 		pr_err("%s: Bus Client NOT Registered!!!\n", __func__);
@@ -602,23 +601,23 @@ void msm_camera_bus_scale_cfg(uint32_t bus_perf_client,
 	}
 	switch (perf_setting) {
 	case S_EXIT:
-		rc = msm_bus_scale_client_update_request(bus_perf_client, 1);
+		msm_bus_scale_client_update_request(bus_perf_client, 1);
 		msm_bus_scale_unregister_client(bus_perf_client);
 		break;
 	case S_PREVIEW:
-		rc = msm_bus_scale_client_update_request(bus_perf_client, 1);
+		msm_bus_scale_client_update_request(bus_perf_client, 1);
 		break;
 	case S_VIDEO:
-		rc = msm_bus_scale_client_update_request(bus_perf_client, 2);
+		msm_bus_scale_client_update_request(bus_perf_client, 2);
 		break;
 	case S_CAPTURE:
-		rc = msm_bus_scale_client_update_request(bus_perf_client, 3);
+		msm_bus_scale_client_update_request(bus_perf_client, 3);
 		break;
 	case S_ZSL:
-		rc = msm_bus_scale_client_update_request(bus_perf_client, 4);
+		msm_bus_scale_client_update_request(bus_perf_client, 4);
 		break;
 	case S_LIVESHOT:
-		rc = msm_bus_scale_client_update_request(bus_perf_client, 5);
+		msm_bus_scale_client_update_request(bus_perf_client, 5);
 		break;
 	case S_DEFAULT:
 		break;

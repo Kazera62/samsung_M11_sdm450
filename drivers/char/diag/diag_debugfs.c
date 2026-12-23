@@ -48,10 +48,9 @@ static int diag_dbgfs_pcieinfo_index;
 static int diag_dbgfs_smdinfo_index;
 static int diag_dbgfs_socketinfo_index;
 static int diag_dbgfs_glinkinfo_index;
-static int diag_dbgfs_hsicinfo_index;
-static int diag_dbgfs_mhiinfo_index;
-static int diag_dbgfs_bridgeinfo_index;
-static int diag_dbgfs_finished;
+static int diag_dbgfs_hsicinfo_index __maybe_unused;
+static int diag_dbgfs_mhiinfo_index __maybe_unused;
+static int diag_dbgfs_bridgeinfo_index __maybe_unused;
 static int diag_dbgfs_dci_data_index;
 static int diag_dbgfs_dci_finished;
 static struct mutex diag_dci_dbgfs_mutex;
@@ -1252,7 +1251,6 @@ int diag_debugfs_init(void)
 	diag_dbgfs_hsicinfo_index = 0;
 	diag_dbgfs_bridgeinfo_index = 0;
 	diag_dbgfs_mhiinfo_index = 0;
-	diag_dbgfs_finished = 0;
 	diag_dbgfs_dci_data_index = 0;
 	diag_dbgfs_dci_finished = 0;
 

@@ -1781,7 +1781,6 @@ static int __iw_get_freq(struct net_device *dev,
    hdd_adapter_t *pAdapter;
    tHalHandle hHal;
    hdd_wext_state_t *pWextState;
-   tCsrRoamProfile * pRoamProfile;
    hdd_station_ctx_t *pHddStaCtx;
    hdd_context_t *pHddCtx;
    int ret = 0;
@@ -1822,7 +1821,6 @@ static int __iw_get_freq(struct net_device *dev,
                  "%s: pWextState is NULL",__func__);
        return -EINVAL;
    }
-   pRoamProfile = &pWextState->roamProfile;
 
    if( pHddStaCtx->conn_info.connState== eConnectionState_Associated )
    {
@@ -6237,10 +6235,9 @@ static int iw_setint_getnone(struct net_device *dev,
                              struct iw_request_info *info,
                              union iwreq_data *wrqu, char *extra)
 {
-    int ret;
 
     vos_ssr_protect(__func__);
-    ret = __iw_setint_getnone(dev, info, wrqu, extra);
+    __iw_setint_getnone(dev, info, wrqu, extra);
     vos_ssr_unprotect(__func__);
 
     return 0;
@@ -6251,10 +6248,9 @@ int iw_mon_setint_getnone(struct net_device *dev,
 			  struct iw_request_info *info,
 			  union iwreq_data *wrqu, char *extra)
 {
-	int ret;
 
 	vos_ssr_protect(__func__);
-	ret = __iw_mon_setint_getnone(dev, info, wrqu, extra);
+	__iw_mon_setint_getnone(dev, info, wrqu, extra);
 	vos_ssr_unprotect(__func__);
 
 	return 0;
@@ -7717,7 +7713,7 @@ static int __iw_set_var_ints_getnone(struct net_device *dev,
     hdd_context_t *pHddCtx = NULL;
     hdd_ap_ctx_t  *pAPCtx = NULL;
     v_CONTEXT_t pVosContext;
-    int cmd = 0;
+    int cmd __maybe_unused = 0;
     int staId = 0;
     int ret = 0;
 

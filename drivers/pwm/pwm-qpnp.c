@@ -1253,18 +1253,14 @@ static int _pwm_lut_config(struct qpnp_pwm_chip *chip, int period_us,
 {
 	struct qpnp_lpg_config		*lpg_config;
 	struct qpnp_lut_config		*lut_config;
-	struct pwm_period_config	*period;
-	struct _qpnp_pwm_config		*pwm_config;
 	int				start_idx = lut_params.start_idx;
 	int				len = lut_params.idx_len;
 	int				flags = lut_params.flags;
 	int				raw_lut, ramp_step_ms;
 	int				rc = 0;
 
-	pwm_config = &chip->pwm_config;
 	lpg_config = &chip->lpg_config;
 	lut_config = &lpg_config->lut_config;
-	period = &pwm_config->period;
 
 	if (flags & PM_PWM_LUT_NO_TABLE)
 		goto after_table_write;
@@ -1580,7 +1576,6 @@ EXPORT_SYMBOL(pwm_config_period);
  */
 int pwm_config_pwm_value(struct pwm_device *pwm, int pwm_value)
 {
-	struct qpnp_lpg_config	*lpg_config;
 	struct _qpnp_pwm_config	*pwm_config;
 	struct qpnp_pwm_chip	*chip;
 	unsigned long		flags;
@@ -1597,7 +1592,6 @@ int pwm_config_pwm_value(struct pwm_device *pwm, int pwm_value)
 	}
 
 	chip = qpnp_pwm_from_pwm_dev(pwm);
-	lpg_config = &chip->lpg_config;
 	pwm_config = &chip->pwm_config;
 
 	spin_lock_irqsave(&chip->lpg_lock, flags);

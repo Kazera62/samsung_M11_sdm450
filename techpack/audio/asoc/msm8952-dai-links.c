@@ -1563,7 +1563,7 @@ struct snd_soc_card *populate_snd_card_dailinks(struct device *dev)
 {
 	struct snd_soc_card *card = &snd_soc_card_msm_card;
 	struct snd_soc_dai_link *msm8952_dai_links = NULL;
-	int num_links, ret, len1, len2, len3, len4, len5 = 0;
+	int ret, len1, len2, len3, len4, len5 = 0;
 	enum codec_variant codec_ver = 0;
 	const char *tasha_lite[NUM_OF_TASHA_LITE_DEVICE] = {
 		"msm8952-tashalite-snd-card",
@@ -1595,7 +1595,6 @@ struct snd_soc_card *populate_snd_card_dailinks(struct device *dev)
 		len5 = len4 + ARRAY_SIZE(msm8952_tasha_be_dai);
 		snd_soc_card_msm_card.name = card->name;
 		card = &snd_soc_card_msm_card;
-		num_links = ARRAY_SIZE(msm8952_tasha_dai_links);
 		memcpy(msm8952_tasha_dai_links, msm8952_common_fe_dai,
 				sizeof(msm8952_common_fe_dai));
 		memcpy(msm8952_tasha_dai_links + len1,

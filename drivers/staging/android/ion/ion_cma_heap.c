@@ -40,7 +40,6 @@ struct ion_cma_buffer_info {
 	bool is_cached;
 };
 
-static int cma_heap_has_outer_cache;
 /*
  * Create scatter-list for the already allocated DMA buffer.
  * This function could be replace by dma_common_get_sgtable
@@ -262,7 +261,6 @@ struct ion_heap *ion_cma_heap_create(struct ion_platform_heap *data)
 	 */
 	heap->priv = data->priv;
 	heap->type = (enum ion_heap_type)ION_HEAP_TYPE_DMA;
-	cma_heap_has_outer_cache = data->has_outer_cache;
 	return heap;
 }
 
@@ -444,7 +442,6 @@ struct ion_heap *ion_cma_secure_heap_create(struct ion_platform_heap *data)
 	 */
 	heap->priv = data->priv;
 	heap->type = (enum ion_heap_type)ION_HEAP_TYPE_HYP_CMA;
-	cma_heap_has_outer_cache = data->has_outer_cache;
 	return heap;
 }
 

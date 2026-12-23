@@ -4682,7 +4682,6 @@ static eCsrJoinState csrRoamJoinNextBss( tpAniSirGlobal pMac, tSmeCmd *pCommand,
     tANI_BOOLEAN fDone = eANI_BOOLEAN_FALSE;
     tCsrRoamInfo *roamInfo, *pRoamInfo = NULL;
 #ifndef WLAN_MDM_CODE_REDUCTION_OPT
-    v_U8_t acm_mask = 0;
 #endif 
     tANI_U32 sessionId = pCommand->sessionId;
     tCsrRoamSession *pSession = CSR_GET_SESSION( pMac, sessionId );
@@ -4843,7 +4842,7 @@ static eCsrJoinState csrRoamJoinNextBss( tpAniSirGlobal pMac, tSmeCmd *pCommand,
                     CSR_IS_UAPSD_BSS(pIesLocal) )
                 {
 #ifndef WLAN_MDM_CODE_REDUCTION_OPT
-                    acm_mask = sme_QosGetACMMask(pMac, &pScanResult->Result.BssDescriptor, 
+                    sme_QosGetACMMask(pMac, &pScanResult->Result.BssDescriptor, 
                          pIesLocal);
 #endif /* WLAN_MDM_CODE_REDUCTION_OPT*/
                 }
@@ -5766,7 +5765,6 @@ static tANI_BOOLEAN csrRoamProcessResults( tpAniSirGlobal pMac, tSmeCmd *pComman
     tCsrRoamProfile *pProfile = &pCommand->u.roamCmd.roamProfile;
     eRoamCmdStatus roamStatus;
     eCsrRoamResult roamResult;
-    eHalStatus status;
     tANI_U32 key_timeout_interval = 0;
     tSirSmeStartBssRsp  *pSmeStartBssRsp = NULL;
 
@@ -6116,7 +6114,6 @@ static tANI_BOOLEAN csrRoamProcessResults( tpAniSirGlobal pMac, tSmeCmd *pComman
             // start the Ibss without any Bss description.  Lim was kind enough to return
             // the Bss Description that we start beaconing for the newly started Ibss.
             smsLog(pMac, LOG2, FL("receives start BSS ok indication"));
-            status = eHAL_STATUS_FAILURE;
             pSmeStartBssRsp = (tSirSmeStartBssRsp *)Context;
             vos_mem_set(&roamInfo, sizeof(tCsrRoamInfo), 0);
             if( CSR_IS_IBSS( pProfile ) )
@@ -6213,7 +6210,7 @@ static tANI_BOOLEAN csrRoamProcessResults( tpAniSirGlobal pMac, tSmeCmd *pComman
                         pIes = (tDot11fBeaconIEs *)( pScanResult->Result.pvIes );
                         // Set the roaming substate to 'join attempt'...
                         csrRoamSubstateChange( pMac, eCSR_ROAM_SUBSTATE_JOIN_REQ, sessionId);
-                        status = csrSendJoinReqMsg( pMac, sessionId, pSirBssDesc, pProfile, pIes, eWNI_SME_JOIN_REQ );
+                        csrSendJoinReqMsg( pMac, sessionId, pSirBssDesc, pProfile, pIes, eWNI_SME_JOIN_REQ );
                     }
                 }
                 else
@@ -6546,7 +6543,7 @@ static tANI_BOOLEAN csrRoamProcessResults( tpAniSirGlobal pMac, tSmeCmd *pComman
                                                  sizeof(tSirMacAddr));
                                 roamInfo.reasonCode = eCSR_ROAM_RESULT_FORCED;
                                 roamInfo.statusCode = eSIR_SME_SUCCESS;
-                                status = csrRoamCallCallback(pMac, sessionId,
+                                csrRoamCallCallback(pMac, sessionId,
                                          &roamInfo, pCommand->u.roamCmd.roamId,
                                          eCSR_ROAM_LOSTLINK,
                                          eCSR_ROAM_RESULT_FORCED);
@@ -8728,7 +8725,7 @@ void csrRoamRoamingStateDisassocRspProcessor( tpAniSirGlobal pMac, tSirSmeDisass
     tSirResultCodes statusCode;
 #if defined WLAN_FEATURE_NEIGHBOR_ROAMING
     tScanResultHandle hBSSList;
-    tANI_BOOLEAN fCallCallback, fRemoveCmd;
+    tANI_BOOLEAN fRemoveCmd;
     eHalStatus status;
     tCsrRoamInfo *roamInfo;
     tCsrScanResultFilter *pScanFilter = NULL;
@@ -8899,7 +8896,6 @@ void csrRoamRoamingStateDisassocRspProcessor( tpAniSirGlobal pMac, tSirSmeDisass
             {
                 smsLog( pMac, LOGE,"%s: csrRoamIssueConnect failed with status %d",
                         __func__, status);
-                fCallCallback = eANI_BOOLEAN_TRUE;
             }
         
             /* Notify sub-modules like QoS etc. that handoff happening */
@@ -9188,12 +9184,11 @@ void csrRoamJoinedStateMsgProcessor( tpAniSirGlobal pMac, void *pMsgBuf )
             tCsrRoamInfo roamInfo;
             tCsrRoamInfo *pRoamInfo = NULL;
             tANI_U32 sessionId;
-            eHalStatus status;
             smsLog( pMac, LOG1, FL("ASSOCIATION confirmation can be given to upper layer "));
             vos_mem_set(&roamInfo, sizeof(tCsrRoamInfo), 0);
             pRoamInfo = &roamInfo;
             pUpperLayerAssocCnf = (tSirSmeAssocIndToUpperLayerCnf *)pMsgBuf;
-            status = csrRoamGetSessionIdFromBSSID( pMac, (tCsrBssid *)pUpperLayerAssocCnf->bssId, &sessionId );
+            csrRoamGetSessionIdFromBSSID( pMac, (tCsrBssid *)pUpperLayerAssocCnf->bssId, &sessionId );
             pSession = CSR_GET_SESSION(pMac, sessionId);
 
             if(!pSession)
@@ -9242,13 +9237,13 @@ void csrRoamJoinedStateMsgProcessor( tpAniSirGlobal pMac, void *pMsgBuf )
 
                 pMac->roam.roamSession[sessionId].connectState = eCSR_ASSOC_STATE_TYPE_INFRA_CONNECTED;
                 pRoamInfo->fReassocReq = pUpperLayerAssocCnf->reassocReq;
-                status = csrRoamCallCallback(pMac, sessionId, pRoamInfo, 0, eCSR_ROAM_INFRA_IND, eCSR_ROAM_RESULT_INFRA_ASSOCIATION_CNF);
+                csrRoamCallCallback(pMac, sessionId, pRoamInfo, 0, eCSR_ROAM_INFRA_IND, eCSR_ROAM_RESULT_INFRA_ASSOCIATION_CNF);
             }
             if(CSR_IS_WDS_AP( pRoamInfo->u.pConnectedProfile))
             {
                 vos_sleep( 100 );
                 pMac->roam.roamSession[sessionId].connectState = eCSR_ASSOC_STATE_TYPE_WDS_CONNECTED;//Sta
-                status = csrRoamCallCallback(pMac, sessionId, pRoamInfo, 0, eCSR_ROAM_WDS_IND, eCSR_ROAM_RESULT_WDS_ASSOCIATION_IND);//Sta
+                csrRoamCallCallback(pMac, sessionId, pRoamInfo, 0, eCSR_ROAM_WDS_IND, eCSR_ROAM_RESULT_WDS_ASSOCIATION_IND);//Sta
             }
 
             if (pUpperLayerAssocCnf->ies)
@@ -9269,14 +9264,13 @@ eHalStatus csrRoamIssueSetContextReq( tpAniSirGlobal pMac, tANI_U32 sessionId, e
                                  tANI_U8 *pKey, tANI_U8 paeRole )
 {
     eHalStatus status = eHAL_STATUS_SUCCESS;
-    tAniEdType edType;
     
     if(eCSR_ENCRYPT_TYPE_UNKNOWN == EncryptType)
     {
         EncryptType = eCSR_ENCRYPT_TYPE_NONE; //***
     }
     
-    edType = csrTranslateEncryptTypeToEdType( EncryptType );
+    csrTranslateEncryptTypeToEdType( EncryptType );
     
     // Allow 0 keys to be set for the non-WPA encrypt types...  For WPA encrypt types, the num keys must be non-zero
     // or LIM will reject the set context (assumes the SET_CONTEXT does not occur until the keys are distrubuted).
@@ -10279,7 +10273,6 @@ void csrRoamCheckForLinkStatusChange( tpAniSirGlobal pMac, tSirSmeRsp *pSirMsg )
     tpSirSmeSwitchChannelInd pSwitchChnInd;
     tSmeMaxAssocInd *pSmeMaxAssocInd;
     tSirMacStatusCodes mac_status_code = eSIR_MAC_SUCCESS_STATUS;
-    eCsrAuthType csr_akm_type;
 
     vos_mem_set(&roamInfo, sizeof(roamInfo), 0);
 
@@ -10308,7 +10301,7 @@ void csrRoamCheckForLinkStatusChange( tpAniSirGlobal pMac, tSirSmeRsp *pSirMsg )
 
                 pRoamInfo = &roamInfo;
 
-                csr_akm_type = csr_translate_akm_type(pAssocInd->akm_type);
+                csr_translate_akm_type(pAssocInd->akm_type);
                 // Required for indicating the frames to upper layer
                 pRoamInfo->assocReqLength = pAssocInd->assocReqLength;
                 pRoamInfo->assocReqPtr = pAssocInd->assocReqPtr;
@@ -11862,7 +11855,6 @@ void csrRoamWmStatusChangeComplete( tpAniSirGlobal pMac )
 
 void csrRoamProcessWmStatusChangeCommand( tpAniSirGlobal pMac, tSmeCmd *pCommand )
 {
-    eHalStatus status = eHAL_STATUS_FAILURE;
     tSirSmeRsp *pSirSmeMsg;
     tCsrRoamSession *pSession = CSR_GET_SESSION( pMac, pCommand->sessionId );
 
@@ -11878,11 +11870,11 @@ void csrRoamProcessWmStatusChangeCommand( tpAniSirGlobal pMac, tSmeCmd *pCommand
     {
         case eCsrDisassociated:
             pSirSmeMsg = (tSirSmeRsp *)&pCommand->u.wmStatusChangeCmd.u.DisassocIndMsg;
-            status = csrRoamLostLink(pMac, pCommand->sessionId, eWNI_SME_DISASSOC_IND, pSirSmeMsg);
+            csrRoamLostLink(pMac, pCommand->sessionId, eWNI_SME_DISASSOC_IND, pSirSmeMsg);
             break;
         case eCsrDeauthenticated:
             pSirSmeMsg = (tSirSmeRsp *)&pCommand->u.wmStatusChangeCmd.u.DeauthIndMsg;
-            status = csrRoamLostLink(pMac, pCommand->sessionId, eWNI_SME_DEAUTH_IND, pSirSmeMsg);
+            csrRoamLostLink(pMac, pCommand->sessionId, eWNI_SME_DEAUTH_IND, pSirSmeMsg);
             break;
         default:
             smsLog(pMac, LOGW, FL("gets an unknown command %d"), pCommand->u.wmStatusChangeCmd.Type);
@@ -13705,7 +13697,6 @@ static void csrPrepareJoinReassocReqBuffer( tpAniSirGlobal pMac,
     tCsrChannelSet channelGroup;
     tSirMacCapabilityInfo *pAP_capabilityInfo;
     tAniBool fTmp;
-    tANI_BOOLEAN found = FALSE;
     tANI_U32 size = 0;
     tANI_S8 pwrLimit = 0;
     tANI_U16 i;
@@ -13728,7 +13719,7 @@ static void csrPrepareJoinReassocReqBuffer( tpAniSirGlobal pMac,
     vos_mem_copy(pBuf, (tANI_U8 *)&fTmp, sizeof(tAniBool));
     pBuf += sizeof(tAniBool);
     *pBuf++ = MIN_TX_PWR_CAP; // it is for pMsg->powerCap.minTxPower = 0;
-    found = csrSearchChannelListForTxPower(pMac, pBssDescription, &channelGroup);
+    csrSearchChannelListForTxPower(pMac, pBssDescription, &channelGroup);
     // This is required for 11k test VoWiFi Ent: Test 2.
     // We need the power capabilities for Assoc Req. 
     // This macro is provided by the halPhyCfg.h. We pick our
@@ -13798,7 +13789,7 @@ eHalStatus csrSendJoinReqMsg( tpAniSirGlobal pMac, tANI_U32 sessionId, tSirBssDe
     eHalStatus status = eHAL_STATUS_SUCCESS;
     tSirSmeJoinReq *pMsg;
     tANI_U8 *pBuf;
-    v_U8_t acm_mask = 0, uapsd_mask;
+    v_U8_t uapsd_mask;
     tANI_U16 msgLen, wTmp, ieLen;
     tSirMacRateSet OpRateSet;
     tSirMacRateSet ExRateSet;
@@ -14171,7 +14162,7 @@ eHalStatus csrSendJoinReqMsg( tpAniSirGlobal pMac, tANI_U32 sessionId, tSirBssDe
                 if( CSR_IS_QOS_BSS(pIes) && CSR_IS_UAPSD_BSS(pIes) )
                 {
 #ifndef WLAN_MDM_CODE_REDUCTION_OPT
-                    acm_mask = sme_QosGetACMMask(pMac, pBssDescription, pIes);
+                    sme_QosGetACMMask(pMac, pBssDescription, pIes);
 #endif /* WLAN_MDM_CODE_REDUCTION_OPT*/
                 }
                 else
@@ -14487,7 +14478,7 @@ eHalStatus csr_fill_reassoc_req(tpAniSirGlobal mac, tANI_U32 session_id,
     eHalStatus status = eHAL_STATUS_SUCCESS;
     tSirSmeJoinReq *csr_join_req;
     tANI_U8 *buf;
-    v_U8_t acm_mask = 0, uapsd_mask;
+    v_U8_t uapsd_mask;
     tANI_U16 msg_len, w_tmp, ie_len;
     tSirMacRateSet op_rate_set;
     tSirMacRateSet ex_rate_set;
@@ -14897,7 +14888,7 @@ eHalStatus csr_fill_reassoc_req(tpAniSirGlobal mac, tANI_U32 session_id,
                 if( CSR_IS_QOS_BSS(ies) && CSR_IS_UAPSD_BSS(ies) )
                 {
 #ifndef WLAN_MDM_CODE_REDUCTION_OPT
-                    acm_mask = sme_QosGetACMMask(mac, bss_description, ies);
+                    sme_QosGetACMMask(mac, bss_description, ies);
 #endif
                 }
                 else
@@ -16340,7 +16331,7 @@ eHalStatus csrProcessDelStaSessionRsp( tpAniSirGlobal pMac, tANI_U8 *pMsg)
    eHalStatus                         status = eHAL_STATUS_SUCCESS;
    tListElem                          *pEntry = NULL;
    tSmeCmd                            *pCommand = NULL;
-   tSirSmeDelStaSelfRsp               *pRsp;
+   tSirSmeDelStaSelfRsp               *pRsp __maybe_unused;
    do
    {
       if(pMsg == NULL)
@@ -19083,7 +19074,7 @@ eHalStatus csrIsFullPowerNeeded( tpAniSirGlobal pMac, tSmeCmd *pCommand,
         if( eSmeCommandRoam == pCommand->command )
         {
             tScanResultList *pBSSList = (tScanResultList *)pCommand->u.roamCmd.hBSSList;
-            tCsrScanResult *pScanResult;
+            tCsrScanResult *pScanResult __maybe_unused;
             tListElem *pEntry;
             switch ( pCommand->u.roamCmd.roamReason )
             {

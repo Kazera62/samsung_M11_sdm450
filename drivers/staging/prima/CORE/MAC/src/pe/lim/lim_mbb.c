@@ -344,9 +344,6 @@ void lim_handle_reassoc_mbb_fail(tpAniSirGlobal mac,
 void lim_preauth_fail_cleanup(tpAniSirGlobal mac,
      eHalStatus status, tANI_U32 *data)
 {
-    tpPESession session_entry;
-
-    session_entry = (tpPESession)data;
 
     lim_post_pre_auth_reassoc_rsp(mac, eSIR_FAILURE, NULL,
                                             SIR_MBB_CONNECTED);

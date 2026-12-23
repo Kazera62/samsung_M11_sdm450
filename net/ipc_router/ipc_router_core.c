@@ -708,7 +708,6 @@ static struct sk_buff_head *msm_ipc_router_buf_to_skb(void *buf,
 	struct sk_buff *skb;
 	int first = 1, offset = 0;
 	int skb_size, data_size;
-	void *data;
 	int last = 1;
 	int align_size;
 
@@ -745,7 +744,7 @@ static struct sk_buff_head *msm_ipc_router_buf_to_skb(void *buf,
 			first = 0;
 		}
 
-		data = skb_put(skb, data_size);
+		skb_put(skb, data_size);
 		memcpy(skb->data, buf + offset, data_size);
 		skb_queue_tail(skb_head, skb);
 		offset += data_size;

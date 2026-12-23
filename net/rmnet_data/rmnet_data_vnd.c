@@ -366,12 +366,10 @@ done:
  */
 static int rmnet_vnd_ioctl(struct net_device *dev, struct ifreq *ifr, int cmd)
 {
-	struct rmnet_vnd_private_s *dev_conf;
 	int rc;
 	struct rmnet_ioctl_data_s ioctl_data;
 
 	rc = 0;
-	dev_conf = (struct rmnet_vnd_private_s *)netdev_priv(dev);
 
 	rc = _rmnet_vnd_do_qos_ioctl(dev, ifr, cmd);
 	if (rc != -EINVAL)
@@ -976,10 +974,9 @@ int rmnet_vnd_do_flow_control(struct net_device *dev,
 {
 	struct rmnet_vnd_private_s *dev_conf;
 	struct rmnet_map_flow_mapping_s *itm;
-	int do_fc, error, i;
+	int error, i;
 
 	error = 0;
-	do_fc = 0;
 
 	if (unlikely(!dev))
 		return 2;

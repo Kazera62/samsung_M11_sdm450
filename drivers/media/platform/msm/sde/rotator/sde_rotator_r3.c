@@ -1261,8 +1261,6 @@ static void sde_hw_rotator_setup_fetchengine(struct sde_hw_rotator_context *ctx,
 	u32 chroma_samp = 0;
 	u32 src_format = 0;
 	u32 unpack = 0;
-	u32 width = cfg->img_width;
-	u32 height = cfg->img_height;
 	u32 fetch_blocksize = 0;
 	int i;
 
@@ -1293,8 +1291,6 @@ static void sde_hw_rotator_setup_fetchengine(struct sde_hw_rotator_context *ctx,
 			&& !(flags & SDE_ROT_FLAG_SOURCE_ROTATED_90)) {
 		for (i = 0; i < cfg->src_plane.num_planes; i++)
 			cfg->src_plane.ystride[i] *= 2;
-		width *= 2;
-		height /= 2;
 	}
 
 	/*

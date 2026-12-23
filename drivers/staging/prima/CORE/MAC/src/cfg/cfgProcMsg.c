@@ -2719,7 +2719,7 @@ processCfgDownloadReq(tpAniSirGlobal pMac)
     tANI_U8     len;
     tAniSirCfgStaticString *pStrCfg;
     tANI_U32    bufStart, bufEnd;
-    tANI_U32    logLevel, retVal;
+    tANI_U32    logLevel;
     tANI_U32 iCount = 0;
     tANI_U32 sCount = 0;
 
@@ -2815,7 +2815,6 @@ processCfgDownloadReq(tpAniSirGlobal pMac)
 
     // Set status to READY
     pMac->cfg.gCfgStatus = CFG_SUCCESS;
-    retVal = WNI_CFG_SUCCESS;
     PELOG1(cfgLog(pMac, LOG1, "<CFG> Completed successfully");)
 
 } /*** end ProcessDownloadReq() ***/

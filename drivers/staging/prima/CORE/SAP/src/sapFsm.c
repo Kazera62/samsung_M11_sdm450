@@ -1707,7 +1707,7 @@ sapRemoveMacFromACL(v_MACADDR_t *macList, v_U8_t *size, v_U8_t index)
 void sapPrintACL(v_MACADDR_t *macList, v_U8_t size)
 {
     int i;
-    v_BYTE_t *macArray;
+    v_BYTE_t *macArray __maybe_unused;
     VOS_TRACE( VOS_MODULE_ID_SAP, VOS_TRACE_LEVEL_INFO_HIGH,"print acl entered");
 
     if ((NULL == macList) || (size == 0) || (size >= MAX_ACL_MAC_ADDRESS))

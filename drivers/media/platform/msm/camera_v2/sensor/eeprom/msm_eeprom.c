@@ -826,7 +826,6 @@ static struct v4l2_subdev_ops msm_eeprom_subdev_ops = {
 static int msm_eeprom_get_dt_data(struct msm_eeprom_ctrl_t *e_ctrl)
 {
 	int rc = 0, i = 0;
-	struct msm_eeprom_board_info *eb_info;
 	struct msm_camera_power_ctrl_t *power_info =
 		&e_ctrl->eboard_info->power_info;
 	struct device_node *of_node = NULL;
@@ -834,7 +833,6 @@ static int msm_eeprom_get_dt_data(struct msm_eeprom_ctrl_t *e_ctrl)
 	int8_t gpio_array_size = 0;
 	uint16_t *gpio_array = NULL;
 
-	eb_info = e_ctrl->eboard_info;
 	if (e_ctrl->eeprom_device_type == MSM_CAMERA_SPI_DEVICE)
 		of_node = e_ctrl->i2c_client.
 			spi_client->spi_master->dev.of_node;

@@ -450,14 +450,10 @@ fail:
 
 int ipa2_enable_wdi3_pipes(int ipa_ep_idx_tx, int ipa_ep_idx_rx)
 {
-	struct ipa_ep_context *ep_tx, *ep_rx;
 	int result = 0;
 
 	IPADBG("ep_tx = %d\n", ipa_ep_idx_tx);
 	IPADBG("ep_rx = %d\n", ipa_ep_idx_rx);
-
-	ep_tx = &ipa_ctx->ep[ipa_ep_idx_tx];
-	ep_rx = &ipa_ctx->ep[ipa_ep_idx_rx];
 
 	/* enable tx pipe */
 	if (ipa_send_wdi3_common_ch_cmd(ipa_ep_idx_tx,
@@ -518,14 +514,10 @@ fail:
 
 int ipa2_disable_wdi3_pipes(int ipa_ep_idx_tx, int ipa_ep_idx_rx)
 {
-	struct ipa_ep_context *ep_tx, *ep_rx;
 	int result = 0;
 
 	IPADBG("ep_tx = %d\n", ipa_ep_idx_tx);
 	IPADBG("ep_rx = %d\n", ipa_ep_idx_rx);
-
-	ep_tx = &ipa_ctx->ep[ipa_ep_idx_tx];
-	ep_rx = &ipa_ctx->ep[ipa_ep_idx_rx];
 
 	/* suspend tx pipe */
 	if (ipa_send_wdi3_common_ch_cmd(ipa_ep_idx_tx,

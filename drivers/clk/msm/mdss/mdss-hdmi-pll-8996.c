@@ -777,7 +777,6 @@ static int hdmi_8996_v1_calculate(u32 pix_clk,
 	u64 bclk;
 	u64 post_div_gt_2g;
 	u64 post_div_lt_2g;
-	u64 coreclk_div1_lt_2g;
 	u64 core_clk_div_ratio;
 	u64 core_clk;
 	u64 pll_cmp;
@@ -807,7 +806,7 @@ static int hdmi_8996_v1_calculate(u32 pix_clk,
 	if (post_div_lt_2g == HDMI_64B_ERR_VAL)
 		goto fail;
 
-	coreclk_div1_lt_2g = hdmi_8996_get_coreclk_div_lt_2g(bclk);
+	hdmi_8996_get_coreclk_div_lt_2g(bclk);
 
 	core_clk_div_ratio = hdmi_8996_get_coreclk_div_ratio(
 				HDMI_CLKS_PLL_DIVSEL, HDMI_CORECLK_DIV);
@@ -1058,7 +1057,6 @@ static int hdmi_8996_v2_calculate(u32 pix_clk,
 	u64 core_clk;
 	u64 pll_cmp;
 	u64 tx_band;
-	u64 tx_band_div_ratio;
 	u64 hsclk;
 	u64 dec_start;
 	u64 frac_start;
@@ -1105,8 +1103,6 @@ static int hdmi_8996_v2_calculate(u32 pix_clk,
 	tx_band = hdmi_8996_v2_get_tx_band(bclk, vco_range);
 	if (tx_band == HDMI_64B_ERR_VAL)
 		goto fail;
-
-	tx_band_div_ratio = 1 << tx_band;
 
 	vco_freq = hdmi_8996_v2_get_vco_freq(bclk, vco_range);
 	clk_divtx = vco_freq;

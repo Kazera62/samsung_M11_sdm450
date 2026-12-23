@@ -354,7 +354,6 @@ static ssize_t wdog_pet_time_get(struct device *dev,
 static DEVICE_ATTR(pet_time, S_IRUSR, wdog_pet_time_get, NULL);
 
 #ifdef CONFIG_SEC_DEBUG
-static unsigned long long last_emerg_pet;
 
 void emerg_pet_watchdog(void)
 {
@@ -363,7 +362,7 @@ void emerg_pet_watchdog(void)
 		__raw_writel(1, wdog_base_addr + WDT0_RST);
 
 		mb();
-		last_emerg_pet = sched_clock();
+		sched_clock();
 	}
 }
 EXPORT_SYMBOL(emerg_pet_watchdog);

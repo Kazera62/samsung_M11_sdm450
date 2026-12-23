@@ -3655,8 +3655,8 @@ void wlan_hdd_get_tdls_stats(hdd_adapter_t *pAdapter)
 {
     hdd_context_t *pHddCtx = NULL;
     tdlsCtx_t *pHddTdlsCtx = NULL;
-    tANI_U16 numConnectedTdlsPeers = 0;
-    tANI_U16 numDiscoverySentCnt = 0;
+    tANI_U16 numConnectedTdlsPeers __maybe_unused = 0;
+    tANI_U16 numDiscoverySentCnt __maybe_unused = 0;
 
     pHddCtx = WLAN_HDD_GET_CTX(pAdapter);
 
