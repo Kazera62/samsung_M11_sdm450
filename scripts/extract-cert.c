@@ -18,10 +18,17 @@
 #include <stdbool.h>
 #include <string.h>
 #include <err.h>
+#include <openssl/opensslv.h>
 #include <openssl/bio.h>
 #include <openssl/pem.h>
 #include <openssl/err.h>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+#include <openssl/provider.h>
+#include <openssl/store.h>
+#include <openssl/ui.h>
+#else
 #include <openssl/engine.h>
+#endif
 
 #define PKEY_ID_PKCS7 2
 
@@ -31,6 +38,16 @@ void format(void)
 	fprintf(stderr,
 		"Usage: scripts/extract-cert <source> <dest>\n");
 	exit(2);
+}
+
+/* Pop the next error off the OpenSSL error queue, with its origin */
+static unsigned long next_openssl_error(const char **file, int *line)
+{
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+	return ERR_get_error_all(file, line, NULL, NULL, NULL);
+#else
+	return ERR_get_error_line(file, line);
+#endif
 }
 
 static void display_openssl_errors(int l)
@@ -43,7 +60,7 @@ static void display_openssl_errors(int l)
 		return;
 	fprintf(stderr, "At main.c:%d:\n", l);
 
-	while ((e = ERR_get_error_line(&file, &line))) {
+	while ((e = next_openssl_error(&file, &line))) {
 		ERR_error_string(e, buf);
 		fprintf(stderr, "- SSL %s: %s:%d\n", buf, file, line);
 	}
@@ -56,7 +73,7 @@ static void drain_openssl_errors(void)
 
 	if (ERR_peek_error() == 0)
 		return;
-	while (ERR_get_error_line(&file, &line)) {}
+	while (next_openssl_error(&file, &line)) {}
 }
 
 #define ERR(cond, fmt, ...)				\
@@ -87,6 +104,86 @@ static void write_cert(X509 *x509)
 		fprintf(stderr, "Extracted cert: %s\n", buf);
 }
 
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+static int pem_pw_cb(char *buf, int len, int w, void *v)
+{
+	int pwlen;
+
+	if (!key_pass)
+		return -1;
+
+	pwlen = strlen(key_pass);
+	if (pwlen >= len)
+		return -1;
+
+	strcpy(buf, key_pass);
+
+	/* If it's wrong, don't keep trying it. */
+	key_pass = NULL;
+
+	return pwlen;
+}
+
+/* Load an object from a PKCS#11 URI through the OpenSSL provider */
+static X509 *load_pkcs11_cert(const char *uri)
+{
+	OSSL_STORE_CTX *store;
+	UI_METHOD *ui;
+	X509 *obj = NULL;
+
+	ERR(!OSSL_PROVIDER_try_load(NULL, "pkcs11", 1), "Load PKCS#11 provider");
+	ui = UI_UTIL_wrap_read_pem_callback(pem_pw_cb, 0);
+	ERR(!ui, "Create PIN prompt");
+	store = OSSL_STORE_open(uri, ui, NULL, NULL, NULL);
+	ERR(!store, "%s", uri);
+
+	while (!obj && !OSSL_STORE_eof(store)) {
+		OSSL_STORE_INFO *info = OSSL_STORE_load(store);
+
+		if (!info) {
+			drain_openssl_errors();
+			if (OSSL_STORE_error(store))
+				break;
+			continue;
+		}
+		if (OSSL_STORE_INFO_get_type(info) == OSSL_STORE_INFO_CERT)
+			obj = OSSL_STORE_INFO_get1_CERT(info);
+		OSSL_STORE_INFO_free(info);
+	}
+
+	OSSL_STORE_close(store);
+	UI_destroy_method(ui);
+	return obj;
+}
+#else
+/* Load a certificate from a PKCS#11 URI through the OpenSSL engine */
+static X509 *load_pkcs11_cert(const char *cert_src)
+{
+	ENGINE *e;
+	struct {
+		const char *cert_id;
+		X509 *cert;
+	} parms;
+
+	parms.cert_id = cert_src;
+	parms.cert = NULL;
+
+	ENGINE_load_builtin_engines();
+	drain_openssl_errors();
+	e = ENGINE_by_id("pkcs11");
+	ERR(!e, "Load PKCS#11 ENGINE");
+	if (ENGINE_init(e))
+		drain_openssl_errors();
+	else
+		ERR(1, "ENGINE_init");
+	if (key_pass)
+		ERR(!ENGINE_ctrl_cmd_string(e, "PIN", key_pass, 0), "Set PKCS#11 PIN");
+	ENGINE_ctrl_cmd(e, "LOAD_CERT_CTRL", 0, &parms, NULL, 1);
+
+	return parms.cert;
+}
+#endif
+
 int main(int argc, char **argv)
 {
 	char *cert_src;
@@ -112,28 +209,10 @@ int main(int argc, char **argv)
 		fclose(f);
 		exit(0);
 	} else if (!strncmp(cert_src, "pkcs11:", 7)) {
-		ENGINE *e;
-		struct {
-			const char *cert_id;
-			X509 *cert;
-		} parms;
+		X509 *x509 = load_pkcs11_cert(cert_src);
 
-		parms.cert_id = cert_src;
-		parms.cert = NULL;
-
-		ENGINE_load_builtin_engines();
-		drain_openssl_errors();
-		e = ENGINE_by_id("pkcs11");
-		ERR(!e, "Load PKCS#11 ENGINE");
-		if (ENGINE_init(e))
-			drain_openssl_errors();
-		else
-			ERR(1, "ENGINE_init");
-		if (key_pass)
-			ERR(!ENGINE_ctrl_cmd_string(e, "PIN", key_pass, 0), "Set PKCS#11 PIN");
-		ENGINE_ctrl_cmd(e, "LOAD_CERT_CTRL", 0, &parms, NULL, 1);
-		ERR(!parms.cert, "Get X.509 from PKCS#11");
-		write_cert(parms.cert);
+		ERR(!x509, "Get X.509 from PKCS#11");
+		write_cert(x509);
 	} else {
 		BIO *b;
 		X509 *x509;

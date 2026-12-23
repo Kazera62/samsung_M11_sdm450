@@ -27,7 +27,13 @@
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #include <openssl/err.h>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+#include <openssl/provider.h>
+#include <openssl/store.h>
+#include <openssl/ui.h>
+#else
 #include <openssl/engine.h>
+#endif
 
 /*
  * Use CMS if we have openssl-1.0.0 or newer available - otherwise we have to
@@ -74,6 +80,16 @@ void format(void)
 	exit(2);
 }
 
+/* Pop the next error off the OpenSSL error queue, with its origin */
+static unsigned long next_openssl_error(const char **file, int *line)
+{
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+	return ERR_get_error_all(file, line, NULL, NULL, NULL);
+#else
+	return ERR_get_error_line(file, line);
+#endif
+}
+
 static void display_openssl_errors(int l)
 {
 	const char *file;
@@ -84,7 +100,7 @@ static void display_openssl_errors(int l)
 		return;
 	fprintf(stderr, "At main.c:%d:\n", l);
 
-	while ((e = ERR_get_error_line(&file, &line))) {
+	while ((e = next_openssl_error(&file, &line))) {
 		ERR_error_string(e, buf);
 		fprintf(stderr, "- SSL %s: %s:%d\n", buf, file, line);
 	}
@@ -97,7 +113,7 @@ static void drain_openssl_errors(void)
 
 	if (ERR_peek_error() == 0)
 		return;
-	while (ERR_get_error_line(&file, &line)) {}
+	while (next_openssl_error(&file, &line)) {}
 }
 
 #define ERR(cond, fmt, ...)				\
@@ -130,26 +146,69 @@ static int pem_pw_cb(char *buf, int len, int w, void *v)
 	return pwlen;
 }
 
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+/* Load an object from a PKCS#11 URI through the OpenSSL provider */
+static EVP_PKEY *load_pkcs11_key(const char *uri)
+{
+	OSSL_STORE_CTX *store;
+	UI_METHOD *ui;
+	EVP_PKEY *obj = NULL;
+
+	ERR(!OSSL_PROVIDER_try_load(NULL, "pkcs11", 1), "Load PKCS#11 provider");
+	ui = UI_UTIL_wrap_read_pem_callback(pem_pw_cb, 0);
+	ERR(!ui, "Create PIN prompt");
+	store = OSSL_STORE_open(uri, ui, NULL, NULL, NULL);
+	ERR(!store, "%s", uri);
+
+	while (!obj && !OSSL_STORE_eof(store)) {
+		OSSL_STORE_INFO *info = OSSL_STORE_load(store);
+
+		if (!info) {
+			drain_openssl_errors();
+			if (OSSL_STORE_error(store))
+				break;
+			continue;
+		}
+		if (OSSL_STORE_INFO_get_type(info) == OSSL_STORE_INFO_PKEY)
+			obj = OSSL_STORE_INFO_get1_PKEY(info);
+		OSSL_STORE_INFO_free(info);
+	}
+
+	OSSL_STORE_close(store);
+	UI_destroy_method(ui);
+	return obj;
+}
+#else
+/* Load a private key from a PKCS#11 URI through the OpenSSL engine */
+static EVP_PKEY *load_pkcs11_key(const char *private_key_name)
+{
+	EVP_PKEY *private_key;
+	ENGINE *e;
+
+	ENGINE_load_builtin_engines();
+	drain_openssl_errors();
+	e = ENGINE_by_id("pkcs11");
+	ERR(!e, "Load PKCS#11 ENGINE");
+	if (ENGINE_init(e))
+		drain_openssl_errors();
+	else
+		ERR(1, "ENGINE_init");
+	if (key_pass)
+		ERR(!ENGINE_ctrl_cmd_string(e, "PIN", key_pass, 0),
+		    "Set PKCS#11 PIN");
+	private_key = ENGINE_load_private_key(e, private_key_name,
+					      NULL, NULL);
+
+	return private_key;
+}
+#endif
+
 static EVP_PKEY *read_private_key(const char *private_key_name)
 {
 	EVP_PKEY *private_key;
 
 	if (!strncmp(private_key_name, "pkcs11:", 7)) {
-		ENGINE *e;
-
-		ENGINE_load_builtin_engines();
-		drain_openssl_errors();
-		e = ENGINE_by_id("pkcs11");
-		ERR(!e, "Load PKCS#11 ENGINE");
-		if (ENGINE_init(e))
-			drain_openssl_errors();
-		else
-			ERR(1, "ENGINE_init");
-		if (key_pass)
-			ERR(!ENGINE_ctrl_cmd_string(e, "PIN", key_pass, 0),
-			    "Set PKCS#11 PIN");
-		private_key = ENGINE_load_private_key(e, private_key_name,
-						      NULL, NULL);
+		private_key = load_pkcs11_key(private_key_name);
 		ERR(!private_key, "%s", private_key_name);
 	} else {
 		BIO *b;
