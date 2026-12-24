@@ -23,3 +23,12 @@ Adds a `-O3` optimization level and a Cortex-A53 code generation option.
   - `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3`: `-O3`.
   - `CONFIG_CC_OPTIMIZE_FOR_SIZE`: `-Os`.
 - `CONFIG_ARM64_CORTEX_A53_TUNE` passes `-mtune=cortex-a53` so instruction scheduling targets the Cortex-A53 cores. The generated code still runs on any ARMv8-A CPU. It is disabled by default.
+
+## TCP BBR with FQ and internal pacing
+
+TCP BBR is the default congestion control, and the Fair Queue (FQ) packet scheduler is the default queuing discipline for network interfaces brought up after boot.
+
+- Kconfig: `CONFIG_DEFAULT_BBR`, `CONFIG_NET_SCH_FQ` and `CONFIG_NET_SCH_FQ_DEFAULT` (all enabled in `nocturne_defconfig`).
+- BBR paces its transmissions. When a flow goes through FQ, FQ does the pacing. On interfaces without FQ, TCP paces the flow itself with a high resolution timer.
+- `cubic`, `reno` and `westwood` stay available through the `net.ipv4.tcp_congestion_control` sysctl.
+- The default queuing discipline can be changed with the `net.core.default_qdisc` sysctl; interfaces already up keep their current one until they are brought up again.
