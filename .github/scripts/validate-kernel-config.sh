@@ -80,13 +80,6 @@ esac
 sed -i -E '/^(CONFIG_CC_OPTIMIZE_FOR_(PERFORMANCE|PERFORMANCE_O3|SIZE)=y|# CONFIG_CC_OPTIMIZE_FOR_(PERFORMANCE|PERFORMANCE_O3|SIZE) is not set)$/d' "$config"
 printf 'CONFIG_%s=y\n' "$opt_symbol" >> "$config"
 
-sed -i -E '/^(CONFIG_ARM64_CORTEX_A53_TUNE=y|# CONFIG_ARM64_CORTEX_A53_TUNE is not set)$/d' "$config"
-if [[ "${CORTEX_A53_TUNE:-false}" == "true" ]]; then
-  echo "CONFIG_ARM64_CORTEX_A53_TUNE=y" >> "$config"
-else
-  echo "# CONFIG_ARM64_CORTEX_A53_TUNE is not set" >> "$config"
-fi
-
 # Recalculate derived CONFIG_HZ and normalize Kconfig selections.
 make HOSTLD=/usr/bin/ld CC="ccache clang" CLANG_TRIPLE=aarch64-linux-gnu- LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang-custom/lib64" DTC_EXT="$GITHUB_WORKSPACE/device_kernel/tools/dtc" CONFIG_BUILD_ARM64_DT_OVERLAY=y LOCALVERSION="-$KERNEL_NAME" O=out ARCH=arm64 olddefconfig
 
@@ -177,12 +170,6 @@ case "${LTO_MODE:-none}" in
 esac
 
 require_config "CONFIG_$opt_symbol=y"
-if [[ "${CORTEX_A53_TUNE:-false}" == "true" ]]; then
-  require_config "CONFIG_ARM64_CORTEX_A53_TUNE=y"
-elif grep -Fqx "CONFIG_ARM64_CORTEX_A53_TUNE=y" "$config"; then
-  echo "::error::Cortex-A53 tuning is disabled but the final config still enables it."
-  exit 1
-fi
 
 if [[ "${ENABLE_NETHUNTER:-false}" == "true" ]]; then
   for symbol in \
