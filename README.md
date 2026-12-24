@@ -2,6 +2,19 @@
 
 Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 
+## Features
+
+1. [KCAL color control](Documentation/FEATURES.md#1-kcal-color-control): Adjust display colors and picture settings
+2. [Sound control](Documentation/FEATURES.md#2-sound-control): Headphone, speaker and microphone gain
+3. [Force Fast Charge](Documentation/FEATURES.md#3-force-fast-charge): Higher input current from USB data ports
+4. [TCP BBR with FQ and internal pacing](Documentation/FEATURES.md#4-tcp-bbr-with-fq-and-internal-pacing): BBR congestion control with packet pacing
+5. [Zygote CPU-to-DDR bandwidth boost](Documentation/FEATURES.md#5-zygote-cpu-to-ddr-bandwidth-boost): Memory bandwidth boost on app launch
+6. [Devfreq high-priority workqueue](Documentation/FEATURES.md#6-devfreq-high-priority-workqueue): Faster devfreq load response
+7. [LZ4 library update](Documentation/FEATURES.md#7-lz4-library-update): LZ4 1.9.x compression library
+8. [Dynamic Fsync](Documentation/FEATURES.md#8-dynamic-fsync): Deferred fsync while the screen is on
+9. [Link-Time Optimization (LTO)](Documentation/FEATURES.md#9-link-time-optimization-lto): ThinLTO and full LTO with Clang
+10. [Compiler optimization level and Cortex-A53 tuning](Documentation/FEATURES.md#10-compiler-optimization-level-and-cortex-a53-tuning): `-O3` and Cortex-A53 code generation
+
 ## Documentation
 
-- [Features](Documentation/FEATURES.md)
+- [Features](Documentation/FEATURES.md): settings, sysfs nodes and behavior of each feature
