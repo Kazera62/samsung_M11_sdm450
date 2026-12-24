@@ -13,7 +13,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 7 | [LZ4 library update](#7-lz4-library-update) | Performance | LZ4 1.9.x compression library | On |
 | 8 | [Dynamic Fsync](#8-dynamic-fsync) | Storage | Deferred fsync while the screen is on | Off |
 | 9 | [Link-Time Optimization (LTO)](#9-link-time-optimization-lto) | Build | ThinLTO and full LTO with Clang | Off (no LTO) |
-| 10 | [Compiler optimization level and Cortex-A53 tuning](#10-compiler-optimization-level-and-cortex-a53-tuning) | Build | `-O3` and Cortex-A53 code generation | `-O2`, tuning off |
+| 10 | [Compiler optimization level](#10-compiler-optimization-level) | Build | `-O3` optimization level | `-O2` |
 
 ## 1. KCAL color control
 
@@ -169,12 +169,11 @@ Adds a Kconfig choice for clang Link-Time Optimization. Code is optimized across
 - The final `vmlinux` link uses the regular `LD`.
 - `CONFIG_CFI_CLANG` requires full LTO.
 
-## 10. Compiler optimization level and Cortex-A53 tuning
+## 10. Compiler optimization level
 
-Adds a `-O3` optimization level and a Cortex-A53 code generation option.
+Adds a `-O3` optimization level.
 
 - Kconfig choice (`Compiler optimization level`):
   - `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE`: `-O2` (default).
   - `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3`: `-O3`.
   - `CONFIG_CC_OPTIMIZE_FOR_SIZE`: `-Os`.
-- `CONFIG_ARM64_CORTEX_A53_TUNE` passes `-mtune=cortex-a53` so instruction scheduling targets the Cortex-A53 cores. The generated code still runs on any ARMv8-A CPU. It is disabled by default.

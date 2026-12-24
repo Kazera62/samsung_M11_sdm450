@@ -13,7 +13,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 7. [LZ4 library update](Documentation/FEATURES.md#7-lz4-library-update): LZ4 1.9.x compression library
 8. [Dynamic Fsync](Documentation/FEATURES.md#8-dynamic-fsync): Deferred fsync while the screen is on
 9. [Link-Time Optimization (LTO)](Documentation/FEATURES.md#9-link-time-optimization-lto): ThinLTO and full LTO with Clang
-10. [Compiler optimization level and Cortex-A53 tuning](Documentation/FEATURES.md#10-compiler-optimization-level-and-cortex-a53-tuning): `-O3` and Cortex-A53 code generation
+10. [Compiler optimization level](Documentation/FEATURES.md#10-compiler-optimization-level): `-O3` optimization level
 
 ## Documentation
 

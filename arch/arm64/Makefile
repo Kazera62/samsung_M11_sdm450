@@ -58,9 +58,6 @@ else
 KBUILD_CFLAGS	+= -mgeneral-regs-only
 endif
 KBUILD_CFLAGS	+= $(lseinstr)
-ifeq ($(CONFIG_ARM64_CORTEX_A53_TUNE),y)
-KBUILD_CFLAGS	+= $(call cc-option, -mtune=cortex-a53)
-endif
 KBUILD_CFLAGS	+= -fno-asynchronous-unwind-tables
 KBUILD_CFLAGS	+= $(call cc-option, -mpc-relative-literal-loads)
 KBUILD_CFLAGS	+= -fno-pic
