@@ -133,7 +133,7 @@ The in-kernel LZ4 compressor and decompressor (`lib/lz4/`, `include/linux/lz4.h`
 
 ## FQ default queuing discipline
 
-Enables the Fair Queue (FQ) packet scheduler and makes it the default queuing discipline for network interfaces brought up after boot. TCP BBR, the default congestion control, relies on FQ for packet pacing on this kernel version, so the two are meant to be used together.
+Enables the Fair Queue (FQ) packet scheduler and makes it the default queuing discipline for network interfaces brought up after boot. TCP BBR, the default congestion control, paces its transmissions: FQ does the pacing for flows that go through it, and on interfaces without FQ, TCP paces the flow itself with a high resolution timer.
 
 - Kconfig: `CONFIG_NET_SCH_FQ` and `CONFIG_NET_SCH_FQ_DEFAULT` (both enabled in `nocturne_defconfig`)
 - The default can still be changed at runtime with the `net.core.default_qdisc` sysctl; interfaces already up keep their current queuing discipline until they are brought up again.

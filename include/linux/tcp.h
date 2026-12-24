@@ -19,6 +19,7 @@
 
 
 #include <linux/skbuff.h>
+#include <linux/hrtimer.h>
 #include <linux/win_minmax.h>
 #include <net/sock.h>
 #include <net/inet_connection_sock.h>
@@ -192,6 +193,7 @@ struct tcp_sock {
 	u32	tsoffset;	/* timestamp offset */
 
 	struct list_head tsq_node; /* anchor in tsq_tasklet.head list */
+	struct hrtimer	pacing_timer; /* internal pacing, used without sch_fq */
 	unsigned long	tsq_flags;
 
 	/* Data for direct copy to user */

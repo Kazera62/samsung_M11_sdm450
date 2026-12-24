@@ -395,6 +395,11 @@ static int fq_enqueue(struct sk_buff *skb, struct Qdisc *sch,
 		return qdisc_drop(skb, sch, to_free);
 
 	f = fq_classify(skb, q);
+	/* Tell TCP that this qdisc paces the flow */
+	if (f != &q->internal && q->rate_enable && skb->sk &&
+	    sk_fullsock(skb->sk) &&
+	    skb->sk->sk_pacing_status != SK_PACING_FQ)
+		smp_store_release(&skb->sk->sk_pacing_status, SK_PACING_FQ);
 	if (unlikely(f->qlen >= q->flow_plimit && f != &q->internal)) {
 		q->stat_flows_plimit++;
 		return qdisc_drop(skb, sch, to_free);
