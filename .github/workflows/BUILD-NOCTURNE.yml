@@ -484,7 +484,7 @@ jobs:
           config_path.write_text("\n".join(lines) + "\n")
 
           # Only the zRAM default is changed. The kernel boot image stays gzip
-          # compressed and continues to produce Image.gz-dtb.
+          # compressed and is packaged as Image.gz.
           old_block = """#if IS_ENABLED(CONFIG_CRYPTO_ZSTD)
           static const char *default_compressor = "zstd";
           #elif IS_ENABLED(CONFIG_CRYPTO_LZ4)
@@ -653,6 +653,21 @@ jobs:
           printf 'Image.gz-dtb: %s bytes\n' "$(stat -c %s "$image_gz_dtb")"
           printf 'Samsung DTB count: %s\n' "$dtb_count"
 
+          # Ship the DTBs as a separate dtb file: it is the data appended after Image.gz.
+          # Removing Image.gz-dtb makes the packaging step pick Image.gz.
+          gz_size="$(stat -c %s "$image_gz")"
+          cmp -s -n "$gz_size" "$image_gz" "$image_gz_dtb" || {
+            echo "::error::Image.gz-dtb does not start with Image.gz."
+            exit 1
+          }
+          tail -c +"$((gz_size + 1))" "$image_gz_dtb" > "$boot_dir/dtb"
+          if [[ "$(head -c 4 "$boot_dir/dtb" | od -An -tx1 | tr -d ' \n')" != "d00dfeed" ]]; then
+            echo "::error::Extracted dtb does not start with a device tree header."
+            exit 1
+          fi
+          rm -f "$image_gz_dtb"
+          printf 'dtb: %s bytes\n' "$(stat -c %s "$boot_dir/dtb")"
+
       - name: "📦 Use Kazera62 AnyKernel3"
         shell: bash
         run: |
@@ -693,10 +708,12 @@ jobs:
           }
 
           unzip -tq "$zip_path"
-          unzip -Z1 "$zip_path" | grep -Fxq 'Image.gz-dtb' || {
-            echo "::error::ZIP does not contain Image.gz-dtb."
-            exit 1
-          }
+          for file in Image.gz dtb; do
+            unzip -Z1 "$zip_path" | grep -Fxq "$file" || {
+              echo "::error::ZIP does not contain $file."
+              exit 1
+            }
+          done
 
           echo "Package validation passed: $PACK_NAME"
 
@@ -822,10 +839,8 @@ jobs:
           stage="$RUNNER_TEMP/stage"
           rm -rf "$stage"; mkdir -p "$stage"
           zip_path="$GITHUB_WORKSPACE/device_kernel/$PACK_NAME"
-          unzip -p "$zip_path" Image.gz-dtb > "$stage/Image.gz-dtb.$VARIANT"
-          if unzip -Z1 "$zip_path" | grep -Fxq dtb; then
-            unzip -p "$zip_path" dtb > "$stage/dtb"
-          fi
+          unzip -p "$zip_path" Image.gz > "$stage/Image.gz.$VARIANT"
+          unzip -p "$zip_path" dtb > "$stage/dtb"
           cp "$RUNNER_TEMP/variant-meta.env" "$stage/meta.env"
           ls -l "$stage"
 
@@ -873,7 +888,7 @@ jobs:
           # A single downloaded artifact is extracted straight into variants/ without
           # a subfolder; move it into its own variant folder so both cases look the same.
           if [[ -f variants/meta.env ]]; then
-            img=$(find variants -maxdepth 1 -type f -name 'Image.gz-dtb.*' | head -n1)
+            img=$(find variants -maxdepth 1 -type f -name 'Image.gz.*' | head -n1)
             [[ -n "$img" ]] || { echo "::error::No kernel image in the downloaded variant."; exit 1; }
             v="${img##*.}"
             mkdir -p "variants/variant-$v"
@@ -884,17 +899,15 @@ jobs:
           for v in nonroot root; do
             d="variants/variant-$v"
             [[ -d "$d" ]] || continue
-            cp "$d/Image.gz-dtb.$v" AnyKernel3/
-            if [[ -f "$d/dtb" ]]; then
-              if [[ -z "$dtb_ref" ]]; then
-                dtb_ref="$d/dtb"
-                cp "$dtb_ref" AnyKernel3/dtb
-              else
-                cmp -s "$dtb_ref" "$d/dtb" || {
-                  echo "::error::DTB payload differs between variants."
-                  exit 1
-                }
-              fi
+            cp "$d/Image.gz.$v" AnyKernel3/
+            if [[ -z "$dtb_ref" ]]; then
+              dtb_ref="$d/dtb"
+              cp "$dtb_ref" AnyKernel3/dtb
+            else
+              cmp -s "$dtb_ref" "$d/dtb" || {
+                echo "::error::DTB payload differs between variants."
+                exit 1
+              }
             fi
             # The root variant's metadata is used for the report when present.
             meta="$d/meta.env"
@@ -903,9 +916,8 @@ jobs:
 
           PACK_FILE="${KERNEL_NAME}-M11-A11.zip"
           # Ship the full AnyKernel3 layout, without repository metadata such as .git or .github.
-          items=(META-INF tools modules patch ramdisk anykernel.sh LICENSE README.md)
-          [[ -f AnyKernel3/dtb ]] && items+=(dtb)
-          (cd AnyKernel3 && zip -qr9 "../$PACK_FILE" "${items[@]}" Image.gz-dtb.*)
+          items=(META-INF tools modules patch ramdisk anykernel.sh LICENSE README.md dtb)
+          (cd AnyKernel3 && zip -qr9 "../$PACK_FILE" "${items[@]}" Image.gz.*)
           unzip -tq "$PACK_FILE"
           unzip -Z1 "$PACK_FILE" | grep -E '^(Image|dtb)' || true
           echo "PACK_NAME=$PACK_FILE" >> "$GITHUB_ENV"
@@ -924,11 +936,12 @@ jobs:
           set -euo pipefail
           unzip -Z1 "$PACK_NAME" | grep -Fxq anykernel.sh
           if [[ "$ZIP_VARIANTS" == "Non-root + Root" ]]; then
-            unzip -Z1 "$PACK_NAME" | grep -Fxq 'Image.gz-dtb.nonroot'
-            unzip -Z1 "$PACK_NAME" | grep -Fxq 'Image.gz-dtb.root'
+            unzip -Z1 "$PACK_NAME" | grep -Fxq 'Image.gz.nonroot'
+            unzip -Z1 "$PACK_NAME" | grep -Fxq 'Image.gz.root'
           else
-            unzip -Z1 "$PACK_NAME" | grep -Eq '^Image\.gz-dtb\.(root|nonroot)$'
+            unzip -Z1 "$PACK_NAME" | grep -Eq '^Image\.gz\.(root|nonroot)$'
           fi
+          unzip -Z1 "$PACK_NAME" | grep -Fxq dtb
           for dir in META-INF tools modules patch ramdisk; do
             unzip -Z1 "$PACK_NAME" | grep -q "^$dir/" || {
               echo "::error::ZIP is missing the $dir folder."
