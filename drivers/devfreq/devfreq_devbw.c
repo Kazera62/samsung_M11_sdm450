@@ -29,6 +29,9 @@
 #include <trace/events/power.h>
 #include <linux/msm-bus.h>
 #include <linux/msm-bus-board.h>
+#include <linux/workqueue.h>
+#include <linux/moduleparam.h>
+#include "governor.h"
 
 /* Has to be ULL to prevent overflow where this macro is used. */
 #define MBYTE (1ULL << 20)
@@ -48,6 +51,105 @@ struct dev_data {
 	struct devfreq *df;
 	struct devfreq_dev_profile dp;
 };
+
+#ifdef CONFIG_ZYGOTE_DDR_BW_BOOST
+static struct devfreq *zygote_boost_df;
+static unsigned long zygote_boost_orig_min;
+static bool zygote_boost_active;
+static struct work_struct zygote_boost_add_work;
+static struct delayed_work zygote_boost_rem_work;
+
+static bool zygote_bw_boost_enabled = true;
+module_param_named(zygote_bw_boost, zygote_bw_boost_enabled, bool, 0644);
+
+static unsigned int zygote_bw_boost_ms = 1000;
+module_param_named(zygote_bw_boost_ms, zygote_bw_boost_ms, uint, 0644);
+
+static void zygote_boost_add(struct work_struct *work)
+{
+	struct devfreq *df = READ_ONCE(zygote_boost_df);
+	unsigned long top = 0;
+	unsigned int i;
+
+	if (!df || !df->profile->freq_table)
+		return;
+
+	for (i = 0; i < df->profile->max_state; i++)
+		top = max(top, df->profile->freq_table[i]);
+
+	mutex_lock(&df->sysfs_lock);
+	mutex_lock(&df->lock);
+	if (df->max_freq && top > df->max_freq)
+		top = df->max_freq;
+	if (!zygote_boost_active) {
+		zygote_boost_orig_min = df->min_freq;
+		zygote_boost_active = true;
+	}
+	df->min_freq = top;
+	update_devfreq(df);
+	mutex_unlock(&df->lock);
+	mutex_unlock(&df->sysfs_lock);
+
+	mod_delayed_work(system_unbound_wq, &zygote_boost_rem_work,
+			 msecs_to_jiffies(zygote_bw_boost_ms));
+}
+
+static void zygote_boost_rem(struct work_struct *work)
+{
+	struct devfreq *df = READ_ONCE(zygote_boost_df);
+
+	if (!df)
+		return;
+
+	mutex_lock(&df->sysfs_lock);
+	mutex_lock(&df->lock);
+	if (zygote_boost_active) {
+		df->min_freq = zygote_boost_orig_min;
+		zygote_boost_active = false;
+		update_devfreq(df);
+	}
+	mutex_unlock(&df->lock);
+	mutex_unlock(&df->sysfs_lock);
+}
+
+void devbw_zygote_boost_kick(void)
+{
+	if (!zygote_bw_boost_enabled || !zygote_bw_boost_ms ||
+	    !READ_ONCE(zygote_boost_df))
+		return;
+
+	queue_work(system_highpri_wq, &zygote_boost_add_work);
+}
+
+static void zygote_boost_register(struct device *dev, struct devfreq *df)
+{
+	if (strcmp(dev->of_node->name, "qcom,cpubw"))
+		return;
+
+	INIT_WORK(&zygote_boost_add_work, zygote_boost_add);
+	INIT_DELAYED_WORK(&zygote_boost_rem_work, zygote_boost_rem);
+	WRITE_ONCE(zygote_boost_df, df);
+}
+
+static void zygote_boost_unregister(struct devfreq *df)
+{
+	if (READ_ONCE(zygote_boost_df) != df)
+		return;
+
+	WRITE_ONCE(zygote_boost_df, NULL);
+	cancel_work_sync(&zygote_boost_add_work);
+	cancel_delayed_work_sync(&zygote_boost_rem_work);
+}
+#else
+static inline void zygote_boost_register(struct device *dev,
+					 struct devfreq *df)
+{
+}
+
+static inline void zygote_boost_unregister(struct devfreq *df)
+{
+}
+#endif
 
 static int set_bw(struct device *dev, int new_ib, int new_ab)
 {
@@ -211,6 +313,8 @@ int devfreq_add_devbw(struct device *dev)
 		return PTR_ERR(d->df);
 	}
 
+	zygote_boost_register(dev, d->df);
+
 	return 0;
 }
 
@@ -218,6 +322,7 @@ int devfreq_remove_devbw(struct device *dev)
 {
 	struct dev_data *d = dev_get_drvdata(dev);
 
+	zygote_boost_unregister(d->df);
 	msm_bus_scale_unregister_client(d->bus_client);
 	devfreq_remove_device(d->df);
 	return 0;
