@@ -119,6 +119,18 @@ enum print_reason {
 
 #define SDP_100_MA			100000
 #define SDP_CURRENT_UA			500000
+
+#ifdef CONFIG_FORCE_FAST_CHARGE
+struct smb_charger;
+int smblib_force_fast_charge_ua(void);
+void smblib_force_fast_charge_init(struct smb_charger *chg);
+void smblib_force_fast_charge_exit(void);
+#else
+static inline int smblib_force_fast_charge_ua(void)
+{
+	return 0;
+}
+#endif
 #define CDP_CURRENT_UA			1500000
 /* HS70 add for HS70-919 set DCP_ICL to 3000mA by qianyingdong at 2019/11/28 start */
 #if defined(CONFIG_AFC)

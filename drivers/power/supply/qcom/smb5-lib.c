@@ -1692,6 +1692,8 @@ int smblib_set_icl_current(struct smb_charger *chg, int icl_ua)
 {
 	int rc = 0;
 	bool hc_mode = false, override = false;
+	int ffc_ua = smblib_force_fast_charge_ua();
+	bool ffc = ffc_ua && chg->real_charger_type == POWER_SUPPLY_TYPE_USB;
 
 	/* suspend and return if 25mA or less is requested */
 	if (icl_ua <= USBIN_25MA)
@@ -1700,8 +1702,12 @@ int smblib_set_icl_current(struct smb_charger *chg, int icl_ua)
 	if (icl_ua == INT_MAX)
 		goto set_mode;
 
+	/* force fast charge raises the limit of an SDP connection */
+	if (ffc && icl_ua < ffc_ua)
+		icl_ua = ffc_ua;
+
 	/* configure current */
-	if (chg->real_charger_type == POWER_SUPPLY_TYPE_USB
+	if (chg->real_charger_type == POWER_SUPPLY_TYPE_USB && !ffc
 		&& (chg->typec_legacy
 		|| chg->typec_mode == POWER_SUPPLY_TYPEC_SOURCE_DEFAULT
 		|| chg->connector_type == POWER_SUPPLY_CONNECTOR_MICRO_USB)) {
@@ -1752,7 +1758,7 @@ set_mode:
 	}
 
 	/* Re-run AICL */
-	if (chg->real_charger_type != POWER_SUPPLY_TYPE_USB)
+	if (chg->real_charger_type != POWER_SUPPLY_TYPE_USB || ffc)
 		rc = smblib_run_aicl(chg, RERUN_AICL);
 out:
 	return rc;
@@ -1766,7 +1772,8 @@ int smblib_get_icl_current(struct smb_charger *chg, int *icl_ua)
 
 	if ((chg->typec_mode == POWER_SUPPLY_TYPEC_SOURCE_DEFAULT
 		|| chg->connector_type == POWER_SUPPLY_CONNECTOR_MICRO_USB)
-		&& (chg->usb_psy->desc->type == POWER_SUPPLY_TYPE_USB)) {
+		&& (chg->usb_psy->desc->type == POWER_SUPPLY_TYPE_USB)
+		&& !smblib_force_fast_charge_ua()) {
 		rc = get_sdp_current(chg, icl_ua);
 		if (rc < 0) {
 			smblib_err(chg, "Couldn't get SDP ICL rc=%d\n", rc);

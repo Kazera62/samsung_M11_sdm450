@@ -4140,6 +4140,9 @@ static int smb5_probe(struct platform_device *pdev)
 	chg->partner = NULL;
 	init_completion(&chg->typec_reverse_completion);
 #endif
+#ifdef CONFIG_FORCE_FAST_CHARGE
+	smblib_force_fast_charge_init(chg);
+#endif
 	pr_info("QPNP SMB5 probed successfully\n");
 
 	return rc;
@@ -4162,6 +4165,9 @@ static int smb5_remove(struct platform_device *pdev)
 	smblib_masked_write(chg, USBIN_OPTIONS_1_CFG_REG,
 				BC1P2_SRC_DETECT_BIT, BC1P2_SRC_DETECT_BIT);
 
+#ifdef CONFIG_FORCE_FAST_CHARGE
+	smblib_force_fast_charge_exit();
+#endif
 	smb5_free_interrupts(chg);
 	smblib_deinit(chg);
 	platform_set_drvdata(pdev, NULL);
