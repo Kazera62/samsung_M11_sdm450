@@ -1,6 +1,21 @@
 # Kernel features
 
-## KCAL color control
+Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is the state after boot, or the default build option.
+
+| No. | Feature | Area | Summary | Default |
+|---|---|---|---|---|
+| 1 | [KCAL color control](#1-kcal-color-control) | Display | Adjust display colors and picture settings | Untouched until a node is written |
+| 2 | [Sound control](#2-sound-control) | Audio | Headphone, speaker and microphone gain | Codec defaults |
+| 3 | [Force Fast Charge](#3-force-fast-charge) | Charging | Higher input current from USB data ports | Off |
+| 4 | [TCP BBR with FQ and internal pacing](#4-tcp-bbr-with-fq-and-internal-pacing) | Network | BBR congestion control with packet pacing | On |
+| 5 | [Zygote CPU-to-DDR bandwidth boost](#5-zygote-cpu-to-ddr-bandwidth-boost) | Performance | Memory bandwidth boost on app launch | On |
+| 6 | [Devfreq high-priority workqueue](#6-devfreq-high-priority-workqueue) | Performance | Faster devfreq load response | On |
+| 7 | [LZ4 library update](#7-lz4-library-update) | Performance | LZ4 1.9.x compression library | On |
+| 8 | [Dynamic Fsync](#8-dynamic-fsync) | Storage | Deferred fsync while the screen is on | Off |
+| 9 | [Link-Time Optimization (LTO)](#9-link-time-optimization-lto) | Build | ThinLTO and full LTO with Clang | Off (no LTO) |
+| 10 | [Compiler optimization level and Cortex-A53 tuning](#10-compiler-optimization-level-and-cortex-a53-tuning) | Build | `-O3` and Cortex-A53 code generation | `-O2`, tuning off |
+
+## 1. KCAL color control
 
 - Source: `drivers/video/fbdev/msm/mdss_mdp_kcal_ctrl.c`. Kconfig: `CONFIG_FB_MSM_MDSS_KCAL_CTRL=y`.
 - Based on [savoca/kcal](https://github.com/savoca/kcal) and the Linux 4.4 variant in [PrimoDev23/kernel_xiaomi_whyred](https://github.com/PrimoDev23/kernel_xiaomi_whyred), reworked for MDP v1.7 post-processing.
@@ -30,7 +45,7 @@ echo "256 240 220" > kcal
 - `kcal_invert` is not provided.
 - Value ranges follow the upstream KCAL interface.
 
-## Sound control
+## 2. Sound control
 
 - Source: `techpack/audio/asoc/codecs/sdm660_cdc/msm-digital-cdc-legacy.c`. Config: `CONFIG_SOUND_CONTROL=y` in `techpack/audio/config/sdm450auto.conf`.
 - Adjusts the digital gain of the internal audio codec.
@@ -56,7 +71,30 @@ echo 6 > mic_gain
 - Settings are not saved across reboots.
 - While sound control is enabled, the mixer controls `DEC1 Volume`, `DEC2 Volume`, `RX1 Digital Volume`, `RX2 Digital Volume` and `RX3 Digital Volume` are not registered, so the audio HAL does not change these gains through ALSA.
 
-## Zygote CPU-to-DDR bandwidth boost
+## 3. Force Fast Charge
+
+Raises the input current limit of a standard USB data port (SDP) connection above the usual 500 mA (900 mA for USB 3) limit of the QPNP SMB5 charger. When enabled, the SDP input current limit is set to the selected level and the charger runs in high-current mode. Automatic input current limiting (AICL) still lowers the current when the source cannot supply it.
+
+- Kconfig: `CONFIG_FORCE_FAST_CHARGE` (enabled in `nocturne_defconfig`)
+- Sysfs directory: `/sys/kernel/fast_charge/`
+  - `force_fast_charge`: `0` = off (default), `1` = on
+  - `usb_charge_level`: input current in mA; allowed values are 500, 900, 1000, 1200 and 1500 (default 1500)
+  - `fast_charge_levels`: read-only list of allowed levels
+- Changes apply immediately by re-running the input current limit election.
+- Settings are not saved across reboots; apply them from an init script or a kernel manager.
+- Only SDP connections are affected; wall chargers and other charger types keep their normal behaviour.
+- Use a cable and USB port that can deliver the selected current. A weak port can hit overcurrent protection.
+
+## 4. TCP BBR with FQ and internal pacing
+
+TCP BBR is the default congestion control, and the Fair Queue (FQ) packet scheduler is the default queuing discipline for network interfaces brought up after boot.
+
+- Kconfig: `CONFIG_DEFAULT_BBR`, `CONFIG_NET_SCH_FQ` and `CONFIG_NET_SCH_FQ_DEFAULT` (all enabled in `nocturne_defconfig`).
+- BBR paces its transmissions. When a flow goes through FQ, FQ does the pacing. On interfaces without FQ, TCP paces the flow itself with a high resolution timer.
+- `cubic`, `reno` and `westwood` stay available through the `net.ipv4.tcp_congestion_control` sysctl.
+- The default queuing discipline can be changed with the `net.core.default_qdisc` sysctl; interfaces already up keep their current one until they are brought up again.
+
+## 5. Zygote CPU-to-DDR bandwidth boost
 
 - Source: `drivers/devfreq/devfreq_devbw.c`, with hooks in `fs/exec.c` and `kernel/cgroup.c`. Kconfig: `CONFIG_ZYGOTE_DDR_BW_BOOST=y`.
 - Raises the CPU-to-DDR bandwidth vote (the `qcom,cpubw` devfreq device) to its highest level for a short time whenever an app process forked from zygote is moved into the `top-app` cgroup. This speeds up app launches and app switching.
@@ -79,7 +117,23 @@ Directory: `/sys/module/devfreq_devbw/parameters/`.
 - Only the `top-app` cgroup triggers the boost, and only for processes whose parent is zygote.
 - Settings are not saved across reboots.
 
-## Dynamic Fsync
+## 6. Devfreq high-priority workqueue
+
+- Source: `drivers/devfreq/devfreq.c`.
+- The `devfreq_wq` workqueue is created with `WQ_HIGHPRI`, so devfreq monitoring work runs promptly when the CPUs are busy. This lets devfreq governors, such as the ones voting CPU-to-DDR bandwidth, react to load changes sooner.
+- The workqueue keeps the freezable, unbound and memory-reclaim flags it had before.
+- No sysfs nodes or parameters. Always enabled.
+- The separate workqueue of the Adreno GPU governor (`governor_msm_adreno_tz`) is not changed.
+
+## 7. LZ4 library update
+
+The in-kernel LZ4 compressor and decompressor (`lib/lz4/`, `include/linux/lz4.h`) are updated from the legacy 2012 code to the LZ4 1.9.x based implementation used by upstream Linux 5.3 and later. This speeds up LZ4 and LZ4HC compression and decompression, which benefits ZRAM when `lz4` or `lz4hc` is selected as `comp_algorithm`.
+
+- New API: `LZ4_compress_default()`, `LZ4_compress_HC()`, `LZ4_decompress_safe()`, `LZ4_decompress_fast()` and `LZ4_compressBound()`; the old `lz4_compress()` family is removed.
+- The crypto `lz4` and `lz4hc` algorithms, pstore LZ4 compression, SquashFS LZ4 decompression and the LZ4 initramfs decompressor are ported to the new API.
+- The compressed LZ4 block format is unchanged, so existing LZ4 data stays readable.
+
+## 8. Dynamic Fsync
 
 - Source: `fs/dyn_sync_cntrl.c`, with hooks in `fs/sync.c`. Kconfig: `CONFIG_DYNAMIC_FSYNC=y`.
 - Version 2.0. Based on the dynamic fsync idea by Paul Reioux (faux123).
@@ -101,44 +155,7 @@ Directory: `/sys/module/devfreq_devbw/parameters/`.
 - Data written while the screen is on and not yet written back by the kernel can be lost on a crash or sudden power loss.
 - Settings are not saved across reboots.
 
-## Devfreq high-priority workqueue
-
-- Source: `drivers/devfreq/devfreq.c`.
-- The `devfreq_wq` workqueue is created with `WQ_HIGHPRI`, so devfreq monitoring work runs promptly when the CPUs are busy. This lets devfreq governors, such as the ones voting CPU-to-DDR bandwidth, react to load changes sooner.
-- The workqueue keeps the freezable, unbound and memory-reclaim flags it had before.
-- No sysfs nodes or parameters. Always enabled.
-- The separate workqueue of the Adreno GPU governor (`governor_msm_adreno_tz`) is not changed.
-
-## Force Fast Charge
-
-Raises the input current limit of a standard USB data port (SDP) connection above the usual 500 mA (900 mA for USB 3) limit of the QPNP SMB5 charger. When enabled, the SDP input current limit is set to the selected level and the charger runs in high-current mode. Automatic input current limiting (AICL) still lowers the current when the source cannot supply it.
-
-- Kconfig: `CONFIG_FORCE_FAST_CHARGE` (enabled in `nocturne_defconfig`)
-- Sysfs directory: `/sys/kernel/fast_charge/`
-  - `force_fast_charge`: `0` = off (default), `1` = on
-  - `usb_charge_level`: input current in mA; allowed values are 500, 900, 1000, 1200 and 1500 (default 1500)
-  - `fast_charge_levels`: read-only list of allowed levels
-- Changes apply immediately by re-running the input current limit election.
-- Settings are not saved across reboots; apply them from an init script or a kernel manager.
-- Only SDP connections are affected; wall chargers and other charger types keep their normal behaviour.
-- Use a cable and USB port that can deliver the selected current. A weak port can hit overcurrent protection.
-
-## LZ4 library update
-
-The in-kernel LZ4 compressor and decompressor (`lib/lz4/`, `include/linux/lz4.h`) are updated from the legacy 2012 code to the LZ4 1.9.x based implementation used by upstream Linux 5.3 and later. This speeds up LZ4 and LZ4HC compression and decompression, which benefits ZRAM when `lz4` or `lz4hc` is selected as `comp_algorithm`.
-
-- New API: `LZ4_compress_default()`, `LZ4_compress_HC()`, `LZ4_decompress_safe()`, `LZ4_decompress_fast()` and `LZ4_compressBound()`; the old `lz4_compress()` family is removed.
-- The crypto `lz4` and `lz4hc` algorithms, pstore LZ4 compression, SquashFS LZ4 decompression and the LZ4 initramfs decompressor are ported to the new API.
-- The compressed LZ4 block format is unchanged, so existing LZ4 data stays readable.
-
-## FQ default queuing discipline
-
-Enables the Fair Queue (FQ) packet scheduler and makes it the default queuing discipline for network interfaces brought up after boot. TCP BBR, the default congestion control, paces its transmissions: FQ does the pacing for flows that go through it, and on interfaces without FQ, TCP paces the flow itself with a high resolution timer.
-
-- Kconfig: `CONFIG_NET_SCH_FQ` and `CONFIG_NET_SCH_FQ_DEFAULT` (both enabled in `nocturne_defconfig`)
-- The default can still be changed at runtime with the `net.core.default_qdisc` sysctl; interfaces already up keep their current queuing discipline until they are brought up again.
-
-## Link-Time Optimization (LTO)
+## 9. Link-Time Optimization (LTO)
 
 Adds a Kconfig choice for clang Link-Time Optimization. Code is optimized across file boundaries at link time.
 
@@ -152,7 +169,7 @@ Adds a Kconfig choice for clang Link-Time Optimization. Code is optimized across
 - The final `vmlinux` link uses the regular `LD`.
 - `CONFIG_CFI_CLANG` requires full LTO.
 
-## Compiler optimization level and Cortex-A53 tuning
+## 10. Compiler optimization level and Cortex-A53 tuning
 
 Adds a `-O3` optimization level and a Cortex-A53 code generation option.
 
