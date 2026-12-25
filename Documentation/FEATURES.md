@@ -17,6 +17,9 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 11 | [WireGuard](#11-wireguard) | Network | In-kernel WireGuard VPN | Available, no tunnel configured |
 | 12 | [Boeffla wakelock blocker](#12-boeffla-wakelock-blocker) | Power | Block selected wakeup sources | Nothing blocked |
 | 13 | [Adreno Idler](#13-adreno-idler) | GPU | Lower GPU frequency sooner when nearly idle | On |
+| 14 | [SBalance IRQ balancer](#14-sbalance-irq-balancer) | Scheduler | Spread interrupts across CPU cores | On |
+| 15 | [Zstandard 1.5.7](#15-zstandard-157) | Memory | Newer zstd for zRAM and the crypto API | Selectable |
+| 16 | [Schedutil updates](#16-schedutil-updates) | CPU | Gradual IO boost and cleaner limit changes | On |
 
 ## 1. KCAL color control
 
@@ -216,3 +219,33 @@ Adds a `-O3` optimization level.
 | `adreno_idler_idleworkload` | 4325 | Busy time below this counts as idle |
 | `adreno_idler_idlewait` | 20 | Idle samples needed before stepping down |
 | `adreno_idler_downdifferential` | 20 | Load percentage below which it may step down |
+
+## 14. SBalance IRQ balancer
+
+- Source: `kernel/irq/sbalance.c`. Kconfig: `CONFIG_IRQ_SBALANCE=y`.
+- SBalance by Sultan Alsawaf.
+- Every 3 seconds (`CONFIG_IRQ_SBALANCE_POLL_MSEC`) it counts the interrupts handled by each CPU and moves movable IRQs from the busiest core to the less busy ones. Isolated CPUs are left out.
+- CPUs can be excluded at build time with `CONFIG_SBALANCE_EXCLUDE_CPUS`.
+- Node: `/sys/module/sbalance/parameters/enabled`, default `Y`. `N` stops further balancing.
+
+## 15. Zstandard 1.5.7
+
+- Source: `lib/zstd/`, taken from Linux 6.18, with `crypto/zstd.c` moved to the new API.
+- Used by the `zstd` algorithm of the crypto API, including zRAM. LZ4 stays available.
+- To use it for zRAM, select it while the device is not initialized:
+
+```sh
+swapoff /dev/block/zram0
+echo 1 > /sys/block/zram0/reset
+echo zstd > /sys/block/zram0/comp_algorithm
+echo <size> > /sys/block/zram0/disksize
+mkswap /dev/block/zram0
+swapon /dev/block/zram0
+```
+
+## 16. Schedutil updates
+
+- Source: `kernel/sched/cpufreq_schedutil.c`, backported from later kernels.
+- IO boost starts at the minimum frequency, doubles while IO wakeups continue and halves when they stop, instead of jumping to the maximum frequency.
+- A change of the frequency limits is applied at once, without the rate limit delay, and no longer marks the current frequency as invalid.
+- A frequency request held back by the rate limit or the busy CPU check is computed again on the next update.

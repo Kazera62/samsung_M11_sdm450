@@ -123,6 +123,13 @@ static bool __irq_can_set_affinity(struct irq_desc *desc)
 	return true;
 }
 
+#ifdef CONFIG_IRQ_SBALANCE
+bool irq_can_set_affinity_desc(struct irq_desc *desc)
+{
+	return __irq_can_set_affinity(desc);
+}
+#endif
+
 /**
  *	irq_can_set_affinity - Check if the affinity of a given irq can be set
  *	@irq:		Interrupt to check

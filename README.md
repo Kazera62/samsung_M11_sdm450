@@ -17,6 +17,9 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 11. [WireGuard](Documentation/FEATURES.md#11-wireguard): In-kernel WireGuard VPN
 12. [Boeffla wakelock blocker](Documentation/FEATURES.md#12-boeffla-wakelock-blocker): Block selected wakeup sources
 13. [Adreno Idler](Documentation/FEATURES.md#13-adreno-idler): Lower GPU frequency sooner when nearly idle
+14. [SBalance IRQ balancer](Documentation/FEATURES.md#14-sbalance-irq-balancer): Spread interrupts across CPU cores
+15. [Zstandard 1.5.7](Documentation/FEATURES.md#15-zstandard-157): Newer zstd for zRAM and the crypto API
+16. [Schedutil updates](Documentation/FEATURES.md#16-schedutil-updates): Gradual IO boost and cleaner limit changes
 
 ## Documentation
 

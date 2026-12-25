@@ -318,6 +318,7 @@ static RADIX_TREE(irq_desc_tree, GFP_KERNEL);
 static void irq_insert_desc(unsigned int irq, struct irq_desc *desc)
 {
 	radix_tree_insert(&irq_desc_tree, irq, desc);
+	sbalance_desc_add(desc);
 }
 
 struct irq_desc *irq_to_desc(unsigned int irq)
@@ -420,6 +421,7 @@ static void free_desc(unsigned int irq)
 	 * irq_sysfs_init() as well.
 	 */
 	irq_sysfs_del(desc);
+	sbalance_desc_del(desc);
 	delete_irq_desc(irq);
 
 	/*
