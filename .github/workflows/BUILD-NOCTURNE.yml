@@ -309,6 +309,11 @@ jobs:
         shell: bash
         run: bash "$CI_SCRIPTS/bakasu-preinit-runner-linker.sh"
 
+      - name: "🔧 Fix unused length in the BakaSU preinit hook"
+        if: matrix.variant == 'root'
+        shell: bash
+        run: bash "$CI_SCRIPTS/bakasu-preinit-unused-len.sh"
+
       - name: "✅ Validate SUSFS integration"
         if: matrix.variant == 'root'
         shell: bash
