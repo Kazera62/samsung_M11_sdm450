@@ -150,6 +150,13 @@ config PM_AUTOSLEEP
 	Allow the kernel to trigger a system transition into a global sleep
 	state automatically whenever there are no active wakeup sources.
 
+config BOEFFLA_WL_BLOCKER
+	bool "Boeffla generic wakelock blocker"
+	depends on PM_SLEEP
+	help
+	  Block user selected wakeup sources through
+	  /sys/class/misc/boeffla_wakelock_blocker/.
+
 config PM_WAKELOCKS
 	bool "User space wakeup sources interface"
 	depends on PM_SLEEP

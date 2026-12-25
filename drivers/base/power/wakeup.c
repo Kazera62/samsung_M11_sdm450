@@ -22,6 +22,16 @@
 
 #include "power.h"
 
+#ifdef CONFIG_BOEFFLA_WL_BLOCKER
+#include "boeffla_wl_blocker.h"
+
+char list_wl_search[LENGTH_LIST_WL_SEARCH];
+bool wl_blocker_active;
+bool wl_blocker_debug;
+
+static void wakeup_source_deactivate(struct wakeup_source *ws);
+#endif
+
 /*
  * If set, the suspend/hibernate code will abort transitions to a sleep state
  * if wakeup events are registered during or immediately before the transition.
@@ -554,12 +564,44 @@ static void wakeup_source_activate(struct wakeup_source *ws)
 	trace_wakeup_source_activate(ws->name, cec);
 }
 
+#ifdef CONFIG_BOEFFLA_WL_BLOCKER
+/* Called with ws->lock held. Returns true if the wakeup source is blocked. */
+static bool check_for_block(struct wakeup_source *ws)
+{
+	char wakelock_name[53];
+	size_t length;
+
+	if (!wl_blocker_active || !ws->name)
+		return false;
+
+	length = strlen(ws->name);
+	if (length < 1 || length > 50)
+		return false;
+
+	snprintf(wakelock_name, sizeof(wakelock_name), ";%s;", ws->name);
+	if (!strstr(list_wl_search, wakelock_name))
+		return false;
+
+	if (wl_blocker_debug)
+		pr_info("Boeffla WL blocker: %s blocked\n", ws->name);
+
+	if (ws->active)
+		wakeup_source_deactivate(ws);
+
+	return true;
+}
+#endif
+
 /**
  * wakeup_source_report_event - Report wakeup event using the given source.
  * @ws: Wakeup source to report the event for.
  */
 static void wakeup_source_report_event(struct wakeup_source *ws)
 {
+#ifdef CONFIG_BOEFFLA_WL_BLOCKER
+	if (check_for_block(ws))
+		return;
+#endif
 	ws->event_count++;
 	/* This is racy, but the counter is approximate anyway. */
 	if (events_check_enabled)

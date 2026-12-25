@@ -86,6 +86,12 @@ config SIMPLE_GPU_ALGORITHM
 	help
 	  Simple user configurable GPU controlling algorithm
 
+config ADRENO_IDLER
+	bool "Adreno Idler"
+	depends on DEVFREQ_GOV_QCOM_ADRENO_TZ
+	help
+	  Lower the Adreno GPU frequency sooner while it is nearly idle.
+
 config QCOM_BIMC_BWMON
 	tristate "QCOM BIMC Bandwidth monitor hardware"
 	depends on ARCH_QCOM

@@ -14,6 +14,9 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 8. [Dynamic Fsync](Documentation/FEATURES.md#8-dynamic-fsync): Deferred fsync while the screen is on
 9. [Link-Time Optimization (LTO)](Documentation/FEATURES.md#9-link-time-optimization-lto): ThinLTO and full LTO with Clang
 10. [Compiler optimization level](Documentation/FEATURES.md#10-compiler-optimization-level): `-O3` optimization level
+11. [WireGuard](Documentation/FEATURES.md#11-wireguard): In-kernel WireGuard VPN
+12. [Boeffla wakelock blocker](Documentation/FEATURES.md#12-boeffla-wakelock-blocker): Block selected wakeup sources
+13. [Adreno Idler](Documentation/FEATURES.md#13-adreno-idler): Lower GPU frequency sooner when nearly idle
 
 ## Documentation
 

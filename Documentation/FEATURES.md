@@ -14,6 +14,9 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 8 | [Dynamic Fsync](#8-dynamic-fsync) | Storage | Deferred fsync while the screen is on | Off |
 | 9 | [Link-Time Optimization (LTO)](#9-link-time-optimization-lto) | Build | ThinLTO and full LTO with Clang | Off (no LTO) |
 | 10 | [Compiler optimization level](#10-compiler-optimization-level) | Build | `-O3` optimization level | `-O2` |
+| 11 | [WireGuard](#11-wireguard) | Network | In-kernel WireGuard VPN | Available, no tunnel configured |
+| 12 | [Boeffla wakelock blocker](#12-boeffla-wakelock-blocker) | Power | Block selected wakeup sources | Nothing blocked |
+| 13 | [Adreno Idler](#13-adreno-idler) | GPU | Lower GPU frequency sooner when nearly idle | On |
 
 ## 1. KCAL color control
 
@@ -177,3 +180,39 @@ Adds a `-O3` optimization level.
   - `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE`: `-O2` (default).
   - `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3`: `-O3`.
   - `CONFIG_CC_OPTIMIZE_FOR_SIZE`: `-Os`.
+
+## 11. WireGuard
+
+- Source: `net/wireguard/`. Kconfig: `CONFIG_WIREGUARD=y`.
+- Backport from [wireguard-linux-compat](https://github.com/WireGuard/wireguard-linux-compat) 1.0.20220627.
+- Used by the kernel backend of the WireGuard app (needs root), or with `ip link add wg0 type wireguard` and the `wg` tool.
+- Version: `/sys/module/wireguard/version`.
+
+## 12. Boeffla wakelock blocker
+
+- Source: `drivers/base/power/boeffla_wl_blocker.c`, hook in `drivers/base/power/wakeup.c`. Kconfig: `CONFIG_BOEFFLA_WL_BLOCKER=y`.
+- Boeffla wakelock blocker 1.1.0 by andip71.
+- Sysfs directory: `/sys/class/misc/boeffla_wakelock_blocker/`.
+
+| Node | Values | Default | Effect |
+|---|---|---|---|
+| `wakelock_blocker` | Names separated by `;`, up to 1023 characters | empty | Wakeup sources to block |
+| `wakelock_blocker_default` | Names separated by `;`, up to 99 characters | empty | Second block list |
+| `debug` | 0 or 1 | 0 | Log blocked names; reading shows the current lists |
+| `version` | read-only | 1.1.0 | Driver version |
+
+- A name of 1 to 50 characters is matched exactly. An empty write clears a list.
+
+## 13. Adreno Idler
+
+- Source: `drivers/devfreq/adreno_idler.c`, hook in `drivers/devfreq/governor_msm_adreno_tz.c`. Kconfig: `CONFIG_ADRENO_IDLER=y`.
+- Adreno Idler 1.1 by arter97.
+- Works with the `msm-adreno-tz` GPU governor. After a run of near-idle samples it steps the frequency down one level; busy samples are left to the governor.
+- Directory: `/sys/module/adreno_idler/parameters/`.
+
+| Node | Default | Effect |
+|---|---|---|
+| `adreno_idler_active` | `Y` | `N` turns the idler off |
+| `adreno_idler_idleworkload` | 4325 | Busy time below this counts as idle |
+| `adreno_idler_idlewait` | 20 | Idle samples needed before stepping down |
+| `adreno_idler_downdifferential` | 20 | Load percentage below which it may step down |
