@@ -658,16 +658,13 @@ jobs:
           printf 'Image.gz-dtb: %s bytes\n' "$(stat -c %s "$image_gz_dtb")"
           printf 'Samsung DTB count: %s\n' "$dtb_count"
 
-          # Ship the DTBs as a separate dtb file: it is the data appended after Image.gz.
+          # Ship the DTBs as a separate dtb file, joined in name order so both
+          # variants get identical bytes (the kernel Makefile uses unsorted find).
           # Removing Image.gz-dtb makes the packaging step pick Image.gz.
-          gz_size="$(stat -c %s "$image_gz")"
-          cmp -s -n "$gz_size" "$image_gz" "$image_gz_dtb" || {
-            echo "::error::Image.gz-dtb does not start with Image.gz."
-            exit 1
-          }
-          tail -c +"$((gz_size + 1))" "$image_gz_dtb" > "$boot_dir/dtb"
+          find "$dtb_dir" -maxdepth 1 -type f -name '*.dtb' | LC_ALL=C sort |
+            xargs cat > "$boot_dir/dtb"
           if [[ "$(head -c 4 "$boot_dir/dtb" | od -An -tx1 | tr -d ' \n')" != "d00dfeed" ]]; then
-            echo "::error::Extracted dtb does not start with a device tree header."
+            echo "::error::Joined dtb does not start with a device tree header."
             exit 1
           fi
           rm -f "$image_gz_dtb"
