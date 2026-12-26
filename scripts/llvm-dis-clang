@@ -22,7 +22,7 @@ done
 cc="${LLVM_DIS_CLANG:-clang}"
 
 if [ "$out" != "-" ]; then
-	exec "$cc" -Wno-override-module -x ir -S -emit-llvm -o "$out" "$in"
+	exec "$cc" $LLVM_DIS_FLAGS -Wno-override-module -x ir -S -emit-llvm -o "$out" "$in"
 fi
 
 # Callers usually stop reading early (grep -q), which would make clang report
@@ -31,7 +31,7 @@ fi
 tmp="$(mktemp)" || exit 1
 trap 'rm -f "$tmp"' EXIT HUP INT TERM
 
-"$cc" -Wno-override-module -x ir -S -emit-llvm -o "$tmp" "$in" || exit $?
+"$cc" $LLVM_DIS_FLAGS -Wno-override-module -x ir -S -emit-llvm -o "$tmp" "$in" || exit $?
 # SIGPIPE can be ignored by the build environment, so a closed pipe would make
 # cat report a write error. The consumer already has what it needs then.
 cat "$tmp" 2>/dev/null

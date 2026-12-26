@@ -707,6 +707,8 @@ endif
 LLVM_AR		:= llvm-ar
 LLVM_DIS	:= $(shell command -v llvm-dis >/dev/null 2>&1 && echo llvm-dis || echo $(srctree)/scripts/llvm-dis-clang)
 export LLVM_AR LLVM_DIS
+# the fallback has to parse the bitcode for the kernel target, not the host
+export LLVM_DIS_FLAGS = $(filter --target=%,$(KBUILD_CFLAGS))
 endif
 
 # The arch Makefile can set ARCH_{CPP,A,C}FLAGS to override the default
