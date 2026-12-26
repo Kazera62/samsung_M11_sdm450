@@ -21,6 +21,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 15 | [Zstandard 1.5.7](#15-zstandard-157) | Memory | Newer zstd for zRAM and the crypto API | Selectable |
 | 16 | [Schedutil updates](#16-schedutil-updates) | CPU | Gradual IO boost and cleaner limit changes | On |
 | 17 | [Polly loop optimizer](#17-polly-loop-optimizer) | Compiler | Extra loop optimization with Clang | On |
+| 18 | [Simple LMK](#18-simple-lmk) | Memory | Kernel low memory killer | On |
 
 ## 1. KCAL color control
 
@@ -256,3 +257,10 @@ swapon /dev/block/zram0
 - Source: `Makefile`, `init/Kconfig`. Kconfig: `CONFIG_LLVM_POLLY=y`.
 - Runs LLVM Polly on loops at compile time, and also at link time when Clang LTO is enabled.
 - Needs a Clang build that includes Polly, such as Neutron Clang. Other compilers build the kernel without it.
+
+## 18. Simple LMK
+
+- Source: `drivers/android/simple_lmk.c`. Kconfig: `CONFIG_ANDROID_SIMPLE_LMK=y`.
+- Simple LMK by Sultan Alsawaf. It replaces the Android low memory killer (`CONFIG_ANDROID_LOW_MEMORY_KILLER`).
+- When page reclaim struggles, it kills the least important processes first until at least 128 MiB is freed (`CONFIG_ANDROID_SIMPLE_LMK_MINFREE`).
+- It provides `/sys/module/lowmemorykiller/parameters/minfree`, so `lmkd` leaves the killing to the kernel. The killer starts when `lmkd` writes to it.

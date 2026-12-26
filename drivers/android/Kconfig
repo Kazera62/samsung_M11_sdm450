@@ -54,6 +54,29 @@ config ANDROID_BINDER_IPC_SELFTEST
 	  exhaustively with combinations of various buffer sizes and
 	  alignments.
 
+config ANDROID_SIMPLE_LMK
+	bool "Simple Android Low Memory Killer"
+	depends on !ANDROID_LOW_MEMORY_KILLER
+	---help---
+	  A small in-kernel low memory killer by Sultan Alsawaf. It kills the
+	  least important processes first, based on the priorities Android
+	  gives them, when page reclaim struggles to free memory. lmkd leaves
+	  the killing to the kernel when it is present.
+
+if ANDROID_SIMPLE_LMK
+
+config ANDROID_SIMPLE_LMK_MINFREE
+	int "Minimum MiB of memory to free per reclaim"
+	range 8 512
+	default 128
+
+config ANDROID_SIMPLE_LMK_TIMEOUT_MSEC
+	int "Reclaim timeout in milliseconds"
+	range 50 1000
+	default 200
+
+endif
+
 endif # if ANDROID
 
 endmenu

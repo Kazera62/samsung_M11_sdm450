@@ -35,6 +35,7 @@
 #include <linux/freezer.h>
 #include <linux/ftrace.h>
 #include <linux/ratelimit.h>
+#include <linux/simple_lmk.h>
 #include <linux/kthread.h>
 #include <linux/init.h>
 #include <linux/show_mem_notifier.h>
@@ -730,6 +731,15 @@ static void mark_oom_victim(struct task_struct *tsk)
 	atomic_inc(&oom_victims);
 	trace_mark_victim(tsk->pid);
 }
+
+#ifdef CONFIG_ANDROID_SIMPLE_LMK
+/* The caller holds task_lock() on @tsk, which has an mm */
+void simple_lmk_mark_victim(struct task_struct *tsk)
+{
+	if (!oom_killer_disabled)
+		mark_oom_victim(tsk);
+}
+#endif
 
 /**
  * exit_oom_victim - note the exit of an OOM victim
