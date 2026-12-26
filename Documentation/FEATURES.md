@@ -21,6 +21,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 15 | [Zstandard 1.5.7](#15-zstandard-157) | Memory | Newer zstd for zRAM and the crypto API | Selectable |
 | 16 | [Schedutil updates](#16-schedutil-updates) | CPU | Gradual IO boost and cleaner limit changes | On |
 | 17 | [Polly loop optimizer](#17-polly-loop-optimizer) | Compiler | Extra loop optimization with Clang | On |
+| 18 | [TCP BBR2](#18-tcp-bbr2) | Network | BBR version 2 congestion control | Available |
 
 ## 1. KCAL color control
 
@@ -256,3 +257,11 @@ swapon /dev/block/zram0
 - Source: `Makefile`, `init/Kconfig`. Kconfig: `CONFIG_LLVM_POLLY=y`.
 - Runs LLVM Polly on loops at compile time, and also at link time when Clang LTO is enabled.
 - Needs a Clang build that includes Polly, such as Neutron Clang. Other compilers build the kernel without it.
+
+## 18. TCP BBR2
+
+- Source: `net/ipv4/tcp_bbr2.c`. Kconfig: `CONFIG_TCP_CONG_BBR2=y`.
+- BBR2 from Google's BBR v2 alpha, ported to 4.9 and registered as `bbr2`. BBR stays the default.
+- It bounds the data in flight using packet loss along with the bandwidth and round-trip time model.
+- The ECN response and PLB of the upstream alpha are not included.
+- Select it with `sysctl -w net.ipv4.tcp_congestion_control=bbr2` or in a kernel manager app.
