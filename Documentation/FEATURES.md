@@ -23,6 +23,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 17 | [Polly loop optimizer](#17-polly-loop-optimizer) | Compiler | Extra loop optimization with Clang | On |
 | 18 | [TCP BBR2](#18-tcp-bbr2) | Network | BBR version 2 congestion control | Available |
 | 19 | [BFQ I/O scheduler](#19-bfq-io-scheduler) | Storage | Budget Fair Queueing scheduler | Available |
+| 20 | [Page allocator latency](#20-page-allocator-latency) | Memory | Shorter lock and IRQ-off sections when freeing pages | On |
 
 ## 1. KCAL color control
 
@@ -273,3 +274,11 @@ swapon /dev/block/zram0
 - BFQ v8r12 for 4.9 from the BFQ project, by Paolo Valente and others, with its later 4.9 fixes. `noop` stays the default.
 - It shares storage bandwidth between processes and favours interactive ones, so apps stay responsive while other I/O runs in the background.
 - Select it with `echo bfq > /sys/block/mmcblk0/queue/scheduler` or in a kernel manager app. Details are in `Documentation/block/bfq-iosched.txt`.
+
+## 20. Page allocator latency
+
+- Source: `mm/page_alloc.c`. No Kconfig option; always built in.
+- Backported from Linux 4.15 and 4.17 and adapted to 4.9.
+- Pages leaving the per-CPU lists are picked before `zone->lock` is taken, so other CPUs wait less for the lock.
+- The buddy of each page in the first batch is prefetched ahead of the merge done under the lock.
+- Freeing a list of pages disables interrupts once per 32 pages instead of once per page.
