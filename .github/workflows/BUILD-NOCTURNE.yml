@@ -65,6 +65,7 @@ on:
           - noop
           - deadline
           - cfq
+          - bfq
       compression_algorithm:
         description: "zRAM compressor"
         required: true
@@ -370,6 +371,7 @@ jobs:
               "cfq": ("CFQ", "cfq"),
               "noop": ("NOOP", "noop"),
               "deadline": ("DEADLINE", "deadline"),
+              "bfq": ("BFQ", "bfq"),
           }
           io_value = os.environ.get("IO_DEFAULT_SCHEDULER", "")
           if io_value not in io_map:
@@ -459,7 +461,7 @@ jobs:
           )
           lines = replace_choice(
               lines,
-              r"^(?:# )?CONFIG_DEFAULT_(?:DEADLINE|CFQ|NOOP)(?:=.*| is not set)$",
+              r"^(?:# )?CONFIG_DEFAULT_(?:DEADLINE|CFQ|BFQ|NOOP)(?:=.*| is not set)$",
               [f"CONFIG_DEFAULT_{io_upper}=y"],
           )
           lines = replace_choice(
