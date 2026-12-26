@@ -22,6 +22,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 16. [Schedutil updates](Documentation/FEATURES.md#16-schedutil-updates): Gradual IO boost and cleaner limit changes
 17. [Polly loop optimizer](Documentation/FEATURES.md#17-polly-loop-optimizer): Extra loop optimization with Clang
 18. [Simple LMK](Documentation/FEATURES.md#18-simple-lmk): Kernel low memory killer by Sultan Alsawaf
+19. [TCP BBR2](Documentation/FEATURES.md#19-tcp-bbr2): Second version of BBR, selectable as `bbr2`
 
 ## Documentation
 

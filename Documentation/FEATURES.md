@@ -22,6 +22,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 16 | [Schedutil updates](#16-schedutil-updates) | CPU | Gradual IO boost and cleaner limit changes | On |
 | 17 | [Polly loop optimizer](#17-polly-loop-optimizer) | Compiler | Extra loop optimization with Clang | On |
 | 18 | [Simple LMK](#18-simple-lmk) | Memory | Kernel low memory killer | On |
+| 19 | [TCP BBR2](#19-tcp-bbr2) | Network | BBR version 2 congestion control | Available |
 
 ## 1. KCAL color control
 
@@ -264,3 +265,11 @@ swapon /dev/block/zram0
 - Simple LMK by Sultan Alsawaf. It replaces the Android low memory killer (`CONFIG_ANDROID_LOW_MEMORY_KILLER`).
 - When page reclaim struggles, it kills the least important processes first until at least 128 MiB is freed (`CONFIG_ANDROID_SIMPLE_LMK_MINFREE`).
 - It provides `/sys/module/lowmemorykiller/parameters/minfree`, so `lmkd` leaves the killing to the kernel. The killer starts when `lmkd` writes to it.
+
+## 19. TCP BBR2
+
+- Source: `net/ipv4/tcp_bbr2.c`. Kconfig: `CONFIG_TCP_CONG_BBR2=y`.
+- BBR2 from Google's BBR v2 alpha, ported to 4.9 and registered as `bbr2`. BBR stays the default.
+- It bounds the data in flight using packet loss along with the bandwidth and round-trip time model.
+- The ECN response and PLB of the upstream alpha are not included.
+- Select it with `sysctl -w net.ipv4.tcp_congestion_control=bbr2` or in a kernel manager app.

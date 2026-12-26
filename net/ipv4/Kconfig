@@ -666,6 +666,18 @@ config TCP_CONG_BBR
 	bufferbloat, policers, or AQM schemes that do not provide a delay
 	signal. It requires the fq ("Fair Queue") pacing packet scheduler.
 
+config TCP_CONG_BBR2
+	tristate "BBR2 TCP"
+	default n
+	---help---
+
+	BBR2 is the second version of the BBR (Bottleneck Bandwidth and RTT)
+	congestion control. In addition to the delivery rate and round-trip
+	time model of BBR, it bounds the amount of data in flight using packet
+	loss signals, which lowers retransmissions and shares a bottleneck
+	more fairly with other congestion control algorithms.
+	It is registered as "bbr2" and can be used next to BBR.
+
 choice
 	prompt "Default TCP congestion control"
 	default DEFAULT_CUBIC
@@ -703,6 +715,9 @@ choice
 	config DEFAULT_BBR
 		bool "BBR" if TCP_CONG_BBR=y
 
+	config DEFAULT_BBR2
+		bool "BBR2" if TCP_CONG_BBR2=y
+
 	config DEFAULT_RENO
 		bool "Reno"
 endchoice
@@ -727,6 +742,7 @@ config DEFAULT_TCP_CONG
 	default "dctcp" if DEFAULT_DCTCP
 	default "cdg" if DEFAULT_CDG
 	default "bbr" if DEFAULT_BBR
+	default "bbr2" if DEFAULT_BBR2
 	default "cubic"
 
 config TCP_MD5SIG
