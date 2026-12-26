@@ -788,6 +788,21 @@ else
 KBUILD_CFLAGS   += -O2
 endif
 
+ifdef CONFIG_LLVM_POLLY
+polly-flags	:= -mllvm -polly \
+		   -mllvm -polly-invariant-load-hoisting \
+		   -mllvm -polly-vectorizer=stripmine
+ifneq ($(call cc-option,$(polly-flags)),)
+KBUILD_CFLAGS	+= $(polly-flags)
+# with LTO the loop passes also run at link time, in ld.lld
+ifdef CONFIG_LTO_CLANG
+LDFLAGS		+= $(polly-flags)
+endif
+else
+$(info Polly is not available in this compiler, building without it)
+endif
+endif
+
 # Tell gcc to never replace conditional load with a non-conditional one
 KBUILD_CFLAGS	+= $(call cc-option,--param=allow-store-data-races=0)
 KBUILD_CFLAGS	+= $(call cc-option,-fno-allow-store-data-races)

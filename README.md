@@ -20,6 +20,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 14. [SBalance IRQ balancer](Documentation/FEATURES.md#14-sbalance-irq-balancer): Spread interrupts across CPU cores
 15. [Zstandard 1.5.7](Documentation/FEATURES.md#15-zstandard-157): Newer zstd for zRAM and the crypto API
 16. [Schedutil updates](Documentation/FEATURES.md#16-schedutil-updates): Gradual IO boost and cleaner limit changes
+17. [Polly loop optimizer](Documentation/FEATURES.md#17-polly-loop-optimizer): Extra loop optimization with Clang
 
 ## Documentation
 

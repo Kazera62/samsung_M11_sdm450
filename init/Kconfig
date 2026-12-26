@@ -1535,6 +1535,13 @@ source "usr/Kconfig"
 
 endif
 
+config LLVM_POLLY
+	bool "Optimize loops with Polly (Clang)"
+	help
+	  Run LLVM's polyhedral loop optimizer. It needs a Clang build that
+	  includes Polly, such as Neutron Clang. Other compilers build the
+	  kernel without it.
+
 choice
 	prompt "Compiler optimization level"
 	default CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE

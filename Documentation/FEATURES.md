@@ -20,6 +20,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 14 | [SBalance IRQ balancer](#14-sbalance-irq-balancer) | Scheduler | Spread interrupts across CPU cores | On |
 | 15 | [Zstandard 1.5.7](#15-zstandard-157) | Memory | Newer zstd for zRAM and the crypto API | Selectable |
 | 16 | [Schedutil updates](#16-schedutil-updates) | CPU | Gradual IO boost and cleaner limit changes | On |
+| 17 | [Polly loop optimizer](#17-polly-loop-optimizer) | Compiler | Extra loop optimization with Clang | On |
 
 ## 1. KCAL color control
 
@@ -249,3 +250,9 @@ swapon /dev/block/zram0
 - IO boost starts at the minimum frequency, doubles while IO wakeups continue and halves when they stop, instead of jumping to the maximum frequency.
 - A change of the frequency limits is applied at once, without the rate limit delay, and no longer marks the current frequency as invalid.
 - A frequency request held back by the rate limit or the busy CPU check is computed again on the next update.
+
+## 17. Polly loop optimizer
+
+- Source: `Makefile`, `init/Kconfig`. Kconfig: `CONFIG_LLVM_POLLY=y`.
+- Runs LLVM Polly on loops at compile time, and also at link time when Clang LTO is enabled.
+- Needs a Clang build that includes Polly, such as Neutron Clang. Other compilers build the kernel without it.
