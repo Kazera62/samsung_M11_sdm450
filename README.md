@@ -22,6 +22,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 16. [Schedutil updates](Documentation/FEATURES.md#16-schedutil-updates): Gradual IO boost and cleaner limit changes
 17. [Polly loop optimizer](Documentation/FEATURES.md#17-polly-loop-optimizer): Extra loop optimization with Clang
 18. [TCP BBR2](Documentation/FEATURES.md#18-tcp-bbr2): Second version of BBR, selectable as `bbr2`
+19. [BFQ I/O scheduler](Documentation/FEATURES.md#19-bfq-io-scheduler): BFQ v8r12, selectable as `bfq`
 
 ## Documentation
 

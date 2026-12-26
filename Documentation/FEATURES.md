@@ -22,6 +22,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 16 | [Schedutil updates](#16-schedutil-updates) | CPU | Gradual IO boost and cleaner limit changes | On |
 | 17 | [Polly loop optimizer](#17-polly-loop-optimizer) | Compiler | Extra loop optimization with Clang | On |
 | 18 | [TCP BBR2](#18-tcp-bbr2) | Network | BBR version 2 congestion control | Available |
+| 19 | [BFQ I/O scheduler](#19-bfq-io-scheduler) | Storage | Budget Fair Queueing scheduler | Available |
 
 ## 1. KCAL color control
 
@@ -265,3 +266,10 @@ swapon /dev/block/zram0
 - It bounds the data in flight using packet loss along with the bandwidth and round-trip time model.
 - The ECN response and PLB of the upstream alpha are not included.
 - Select it with `sysctl -w net.ipv4.tcp_congestion_control=bbr2` or in a kernel manager app.
+
+## 19. BFQ I/O scheduler
+
+- Source: `block/bfq-iosched.c`. Kconfig: `CONFIG_IOSCHED_BFQ=y`.
+- BFQ v8r12 for 4.9 from the BFQ project, by Paolo Valente and others, with its later 4.9 fixes. `noop` stays the default.
+- It shares storage bandwidth between processes and favours interactive ones, so apps stay responsive while other I/O runs in the background.
+- Select it with `echo bfq > /sys/block/mmcblk0/queue/scheduler` or in a kernel manager app. Details are in `Documentation/block/bfq-iosched.txt`.
