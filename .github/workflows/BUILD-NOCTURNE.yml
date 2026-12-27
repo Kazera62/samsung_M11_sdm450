@@ -41,6 +41,11 @@ on:
         required: true
         type: boolean
         default: false
+      gpu_oc_650:
+        description: "GPU OC 650 MHz (SDM450, stock max 600)"
+        required: true
+        type: boolean
+        default: false
       send_zip_to_telegram:
         description: "Send ZIP to Telegram"
         required: true
@@ -126,6 +131,7 @@ env:
   # Kernel source branch chosen at dispatch; this workflow lives on the builder branch.
   KERNEL_BRANCH: "${{ inputs.kernel_branch }}"
   ENABLE_NETHUNTER: "${{ inputs.enable_nethunter && 'true' || 'false' }}"
+  GPU_OC_650: "${{ inputs.gpu_oc_650 && 'true' || 'false' }}"
   SEND_ZIP_TO_TELEGRAM: "${{ inputs.send_zip_to_telegram && 'true' || 'false' }}"
   CPU_DEFAULT_GOVERNOR: "${{ inputs.cpu_default_governor }}"
   IO_DEFAULT_SCHEDULER: "${{ inputs.io_default_scheduler }}"
@@ -430,6 +436,11 @@ jobs:
           if not declared(config_text, f"CONFIG_HZ_{hz_value}"):
               fail(f"CONFIG_HZ_{hz_value} is not defined by this branch's defconfig/Kconfig.")
 
+          gpu_oc = os.environ.get("GPU_OC_650", "false") == "true"
+          clk_kconfig = Path("drivers/clk/msm/Kconfig").read_text()
+          if gpu_oc and "config M11_GPU_OC_650" not in clk_kconfig:
+              fail("GPU OC 650 MHz is not available in this branch.")
+
           lto_map = {
               "none": "LTO_NONE",
               "thin": "LTO_CLANG_THIN",
@@ -490,6 +501,12 @@ jobs:
               [f"CONFIG_{opt_map[cc_opt]}=y"],
           )
 
+          lines = replace_choice(
+              lines,
+              r"^(?:# )?CONFIG_M11_GPU_OC_650(?:=.*| is not set)$",
+              ["CONFIG_M11_GPU_OC_650=y"] if gpu_oc else [],
+          )
+
           config_path.write_text("\n".join(lines) + "\n")
 
           # Only the zRAM default is changed. The kernel boot image stays gzip
@@ -515,6 +532,7 @@ jobs:
           print(f"  CONFIG_HZ: {hz_value}")
           print(f"  LTO: {lto_mode}")
           print(f"  Optimization: {cc_opt}")
+          print(f"  GPU OC 650 MHz: {'on' if gpu_oc else 'off'}")
           PY
 
       - name: "🔨 Compile kernel"
