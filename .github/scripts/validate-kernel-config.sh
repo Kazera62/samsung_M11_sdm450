@@ -104,20 +104,20 @@ if [[ "$cpu_gov_count" != "1" ]]; then
 fi
 
 case "$IO_DEFAULT_SCHEDULER" in
-  cfq|noop|deadline|bfq) io_upper="$(printf '%s' "$IO_DEFAULT_SCHEDULER" | tr '[:lower:]' '[:upper:]')" ;;
+  cfq|noop|deadline|bfq|sioplus) io_upper="$(printf '%s' "$IO_DEFAULT_SCHEDULER" | tr '[:lower:]' '[:upper:]')" ;;
   *) echo "::error::Invalid I/O scheduler selection: $IO_DEFAULT_SCHEDULER"; exit 1 ;;
 esac
 require_config "CONFIG_IOSCHED_$io_upper=y"
 require_config "CONFIG_DEFAULT_$io_upper=y"
 require_config "CONFIG_DEFAULT_IOSCHED=\"$IO_DEFAULT_SCHEDULER\""
-io_count="$(grep -Ec '^CONFIG_DEFAULT_(DEADLINE|CFQ|BFQ|NOOP)=y$' "$config" || true)"
+io_count="$(grep -Ec '^CONFIG_DEFAULT_(DEADLINE|CFQ|BFQ|SIOPLUS|NOOP)=y$' "$config" || true)"
 if [[ "$io_count" != "1" ]]; then
   echo "::error::Expected exactly one default I/O scheduler, found $io_count."
   exit 1
 fi
 
 case "$TCP_DEFAULT_CONGESTION" in
-  cubic|westwood|bbr|reno) tcp_lower="$TCP_DEFAULT_CONGESTION"; tcp_upper="$(printf '%s' "$tcp_lower" | tr '[:lower:]' '[:upper:]')" ;;
+  cubic|westwood|bbr|bbrplus|reno) tcp_lower="$TCP_DEFAULT_CONGESTION"; tcp_upper="$(printf '%s' "$tcp_lower" | tr '[:lower:]' '[:upper:]')" ;;
   *) echo "::error::Invalid TCP congestion selection: $TCP_DEFAULT_CONGESTION"; exit 1 ;;
 esac
 if [[ "$tcp_lower" != "reno" ]]; then
@@ -125,7 +125,7 @@ if [[ "$tcp_lower" != "reno" ]]; then
 fi
 require_config "CONFIG_DEFAULT_$tcp_upper=y"
 require_config "CONFIG_DEFAULT_TCP_CONG=\"$tcp_lower\""
-tcp_count="$(grep -Ec '^CONFIG_DEFAULT_(BIC|CUBIC|HTCP|HYBLA|VEGAS|VENO|WESTWOOD|DCTCP|CDG|BBR|RENO)=y$' "$config" || true)"
+tcp_count="$(grep -Ec '^CONFIG_DEFAULT_(BIC|CUBIC|HTCP|HYBLA|VEGAS|VENO|WESTWOOD|DCTCP|CDG|BBR|BBRPLUS|RENO)=y$' "$config" || true)"
 if [[ "$tcp_count" != "1" ]]; then
   echo "::error::Expected exactly one default TCP congestion algorithm, found $tcp_count."
   exit 1

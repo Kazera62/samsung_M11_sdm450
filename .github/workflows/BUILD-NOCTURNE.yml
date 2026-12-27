@@ -66,6 +66,7 @@ on:
           - deadline
           - cfq
           - bfq
+          - sioplus
       compression_algorithm:
         description: "zRAM compressor"
         required: true
@@ -83,6 +84,7 @@ on:
         default: bbr
         options:
           - bbr
+          - bbrplus
           - cubic
           - westwood
           - reno
@@ -372,6 +374,7 @@ jobs:
               "noop": ("NOOP", "noop"),
               "deadline": ("DEADLINE", "deadline"),
               "bfq": ("BFQ", "bfq"),
+              "sioplus": ("SIOPLUS", "sioplus"),
           }
           io_value = os.environ.get("IO_DEFAULT_SCHEDULER", "")
           if io_value not in io_map:
@@ -408,6 +411,7 @@ jobs:
               "cubic": ("CUBIC", "cubic"),
               "westwood": ("WESTWOOD", "westwood"),
               "bbr": ("BBR", "bbr"),
+              "bbrplus": ("BBRPLUS", "bbrplus"),
               "reno": ("RENO", "reno"),
           }
           tcp_value = os.environ.get("TCP_DEFAULT_CONGESTION", "")
@@ -461,12 +465,12 @@ jobs:
           )
           lines = replace_choice(
               lines,
-              r"^(?:# )?CONFIG_DEFAULT_(?:DEADLINE|CFQ|BFQ|NOOP)(?:=.*| is not set)$",
+              r"^(?:# )?CONFIG_DEFAULT_(?:DEADLINE|CFQ|BFQ|SIOPLUS|NOOP)(?:=.*| is not set)$",
               [f"CONFIG_DEFAULT_{io_upper}=y"],
           )
           lines = replace_choice(
               lines,
-              r"^(?:# )?CONFIG_DEFAULT_(?:BIC|CUBIC|HTCP|HYBLA|VEGAS|VENO|WESTWOOD|DCTCP|CDG|BBR|RENO)(?:=.*| is not set)$",
+              r"^(?:# )?CONFIG_DEFAULT_(?:BIC|CUBIC|HTCP|HYBLA|VEGAS|VENO|WESTWOOD|DCTCP|CDG|BBR|BBRPLUS|RENO)(?:=.*| is not set)$",
               [f"CONFIG_DEFAULT_{tcp_upper}=y"],
           )
           lines = replace_choice(lines, r"^(?:# )?CONFIG_DEFAULT_TCP_CONG(?:=.*| is not set)$", [])
