@@ -11,6 +11,10 @@
  * GNU General Public License for more details.
  */
 
+#ifdef CONFIG_M11_GPU_OC_650
+#define M11_GPU_VDD_STATE 3
+#endif
+
 #include "msm8953.dtsi"
 
 / {
@@ -381,3 +385,7 @@
 	/delete-node/ chan@32;
 };
 /* HS70 add for HS70-196 replace xo-therm with MSM-therm in adc_tm by qianyingdong at 2019/10/31 end */
+
+#ifdef CONFIG_M11_GPU_OC_650
+#include "sdm450-gpu-oc650.dtsi"
+#endif

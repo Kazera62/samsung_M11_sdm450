@@ -24,6 +24,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 18 | [TCP BBRplus](#18-tcp-bbrplus) | Network | BBR variant congestion control | Available |
 | 19 | [Page allocator latency](#19-page-allocator-latency) | Memory | Shorter lock and IRQ-off sections when freeing pages | On |
 | 20 | [SIOPLUS I/O scheduler](#20-sioplus-io-scheduler) | Storage | Simple I/O Plus scheduler | Available |
+| 21 | [GPU 650 MHz option](#21-gpu-650-mhz-option) | GPU | Optional 650 MHz Adreno 506 level | Off |
 
 ## 1. KCAL color control
 
@@ -282,3 +283,19 @@ swapon /dev/block/zram0
 - Simple I/O scheduler plus by Miguel Boton and Boy Petersen, adapted to 4.9. `noop` stays the default.
 - Requests wait in FIFO queues with expiry times and are not sorted. Reads go first, and writes are served after being passed over several times.
 - Select it with `echo sioplus > /sys/block/mmcblk0/queue/scheduler` or in a kernel manager app.
+
+## 21. GPU 650 MHz option
+
+Optional Adreno 506 power level of 650 MHz above the SDM450 maximum of 600 MHz.
+
+- Kconfig: `CONFIG_M11_GPU_OC_650`, off by default. Builder input: `gpu_oc_650`.
+- The 650 MHz level has its own voltage corner (8) with the CX rail at TURBO. The
+  600 MHz level and every lower level keep their frequency, corner and bus votes.
+- The cold-temperature GPU voltage floor stays at 510 MHz.
+- With the option off, the device tree is the same as without this feature.
+
+Limit the maximum clock at runtime:
+
+```
+echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
+```
