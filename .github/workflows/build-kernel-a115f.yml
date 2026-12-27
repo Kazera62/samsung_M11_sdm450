@@ -8,6 +8,16 @@ on:
         required: false
         default: ''
         type: string
+      neutron_tag:
+        description: 'Neutron Clang release tag (default 05012024)'
+        required: false
+        default: '05012024'
+        type: string
+      enable_lto:
+        description: 'Enable Clang ThinLTO'
+        required: false
+        default: true
+        type: boolean
       integrate_ksu:
         description: 'Integrate KernelSU'
         required: false
@@ -50,8 +60,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev \
-            ccache cpio zip unzip git python3 clang lld llvm \
+            ccache cpio zip unzip git python3 zstd \
             gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi device-tree-compiler
+
+      - name: Setup Neutron Clang
+        env:
+          NEUTRON_TAG: ${{ inputs.neutron_tag || '05012024' }}
+        run: |
+          mkdir -p "$HOME/neutron-clang"
+          curl -fsSL "https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/${NEUTRON_TAG}/neutron-clang-${NEUTRON_TAG}.tar.zst" \
+            | tar --zstd -xf - -C "$HOME/neutron-clang"
+          test -x "$HOME/neutron-clang/bin/clang"
+          echo "$HOME/neutron-clang/bin" >> "$GITHUB_PATH"
+          "$HOME/neutron-clang/bin/clang" --version
+          "$HOME/neutron-clang/bin/ld.lld" --version
 
       - name: Integrate KernelSU / NoMount
         if: inputs.integrate_ksu || inputs.integrate_nm
@@ -76,8 +98,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ccache
-          key: ccache-a11-419-clang18-${{ github.run_id }}
-          restore-keys: ccache-a11-419-clang18-
+          key: ccache-a11-419-neutron-${{ inputs.neutron_tag || '05012024' }}-lto${{ inputs.enable_lto && '1' || '0' }}-${{ github.run_id }}
+          restore-keys: ccache-a11-419-neutron-${{ inputs.neutron_tag || '05012024' }}-lto${{ inputs.enable_lto && '1' || '0' }}-
 
       - name: Setup CCache
         if: ${{ !inputs.disable_ccache }}
@@ -97,6 +119,7 @@ jobs:
       - name: Build Kernel + DTB + DTBO
         env:
           SUFFIX: ${{ inputs.suffix }}
+          LTO: ${{ inputs.enable_lto && '1' || '0' }}
           KSU: ${{ inputs.integrate_ksu && '1' || '0' }}
           NM: ${{ inputs.integrate_nm && '1' || '0' }}
           CUSTOM_CONFIGS: ${{ inputs.custom_configs }}
@@ -110,6 +133,7 @@ jobs:
           ARGS=(
             O=out ARCH=arm64 CC="$CC_CMD" LD=ld.lld
             AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip
+            LLVM_AR=llvm-ar LLVM_NM=llvm-nm
             CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-
             CLANG_TRIPLE=aarch64-linux-gnu- DTC_EXT=/usr/bin/dtc
             DTC_OVERLAY_TEST_EXT="$PWD/sdm450-tools/tools/ufdt_apply_overlay"
@@ -117,6 +141,11 @@ jobs:
             KBUILD_BUILD_USER="nleloc" KBUILD_BUILD_HOST="githubshit"
           )
           make "${ARGS[@]}" vendor/msm8953-perf_defconfig vendor/a11q.config
+          if [ "$LTO" = "1" ]; then
+            ./scripts/config --file out/.config --disable CONFIG_LTO_NONE --enable CONFIG_LTO_CLANG --enable CONFIG_THINLTO
+          else
+            ./scripts/config --file out/.config --disable CONFIG_LTO_CLANG --disable CONFIG_THINLTO --enable CONFIG_LTO_NONE
+          fi
           if [ "$KSU" = "1" ]; then
             ./scripts/config --file out/.config --enable CONFIG_KSU
           fi
@@ -146,10 +175,16 @@ jobs:
 
           make "${ARGS[@]}" olddefconfig
 
+          grep -E '^CONFIG_(CC_OPTIMIZE_FOR_PERFORMANCE|CC_OPTIMIZE_FOR_SIZE|LTO_CLANG|THINLTO|LTO_NONE)=' out/.config || true
           if [ "$KSU" = "1" ]; then grep -q '^CONFIG_KSU=y' out/.config || { echo "KSU not enabled!"; exit 1; }; fi
           if [ "$NM" = "1" ]; then grep -q '^CONFIG_NOMOUNT=y' out/.config || { echo "NoMount not enabled!"; exit 1; }; fi
 
           make "${ARGS[@]}" -j$(nproc) Image.gz dtbs 2>&1 | tee build.log
+
+          IMG_BYTES=$(stat -c%s out/arch/arm64/boot/Image)
+          IMG_GZ_BYTES=$(stat -c%s out/arch/arm64/boot/Image.gz)
+          awk -v a="$IMG_BYTES" -v b="$IMG_GZ_BYTES" \
+            'BEGIN { printf "Raw Image: %.2f MiB (%d bytes) | Image.gz: %.2f MiB (%d bytes)\n", a/1048576, a, b/1048576, b }'
 
       - name: CCache stats
         if: ${{ always() && !inputs.disable_ccache }}
