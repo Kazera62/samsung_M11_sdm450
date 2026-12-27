@@ -290,7 +290,9 @@ Optional Adreno 506 power level of 650 MHz above the SDM450 maximum of 600 MHz.
 
 - Kconfig: `CONFIG_M11_GPU_OC_650`, off by default. Builder input: `gpu_oc_650`.
 - The 650 MHz level has its own voltage corner (8) with the CX rail at TURBO. The
-  600 MHz level and every lower level keep their frequency, corner and bus votes.
+  600 MHz level and every lower level keep their frequency and corner.
+- Bus votes (vote / floor / ceiling): 650 MHz uses 10/10/10 and 600 MHz uses
+  10/9/10. Lower levels are unchanged.
 - The cold-temperature GPU voltage floor stays at 510 MHz.
 - With the option off, the device tree is the same as without this feature.
 
