@@ -24,6 +24,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 18 | [TCP BBRplus](#18-tcp-bbrplus) | Network | BBR variant congestion control | Available |
 | 19 | [BFQ I/O scheduler](#19-bfq-io-scheduler) | Storage | Budget Fair Queueing scheduler | Available |
 | 20 | [Page allocator latency](#20-page-allocator-latency) | Memory | Shorter lock and IRQ-off sections when freeing pages | On |
+| 21 | [SIOPLUS I/O scheduler](#21-sioplus-io-scheduler) | Storage | Simple I/O Plus scheduler | Available |
 
 ## 1. KCAL color control
 
@@ -282,3 +283,10 @@ swapon /dev/block/zram0
 - Pages leaving the per-CPU lists are picked before `zone->lock` is taken, so other CPUs wait less for the lock.
 - The buddy of each page in the first batch is prefetched ahead of the merge done under the lock.
 - Freeing a list of pages disables interrupts once per 32 pages instead of once per page.
+
+## 21. SIOPLUS I/O scheduler
+
+- Source: `block/sioplus-iosched.c`. Kconfig: `CONFIG_IOSCHED_SIOPLUS=y`.
+- Simple I/O scheduler plus by Miguel Boton and Boy Petersen, adapted to 4.9. `noop` stays the default.
+- Requests wait in FIFO queues with expiry times and are not sorted. Reads go first, and writes are served after being passed over several times.
+- Select it with `echo sioplus > /sys/block/mmcblk0/queue/scheduler` or in a kernel manager app.

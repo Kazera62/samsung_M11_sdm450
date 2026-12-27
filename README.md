@@ -24,6 +24,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 18. [TCP BBRplus](Documentation/FEATURES.md#18-tcp-bbrplus): BBR variant, selectable as `bbrplus`
 19. [BFQ I/O scheduler](Documentation/FEATURES.md#19-bfq-io-scheduler): BFQ v8r12, selectable as `bfq`
 20. [Page allocator latency](Documentation/FEATURES.md#20-page-allocator-latency): shorter lock and IRQ-off sections when freeing pages
+21. [SIOPLUS I/O scheduler](Documentation/FEATURES.md#21-sioplus-io-scheduler): low-overhead scheduler, selectable as `sioplus`
 
 ## Documentation
 
