@@ -65,7 +65,6 @@ on:
           - noop
           - deadline
           - cfq
-          - bfq
           - sioplus
       compression_algorithm:
         description: "zRAM compressor"
@@ -373,7 +372,6 @@ jobs:
               "cfq": ("CFQ", "cfq"),
               "noop": ("NOOP", "noop"),
               "deadline": ("DEADLINE", "deadline"),
-              "bfq": ("BFQ", "bfq"),
               "sioplus": ("SIOPLUS", "sioplus"),
           }
           io_value = os.environ.get("IO_DEFAULT_SCHEDULER", "")

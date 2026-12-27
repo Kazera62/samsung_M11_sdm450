@@ -104,7 +104,7 @@ if [[ "$cpu_gov_count" != "1" ]]; then
 fi
 
 case "$IO_DEFAULT_SCHEDULER" in
-  cfq|noop|deadline|bfq|sioplus) io_upper="$(printf '%s' "$IO_DEFAULT_SCHEDULER" | tr '[:lower:]' '[:upper:]')" ;;
+  cfq|noop|deadline|sioplus) io_upper="$(printf '%s' "$IO_DEFAULT_SCHEDULER" | tr '[:lower:]' '[:upper:]')" ;;
   *) echo "::error::Invalid I/O scheduler selection: $IO_DEFAULT_SCHEDULER"; exit 1 ;;
 esac
 require_config "CONFIG_IOSCHED_$io_upper=y"
