@@ -21,7 +21,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 15 | [Zstandard 1.5.7](#15-zstandard-157) | Memory | Newer zstd for zRAM and the crypto API | Selectable |
 | 16 | [Schedutil updates](#16-schedutil-updates) | CPU | Gradual IO boost and cleaner limit changes | On |
 | 17 | [Polly loop optimizer](#17-polly-loop-optimizer) | Compiler | Extra loop optimization with Clang | On |
-| 18 | [TCP BBR2](#18-tcp-bbr2) | Network | BBR version 2 congestion control | Available |
+| 18 | [TCP BBRplus](#18-tcp-bbrplus) | Network | BBR variant congestion control | Available |
 | 19 | [BFQ I/O scheduler](#19-bfq-io-scheduler) | Storage | Budget Fair Queueing scheduler | Available |
 | 20 | [Page allocator latency](#20-page-allocator-latency) | Memory | Shorter lock and IRQ-off sections when freeing pages | On |
 
@@ -260,13 +260,13 @@ swapon /dev/block/zram0
 - Runs LLVM Polly on loops at compile time, and also at link time when Clang LTO is enabled.
 - Needs a Clang build that includes Polly, such as Neutron Clang. Other compilers build the kernel without it.
 
-## 18. TCP BBR2
+## 18. TCP BBRplus
 
-- Source: `net/ipv4/tcp_bbr2.c`. Kconfig: `CONFIG_TCP_CONG_BBR2=y`.
-- BBR2 from Google's BBR v2 alpha, ported to 4.9 and registered as `bbr2`. BBR stays the default.
-- It bounds the data in flight using packet loss along with the bandwidth and round-trip time model.
-- The ECN response and PLB of the upstream alpha are not included.
-- Select it with `sysctl -w net.ipv4.tcp_congestion_control=bbr2` or in a kernel manager app.
+- Source: `net/ipv4/tcp_bbrplus.c`. Kconfig: `CONFIG_TCP_CONG_BBRPLUS=y`.
+- BBRplus by dog250 and cx9208, in the 4.9 port by UJX6N. It is registered as `bbrplus` beside `bbr`, and BBR stays the default.
+- Each gain cycle drains the queue down to the estimated bandwidth-delay product, and the congestion window has extra room for aggregated ACKs.
+- It paces packets itself when the qdisc is not `fq`.
+- Select it with `sysctl -w net.ipv4.tcp_congestion_control=bbrplus` or in a kernel manager app.
 
 ## 19. BFQ I/O scheduler
 
