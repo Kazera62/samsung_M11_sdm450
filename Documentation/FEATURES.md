@@ -22,9 +22,8 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 16 | [Schedutil updates](#16-schedutil-updates) | CPU | Gradual IO boost and cleaner limit changes | On |
 | 17 | [Polly loop optimizer](#17-polly-loop-optimizer) | Compiler | Extra loop optimization with Clang | On |
 | 18 | [TCP BBRplus](#18-tcp-bbrplus) | Network | BBR variant congestion control | Available |
-| 19 | [BFQ I/O scheduler](#19-bfq-io-scheduler) | Storage | Budget Fair Queueing scheduler | Available |
-| 20 | [Page allocator latency](#20-page-allocator-latency) | Memory | Shorter lock and IRQ-off sections when freeing pages | On |
-| 21 | [SIOPLUS I/O scheduler](#21-sioplus-io-scheduler) | Storage | Simple I/O Plus scheduler | Available |
+| 19 | [Page allocator latency](#19-page-allocator-latency) | Memory | Shorter lock and IRQ-off sections when freeing pages | On |
+| 20 | [SIOPLUS I/O scheduler](#20-sioplus-io-scheduler) | Storage | Simple I/O Plus scheduler | Available |
 
 ## 1. KCAL color control
 
@@ -269,14 +268,7 @@ swapon /dev/block/zram0
 - It paces packets itself when the qdisc is not `fq`.
 - Select it with `sysctl -w net.ipv4.tcp_congestion_control=bbrplus` or in a kernel manager app.
 
-## 19. BFQ I/O scheduler
-
-- Source: `block/bfq-iosched.c`. Kconfig: `CONFIG_IOSCHED_BFQ=y`.
-- BFQ v8r12 for 4.9 from the BFQ project, by Paolo Valente and others, with its later 4.9 fixes. `noop` stays the default.
-- It shares storage bandwidth between processes and favours interactive ones, so apps stay responsive while other I/O runs in the background.
-- Select it with `echo bfq > /sys/block/mmcblk0/queue/scheduler` or in a kernel manager app. Details are in `Documentation/block/bfq-iosched.txt`.
-
-## 20. Page allocator latency
+## 19. Page allocator latency
 
 - Source: `mm/page_alloc.c`. No Kconfig option; always built in.
 - Backported from Linux 4.15 and 4.17 and adapted to 4.9.
@@ -284,7 +276,7 @@ swapon /dev/block/zram0
 - The buddy of each page in the first batch is prefetched ahead of the merge done under the lock.
 - Freeing a list of pages disables interrupts once per 32 pages instead of once per page.
 
-## 21. SIOPLUS I/O scheduler
+## 20. SIOPLUS I/O scheduler
 
 - Source: `block/sioplus-iosched.c`. Kconfig: `CONFIG_IOSCHED_SIOPLUS=y`.
 - Simple I/O scheduler plus by Miguel Boton and Boy Petersen, adapted to 4.9. `noop` stays the default.
