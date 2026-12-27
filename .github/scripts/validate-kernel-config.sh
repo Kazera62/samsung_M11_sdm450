@@ -110,7 +110,7 @@ esac
 require_config "CONFIG_IOSCHED_$io_upper=y"
 require_config "CONFIG_DEFAULT_$io_upper=y"
 require_config "CONFIG_DEFAULT_IOSCHED=\"$IO_DEFAULT_SCHEDULER\""
-io_count="$(grep -Ec '^CONFIG_DEFAULT_(DEADLINE|CFQ|BFQ|SIOPLUS|NOOP)=y$' "$config" || true)"
+io_count="$(grep -Ec '^CONFIG_DEFAULT_(DEADLINE|CFQ|SIOPLUS|NOOP)=y$' "$config" || true)"
 if [[ "$io_count" != "1" ]]; then
   echo "::error::Expected exactly one default I/O scheduler, found $io_count."
   exit 1

@@ -463,7 +463,7 @@ jobs:
           )
           lines = replace_choice(
               lines,
-              r"^(?:# )?CONFIG_DEFAULT_(?:DEADLINE|CFQ|BFQ|SIOPLUS|NOOP)(?:=.*| is not set)$",
+              r"^(?:# )?CONFIG_DEFAULT_(?:DEADLINE|CFQ|SIOPLUS|NOOP)(?:=.*| is not set)$",
               [f"CONFIG_DEFAULT_{io_upper}=y"],
           )
           lines = replace_choice(
