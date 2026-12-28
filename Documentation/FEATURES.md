@@ -26,6 +26,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 20 | [SIOPLUS I/O scheduler](#20-sioplus-io-scheduler) | Storage | Simple I/O Plus scheduler | Available |
 | 21 | [GPU 650 MHz option](#21-gpu-650-mhz-option) | GPU | Optional 650 MHz Adreno 506 level | Off |
 | 22 | [LZ4 1.9.4 decompressor](#22-lz4-194-decompressor) | Compression | Newer upstream LZ4 decompression code | Available |
+| 23 | [ARM64 memory and string routines](#23-arm64-memory-and-string-routines) | CPU | Updated optimized assembly routines | Available |
 
 ## 1. KCAL color control
 
@@ -311,3 +312,13 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
 - Used by every LZ4 reader in the kernel, including zRAM with the `lz4` or `lz4hc`
   algorithm, SquashFS and pstore.
 - The compressors are unchanged, and the compressed format is the same.
+
+## 23. ARM64 memory and string routines
+
+- Source: `arch/arm64/lib/`. No Kconfig option; always built in.
+- Backported from Linux 6.12, which takes them from Arm Optimized Routines, and
+  adapted to 4.9.
+- Updates `memcpy`, `memmove`, `memcmp`, `memchr`, `strcmp`, `strncmp` and
+  `strlen`. `memcpy` and `memmove` now share one implementation.
+- The user space copy routines (`copy_from_user`, `copy_to_user`,
+  `copy_in_user`) are unchanged.
