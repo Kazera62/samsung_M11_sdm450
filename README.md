@@ -25,6 +25,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 19. [Page allocator latency](Documentation/FEATURES.md#19-page-allocator-latency): shorter lock and IRQ-off sections when freeing pages
 20. [SIOPLUS I/O scheduler](Documentation/FEATURES.md#20-sioplus-io-scheduler): low-overhead scheduler, selectable as `sioplus`
 21. [GPU 650 MHz option](Documentation/FEATURES.md#21-gpu-650-mhz-option): optional 650 MHz Adreno 506 level
+22. [LZ4 1.9.4 decompressor](Documentation/FEATURES.md#22-lz4-194-decompressor): newer upstream LZ4 decompression code
 
 ## Documentation
 

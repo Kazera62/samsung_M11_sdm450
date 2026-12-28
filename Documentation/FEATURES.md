@@ -25,6 +25,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 19 | [Page allocator latency](#19-page-allocator-latency) | Memory | Shorter lock and IRQ-off sections when freeing pages | On |
 | 20 | [SIOPLUS I/O scheduler](#20-sioplus-io-scheduler) | Storage | Simple I/O Plus scheduler | Available |
 | 21 | [GPU 650 MHz option](#21-gpu-650-mhz-option) | GPU | Optional 650 MHz Adreno 506 level | Off |
+| 22 | [LZ4 1.9.4 decompressor](#22-lz4-194-decompressor) | Compression | Newer upstream LZ4 decompression code | Available |
 
 ## 1. KCAL color control
 
@@ -301,3 +302,12 @@ Limit the maximum clock at runtime:
 ```
 echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
 ```
+
+## 22. LZ4 1.9.4 decompressor
+
+- Source: `lib/lz4/lz4_decompress.c` and `lib/lz4/lz4_upstream.h`. No new Kconfig option.
+- Decompression code taken from [lz4/lz4](https://github.com/lz4/lz4) 1.9.4,
+  replacing the older decompressor in the kernel. Built with `-O3`.
+- Used by every LZ4 reader in the kernel, including zRAM with the `lz4` or `lz4hc`
+  algorithm, SquashFS and pstore.
+- The compressors are unchanged, and the compressed format is the same.
