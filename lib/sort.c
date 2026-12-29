@@ -201,7 +201,7 @@ static size_t parent(size_t i, unsigned int lsbit, size_t size)
  * O(n*n) worst-case behavior and extra memory requirements that make
  * it less suitable for kernel use.
  */
-void sort_r(void *base, size_t num, size_t size,
+noinline void sort_r(void *base, size_t num, size_t size,
 	    int (*cmp_func)(const void *, const void *, const void *),
 	    void (*swap_func)(void *, void *, int size),
 	    const void *priv)
