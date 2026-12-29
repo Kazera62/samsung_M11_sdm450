@@ -29,6 +29,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 23 | [ARM64 memory and string routines](#23-arm64-memory-and-string-routines) | CPU | Updated optimized assembly routines | Available |
 | 24 | [ARM64 CRC32 instructions](#24-arm64-crc32-instructions) | CPU | Hardware CRC32 in the kernel library | Available |
 | 25 | [ARM64 network checksum](#25-arm64-network-checksum) | Network | Optimized software checksum | Available |
+| 26 | [F2FS bug fixes](#26-f2fs-bug-fixes) | Storage | F2FS fixes from f2fs-stable | Available |
 
 ## 1. KCAL color control
 
@@ -342,3 +343,13 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
 - `do_csum` adds 64 bytes per loop iteration with 128-bit arithmetic. It is used
   for IP, TCP and UDP checksums that are computed in software.
 - `ip_fast_csum` is unchanged.
+
+## 26. F2FS bug fixes
+
+- Source: `fs/f2fs/`. No new Kconfig option.
+- Bug fixes from the `linux-4.9.y` branch of
+  [f2fs-stable](https://github.com/jaegeuk/f2fs-stable) that were missing from
+  the kernel.
+- Covers data and node corruption cases, out-of-bounds reads on damaged images,
+  quota, rename, swap file and error-path handling.
+- The on-disk format is unchanged.
