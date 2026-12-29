@@ -27,6 +27,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 21 | [GPU 650 MHz option](#21-gpu-650-mhz-option) | GPU | Optional 650 MHz Adreno 506 level | Off |
 | 22 | [LZ4 1.9.4 decompressor](#22-lz4-194-decompressor) | Compression | Newer upstream LZ4 decompression code | Available |
 | 23 | [ARM64 memory and string routines](#23-arm64-memory-and-string-routines) | CPU | Updated optimized assembly routines | Available |
+| 24 | [ARM64 CRC32 instructions](#24-arm64-crc32-instructions) | CPU | Hardware CRC32 in the kernel library | Available |
 
 ## 1. KCAL color control
 
@@ -322,3 +323,12 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
   `strlen`. `memcpy` and `memmove` now share one implementation.
 - The user space copy routines (`copy_from_user`, `copy_to_user`,
   `copy_in_user`) are unchanged.
+
+## 24. ARM64 CRC32 instructions
+
+- Source: `arch/arm64/lib/crc32.S`. Built when `CONFIG_CRC32=y`.
+- Backported from Linux 6.12 and adapted to 4.9.
+- `crc32_le`, `__crc32c_le` and `crc32_be` use the ARMv8 CRC32 instructions on
+  CPUs that have them. Other CPUs use the table-based C code.
+- Affects code that calls these library functions. The crypto API already had an
+  ARM64 CRC32 driver (`CONFIG_CRYPTO_CRC32_ARM64`).
