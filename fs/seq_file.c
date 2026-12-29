@@ -721,6 +721,46 @@ overflow:
 }
 EXPORT_SYMBOL(seq_put_decimal_ull);
 
+/**
+ * seq_put_hex_ll - write a number in lower case hexadecimal
+ * @m: seq_file to write to
+ * @delimiter: string written before the number, or NULL
+ * @v: the number
+ * @width: minimum number of digits, padded with zeroes
+ *
+ * Gives the same text as seq_printf() with "%0*llx", without parsing a
+ * format string.
+ */
+void seq_put_hex_ll(struct seq_file *m, const char *delimiter,
+		    unsigned long long v, unsigned int width)
+{
+	unsigned int len;
+	int i;
+
+	if (delimiter && delimiter[0]) {
+		if (delimiter[1] == 0)
+			seq_putc(m, delimiter[0]);
+		else
+			seq_puts(m, delimiter);
+	}
+
+	/* one hexadecimal digit for every 4 bits, and at least one for 0 */
+	len = v ? (fls64(v) + 3) / 4 : 1;
+	if (len < width)
+		len = width;
+
+	if (m->count + len > m->size) {
+		seq_set_overflow(m);
+		return;
+	}
+
+	for (i = len - 1; i >= 0; i--) {
+		m->buf[m->count + i] = hex_asc[v & 0xf];
+		v >>= 4;
+	}
+	m->count += len;
+}
+
 void seq_put_decimal_ll(struct seq_file *m, const char *delimiter, long long num)
 {
 	int len;
