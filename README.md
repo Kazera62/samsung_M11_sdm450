@@ -30,6 +30,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 24. [ARM64 CRC32 instructions](Documentation/FEATURES.md#24-arm64-crc32-instructions): hardware CRC32 for the kernel library
 25. [ARM64 network checksum](Documentation/FEATURES.md#25-arm64-network-checksum): faster software checksum for network packets
 26. [F2FS bug fixes](Documentation/FEATURES.md#26-f2fs-bug-fixes): missing fixes from f2fs-stable
+27. [EROFS filesystem](Documentation/FEATURES.md#27-erofs-filesystem): read-only filesystem used by some ROM images
 
 ## Documentation
 

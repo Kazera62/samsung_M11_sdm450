@@ -30,6 +30,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 24 | [ARM64 CRC32 instructions](#24-arm64-crc32-instructions) | CPU | Hardware CRC32 in the kernel library | Available |
 | 25 | [ARM64 network checksum](#25-arm64-network-checksum) | Network | Optimized software checksum | Available |
 | 26 | [F2FS bug fixes](#26-f2fs-bug-fixes) | Storage | F2FS fixes from f2fs-stable | Available |
+| 27 | [EROFS filesystem](#27-erofs-filesystem) | Storage | Read-only EROFS with LZ4 | Available |
 
 ## 1. KCAL color control
 
@@ -353,3 +354,16 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
 - Covers data and node corruption cases, out-of-bounds reads on damaged images,
   quota, rename, swap file and error-path handling.
 - The on-disk format is unchanged.
+
+## 27. EROFS filesystem
+
+- Source: `fs/erofs/`. Kconfig: `CONFIG_EROFS_FS=y`, with xattr, POSIX ACL,
+  security labels and LZ4 compression support.
+- EROFS from Linux 5.4.302, taken from the 4.9 adaptation in
+  [xbill9/android_kernel_google_msm-4.9](https://github.com/xbill9/android_kernel_google_msm-4.9)
+  through [RectifyData/TestKernel](https://github.com/RectifyData/TestKernel).
+  Compressed data is read with the kernel's LZ4 1.9.4 decompressor.
+- Read-only. Reads images with 4 KiB blocks, uncompressed or compressed with LZ4
+  or LZ4HC in 4 KiB physical clusters.
+- Does not read images that use newer features: big physical clusters, chunked
+  files, LZMA, DEFLATE or zstd compression.
