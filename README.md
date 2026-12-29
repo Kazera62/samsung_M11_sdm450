@@ -28,6 +28,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 22. [LZ4 1.9.4 decompressor](Documentation/FEATURES.md#22-lz4-194-decompressor): newer upstream LZ4 decompression code
 23. [ARM64 memory and string routines](Documentation/FEATURES.md#23-arm64-memory-and-string-routines): updated `memcpy`, `memcmp` and string functions
 24. [ARM64 CRC32 instructions](Documentation/FEATURES.md#24-arm64-crc32-instructions): hardware CRC32 for the kernel library
+25. [ARM64 network checksum](Documentation/FEATURES.md#25-arm64-network-checksum): faster software checksum for network packets
 
 ## Documentation
 

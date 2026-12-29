@@ -28,6 +28,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 22 | [LZ4 1.9.4 decompressor](#22-lz4-194-decompressor) | Compression | Newer upstream LZ4 decompression code | Available |
 | 23 | [ARM64 memory and string routines](#23-arm64-memory-and-string-routines) | CPU | Updated optimized assembly routines | Available |
 | 24 | [ARM64 CRC32 instructions](#24-arm64-crc32-instructions) | CPU | Hardware CRC32 in the kernel library | Available |
+| 25 | [ARM64 network checksum](#25-arm64-network-checksum) | Network | Optimized software checksum | Available |
 
 ## 1. KCAL color control
 
@@ -332,3 +333,12 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
   CPUs that have them. Other CPUs use the table-based C code.
 - Affects code that calls these library functions. The crypto API already had an
   ARM64 CRC32 driver (`CONFIG_CRYPTO_CRC32_ARM64`).
+
+## 25. ARM64 network checksum
+
+- Source: `arch/arm64/lib/csum.c`. No Kconfig option; always built in.
+- Backported from Linux 6.12, replacing the generic C `do_csum` from
+  `lib/checksum.c` and the generic `csum_ipv6_magic`.
+- `do_csum` adds 64 bytes per loop iteration with 128-bit arithmetic. It is used
+  for IP, TCP and UDP checksums that are computed in software.
+- `ip_fast_csum` is unchanged.
