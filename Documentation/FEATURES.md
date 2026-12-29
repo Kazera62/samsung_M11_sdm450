@@ -26,11 +26,10 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 20 | [SIOPLUS I/O scheduler](#20-sioplus-io-scheduler) | Storage | Simple I/O Plus scheduler | Available |
 | 21 | [GPU 650 MHz option](#21-gpu-650-mhz-option) | GPU | Optional 650 MHz Adreno 506 level | Off |
 | 22 | [LZ4 1.9.4 decompressor](#22-lz4-194-decompressor) | Compression | Newer upstream LZ4 decompression code | Available |
-| 23 | [ARM64 memory and string routines](#23-arm64-memory-and-string-routines) | CPU | Updated optimized assembly routines | Available |
-| 24 | [ARM64 CRC32 instructions](#24-arm64-crc32-instructions) | CPU | Hardware CRC32 in the kernel library | Available |
-| 25 | [ARM64 network checksum](#25-arm64-network-checksum) | Network | Optimized software checksum | Available |
-| 26 | [F2FS bug fixes](#26-f2fs-bug-fixes) | Storage | F2FS fixes from f2fs-stable | Available |
-| 27 | [EROFS filesystem](#27-erofs-filesystem) | Storage | Read-only EROFS with LZ4 | Available |
+| 23 | [ARM64 CRC32 instructions](#23-arm64-crc32-instructions) | CPU | Hardware CRC32 in the kernel library | Available |
+| 24 | [ARM64 network checksum](#24-arm64-network-checksum) | Network | Optimized software checksum | Available |
+| 25 | [F2FS bug fixes](#25-f2fs-bug-fixes) | Storage | F2FS fixes from f2fs-stable | Available |
+| 26 | [EROFS filesystem](#26-erofs-filesystem) | Storage | Read-only EROFS with LZ4 | Available |
 
 ## 1. KCAL color control
 
@@ -317,17 +316,7 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
   algorithm, SquashFS and pstore.
 - The compressors are unchanged, and the compressed format is the same.
 
-## 23. ARM64 memory and string routines
-
-- Source: `arch/arm64/lib/`. No Kconfig option; always built in.
-- Backported from Linux 6.12, which takes them from Arm Optimized Routines, and
-  adapted to 4.9.
-- Updates `memcpy`, `memmove`, `memcmp`, `memchr`, `strcmp`, `strncmp` and
-  `strlen`. `memcpy` and `memmove` now share one implementation.
-- The user space copy routines (`copy_from_user`, `copy_to_user`,
-  `copy_in_user`) are unchanged.
-
-## 24. ARM64 CRC32 instructions
+## 23. ARM64 CRC32 instructions
 
 - Source: `arch/arm64/lib/crc32.S`. Built when `CONFIG_CRC32=y`.
 - Backported from Linux 6.12 and adapted to 4.9.
@@ -336,7 +325,7 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
 - Affects code that calls these library functions. The crypto API already had an
   ARM64 CRC32 driver (`CONFIG_CRYPTO_CRC32_ARM64`).
 
-## 25. ARM64 network checksum
+## 24. ARM64 network checksum
 
 - Source: `arch/arm64/lib/csum.c`. No Kconfig option; always built in.
 - Backported from Linux 6.12, replacing the generic C `do_csum` from
@@ -345,7 +334,7 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
   for IP, TCP and UDP checksums that are computed in software.
 - `ip_fast_csum` is unchanged.
 
-## 26. F2FS bug fixes
+## 25. F2FS bug fixes
 
 - Source: `fs/f2fs/`. No new Kconfig option.
 - Bug fixes from the `linux-4.9.y` branch of
@@ -355,7 +344,7 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
   quota, rename, swap file and error-path handling.
 - The on-disk format is unchanged.
 
-## 27. EROFS filesystem
+## 26. EROFS filesystem
 
 - Source: `fs/erofs/`. Kconfig: `CONFIG_EROFS_FS=y`, with xattr, POSIX ACL,
   security labels and LZ4 compression support.

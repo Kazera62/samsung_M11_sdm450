@@ -26,11 +26,10 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 20. [SIOPLUS I/O scheduler](Documentation/FEATURES.md#20-sioplus-io-scheduler): low-overhead scheduler, selectable as `sioplus`
 21. [GPU 650 MHz option](Documentation/FEATURES.md#21-gpu-650-mhz-option): optional 650 MHz Adreno 506 level
 22. [LZ4 1.9.4 decompressor](Documentation/FEATURES.md#22-lz4-194-decompressor): newer upstream LZ4 decompression code
-23. [ARM64 memory and string routines](Documentation/FEATURES.md#23-arm64-memory-and-string-routines): updated `memcpy`, `memcmp` and string functions
-24. [ARM64 CRC32 instructions](Documentation/FEATURES.md#24-arm64-crc32-instructions): hardware CRC32 for the kernel library
-25. [ARM64 network checksum](Documentation/FEATURES.md#25-arm64-network-checksum): faster software checksum for network packets
-26. [F2FS bug fixes](Documentation/FEATURES.md#26-f2fs-bug-fixes): missing fixes from f2fs-stable
-27. [EROFS filesystem](Documentation/FEATURES.md#27-erofs-filesystem): read-only filesystem used by some ROM images
+23. [ARM64 CRC32 instructions](Documentation/FEATURES.md#23-arm64-crc32-instructions): hardware CRC32 for the kernel library
+24. [ARM64 network checksum](Documentation/FEATURES.md#24-arm64-network-checksum): faster software checksum for network packets
+25. [F2FS bug fixes](Documentation/FEATURES.md#25-f2fs-bug-fixes): missing fixes from f2fs-stable
+26. [EROFS filesystem](Documentation/FEATURES.md#26-erofs-filesystem): read-only filesystem used by some ROM images
 
 ## Documentation
 
