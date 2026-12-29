@@ -32,6 +32,7 @@ Linux 4.9 kernel for Samsung Galaxy M11 (`m11q`, Qualcomm SDM450).
 26. [EROFS filesystem](Documentation/FEATURES.md#26-erofs-filesystem): read-only filesystem used by some ROM images
 27. [LZ4 1.9.4 compressor](Documentation/FEATURES.md#27-lz4-194-compressor): newer upstream LZ4 compression code
 28. [Sorting routines](Documentation/FEATURES.md#28-sorting-routines): newer `sort` and `list_sort`
+29. [Faster process memory maps](Documentation/FEATURES.md#29-faster-process-memory-maps): less CPU to read `/proc/<pid>/maps`
 
 ## Documentation
 

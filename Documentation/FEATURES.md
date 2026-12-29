@@ -32,6 +32,7 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 26 | [EROFS filesystem](#26-erofs-filesystem) | Storage | Read-only EROFS with LZ4 | Available |
 | 27 | [LZ4 1.9.4 compressor](#27-lz4-194-compressor) | Compression | Newer upstream LZ4 compression code | Available |
 | 28 | [Sorting routines](#28-sorting-routines) | Library | Newer `sort` and `list_sort` | Available |
+| 29 | [Faster process memory maps](#29-faster-process-memory-maps) | Memory | Less CPU to read `/proc/<pid>/maps` | Available |
 
 ## 1. KCAL color control
 
@@ -376,3 +377,11 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
 - `list_sort` uses a merge order that keeps the merges balanced and works well
   with the CPU cache. It remains stable.
 - The `CONFIG_TEST_LIST_SORT` self-test is in `lib/test_list_sort.c`.
+
+## 29. Faster process memory maps
+
+- Source: `fs/proc/task_mmu.c` and `seq_put_hex_ll()` in `fs/seq_file.c`. No Kconfig option.
+- Based on the `seq_put_hex_ll` change of Linux 4.17.
+- The address, permission, offset, device and inode columns of
+  `/proc/<pid>/maps` and `smaps` are written without parsing a format string.
+  The text is unchanged.
