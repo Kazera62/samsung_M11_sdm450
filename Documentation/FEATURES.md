@@ -30,6 +30,8 @@ Features of the NOCTURNE SDM450 kernel for the Samsung Galaxy M11. "Default" is 
 | 24 | [ARM64 network checksum](#24-arm64-network-checksum) | Network | Optimized software checksum | Available |
 | 25 | [F2FS bug fixes](#25-f2fs-bug-fixes) | Storage | F2FS fixes from f2fs-stable | Available |
 | 26 | [EROFS filesystem](#26-erofs-filesystem) | Storage | Read-only EROFS with LZ4 | Available |
+| 27 | [LZ4 1.9.4 compressor](#27-lz4-194-compressor) | Compression | Newer upstream LZ4 compression code | Available |
+| 28 | [Sorting routines](#28-sorting-routines) | Library | Newer `sort` and `list_sort` | Available |
 
 ## 1. KCAL color control
 
@@ -314,7 +316,8 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
   replacing the older decompressor in the kernel. Built with `-O3`.
 - Used by every LZ4 reader in the kernel, including zRAM with the `lz4` or `lz4hc`
   algorithm, SquashFS and pstore.
-- The compressors are unchanged, and the compressed format is the same.
+- The compressed format is the same. For the fast compressor see
+  [section 27](#27-lz4-194-compressor).
 
 ## 23. ARM64 CRC32 instructions
 
@@ -356,3 +359,20 @@ echo 600000000 > /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
   or LZ4HC in 4 KiB physical clusters.
 - Does not read images that use newer features: big physical clusters, chunked
   files, LZMA, DEFLATE or zstd compression.
+
+## 27. LZ4 1.9.4 compressor
+
+- Source: `lib/lz4/lz4_compress.c` and `lib/lz4/lz4_upstream.h`. No new Kconfig option.
+- Compression code taken from [lz4/lz4](https://github.com/lz4/lz4) 1.9.4, with
+  the kernel's work-memory interface kept. Built with `-O3`.
+- Used by zRAM with the `lz4` algorithm and by pstore.
+- LZ4HC is unchanged, and the compressed format is the same.
+
+## 28. Sorting routines
+
+- Source: `lib/sort.c` and `lib/list_sort.c`, taken from Linux 5.4.
+- `sort` uses a bottom-up heapsort, which needs fewer comparisons, and gains
+  `sort_r` for comparison functions that take a private argument.
+- `list_sort` uses a merge order that keeps the merges balanced and works well
+  with the CPU cache. It remains stable.
+- The `CONFIG_TEST_LIST_SORT` self-test is in `lib/test_list_sort.c`.
