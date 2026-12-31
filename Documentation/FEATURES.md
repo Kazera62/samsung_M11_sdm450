@@ -229,13 +229,13 @@ echo "4 4" > /sys/kernel/sound_control/headphone_gain
 
 Source: `drivers/devfreq/adreno_idler.c` (`CONFIG_ADRENO_IDLER=y`), version 1.1 by arter97.
 
-With the `msm-adreno-tz` governor, steps the GPU frequency down one level after a run of near-idle samples.
+Off by default. When on, with the `msm-adreno-tz` governor, it steps the GPU frequency down one level after a run of near-idle samples.
 
 Directory: `/sys/module/adreno_idler/parameters/`
 
 | Node | Default | Effect |
 |---|---|---|
-| `adreno_idler_active` | `Y` | `N` turns it off |
+| `adreno_idler_active` | `N` | `Y` turns it on |
 | `adreno_idler_idleworkload` | 4325 | Busy time below this is idle |
 | `adreno_idler_idlewait` | 20 | Idle samples before stepping down |
 | `adreno_idler_downdifferential` | 20 | Load percentage below which it may step down |
