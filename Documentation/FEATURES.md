@@ -26,7 +26,6 @@ NOCTURNE SDM450 for the Samsung Galaxy M11. Defaults are the state after boot, o
 
 Source: `kernel/sched/cpufreq_schedutil.c`.
 
-- IO boost starts at the minimum frequency, doubles while IO wakeups continue and halves when they stop.
 - Frequency limit changes apply at once, without the rate limit delay, and keep the current frequency valid.
 - A request held back by the rate limit or busy CPU check is computed again on the next update.
 
