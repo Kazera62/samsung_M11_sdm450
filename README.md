@@ -20,7 +20,7 @@ Builds the NOCTURNE kernel for Samsung Galaxy M11 / A11 (SDM450, Linux 4.9) as a
 | `io_default_scheduler` | `deadline`, `noop`, `cfq`, `sioplus` | `deadline` |
 | `compression_algorithm` | `lz4`, `lz4hc`, `lzo`, `zstd` | `lz4` |
 | `tcp_default_congestion` | `bbr`, `bbrplus`, `cubic`, `westwood`, `reno` | `bbr` |
-| `config_hz` | `100`, `250`, `300`, `1000` | `100` |
+| `config_hz` | `100`, `250`, `300`, `1000` | `300` |
 | `gpu_oc_650` | GPU 650 MHz | off |
 | `enable_nethunter` | NetHunter Wi-Fi and HID | off |
 | `send_zip_to_telegram` | Send ZIP and report | on |

@@ -95,7 +95,7 @@ on:
         description: "Timer frequency (HZ)"
         required: true
         type: choice
-        default: "100"
+        default: "300"
         options:
           - "100"
           - "250"
