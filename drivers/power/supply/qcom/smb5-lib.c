@@ -1178,7 +1178,7 @@ void smblib_get_prop_batt_store_mode_samsung(struct smb_charger *chg,
 	{
 		val->intval = chg->store_mode_ss;
 
-		smblib_dbg(chg, PR_MISC, "[ss]val->intval=%d, chg->store_mode_ss=%d\n", val->intval, chg->store_mode_ss);
+		pr_debug("[ss]val->intval=%d, chg->store_mode_ss=%d\n", val->intval, chg->store_mode_ss);
 	} else
 		smblib_err(chg, "[ss]chg is NULL\n");
 }
@@ -2131,7 +2131,7 @@ void smblib_get_prop_batt_online_samsung(struct smb_charger *chg,
 		else
 			val->intval = chg->real_charger_type;
 
-		smblib_dbg(chg, PR_MISC, "[ss]val->intval=%d, chg->real_charger_type=%d, g_sec_battery_cable_timeout=%d\n",
+		pr_debug("[ss]val->intval=%d, chg->real_charger_type=%d, g_sec_battery_cable_timeout=%d\n",
 			val->intval, chg->real_charger_type, g_sec_battery_cable_timeout);
 		/* HS60 add for SR-ZQL1695-01000000466 Provide sysFS node named xxx/battery/online by gaochao at 2019/08/14 end */
 	} else
@@ -2195,7 +2195,7 @@ void smblib_get_prop_batt_batt_current_event_samsung(struct smb_charger *chg,
 				val->intval |= SEC_BAT_CURRENT_EVENT_USB_100MA;
         	}
 		/* HS60 add for SR-ZQL1695-01000000455 Provide sysFS node named xxx/battery/batt_current_event by gaochao at 2019/08/14 end */
-		smblib_dbg(chg, PR_MISC, "[ss]val->intval=%d, battery_temperature=%d, g_usb_connected_unconfigured=%d, chg->slate_mode=%d\n",
+		pr_debug("[ss]val->intval=%d, battery_temperature=%d, g_usb_connected_unconfigured=%d, chg->slate_mode=%d\n",
 			val->intval, battery_temperature, g_usb_connected_unconfigured, chg->slate_mode);
 	}else
 		smblib_err(chg, "[ss]chg is NULL\n");
@@ -2216,7 +2216,7 @@ void smblib_get_prop_batt_batt_misc_event_samsung(struct smb_charger *chg,
 			val->intval = BATT_MISC_EVENT_TIMEOUT_OPEN_TYPE;
 		val->intval  |= chg->battery_health << BATTERY_HEALTH_SHIFT;
 
-		smblib_dbg(chg, PR_MISC, "[ss]val->intval=%d, g_sec_battery_cable_timeout=%d\n",
+		pr_debug("[ss]val->intval=%d, g_sec_battery_cable_timeout=%d\n",
 				val->intval, g_sec_battery_cable_timeout);
 	} else
 		smblib_err(chg, "[ss]chg is NULL\n");

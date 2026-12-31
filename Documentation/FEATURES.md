@@ -73,6 +73,10 @@ Source: `lib/sort.c` and `lib/list_sort.c`, from Linux 5.4.
 - `list_sort` is stable, with balanced, cache-friendly merges.
 - Self-test: `lib/test_list_sort.c` (`CONFIG_TEST_LIST_SORT`).
 
+### Quieter kernel log
+
+Frequent input booster, FocalTech touch and charger property messages are debug messages, so they no longer fill the kernel log.
+
 ## Memory and compression
 
 ### LZ4 1.9.4
