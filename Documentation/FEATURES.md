@@ -76,6 +76,10 @@ Source: `lib/sort.c` and `lib/list_sort.c`, from Linux 5.4.
 
 Frequent input booster, FocalTech touch and charger property messages are debug messages, so they no longer fill the kernel log.
 
+### Less debug overhead
+
+IPC logging (`CONFIG_IPC_LOGGING`) and CoreSight hardware tracing (`CONFIG_CORESIGHT`) are disabled.
+
 ## Memory and compression
 
 ### LZ4 1.9.4
@@ -116,6 +120,14 @@ Source: `fs/proc/task_mmu.c`, `seq_put_hex_ll()` in `fs/seq_file.c`. Based on Li
 `/proc/<pid>/maps` and `smaps` are written without parsing format strings. The text is unchanged.
 
 ## Storage
+
+### 512 KB read-ahead
+
+Block devices start with a read-ahead of 512 KB instead of 128 KB. Change it per device:
+
+```sh
+echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb
+```
 
 ### F2FS fixes
 
