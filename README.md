@@ -31,6 +31,21 @@ Builds the NOCTURNE kernel for Samsung Galaxy M11 / A11 (SDM450, Linux 4.9) as a
 
 With `both`, choose at install: **Volume Up** = Non-root, **Volume Down** = Root.
 
+## Linux 4.19
+
+**Actions** → **NOCTURNE 4.19 SDM450 Build** → **Run workflow** (branch `builder`). Source: `NOCTURNE-LIMITED-4.19`, output `<kernel_name>-4.19-M11-A11.zip`.
+
+| Input | Values | Default |
+|---|---|---|
+| `kernel_name` | Up to 32: letters, digits, `.` `_` `-` | `NOCTURNE` |
+| `clang_tag` | Neutron `05012024`, `10032024` | `05012024` |
+| `lto_mode` | `none`, `thin`, `full` | `none` |
+| `cpu_default_governor` | `schedutil`, `performance`, `powersave` | `schedutil` |
+| `compression_algorithm` | `lz4`, `lzo`, `zstd` | `lz4` |
+| `tcp_default_congestion` | `bbr`, `cubic`, `westwood`, `reno` | `bbr` |
+| `config_hz` | `100`, `250`, `300`, `1000` | `300` |
+| `send_zip_to_telegram` | Send ZIP | on |
+
 ## Telegram
 
 Optional secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`.
