@@ -6,7 +6,7 @@ set -euo pipefail
 read -ra make_args <<< "${MAKE_ARGS:?}"
 cfg=("./scripts/config" --file "${O:?}/.config")
 
-make "${make_args[@]}" vendor/msm8953-perf_defconfig vendor/a11q.config
+make "${make_args[@]}" nocturne_defconfig
 
 "${cfg[@]}" --set-str LOCALVERSION "" --disable LOCALVERSION_AUTO
 
