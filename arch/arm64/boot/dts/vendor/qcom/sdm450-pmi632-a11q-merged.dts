@@ -81,8 +81,8 @@
 	/delete-node/ qcom,camera@2;
 };
 
-#include "samsung-a11q/sdm450-camera-sensor-qrd-zql1871.dtsi"
-#include "samsung-a11q/sdm450-hs70-platform-common.dtsi"
+#include "samsung-m11q/sdm450-camera-sensor-qrd-zql1871.dtsi"
+#include "samsung-m11q/sdm450-hs70-platform-common.dtsi"
 
 / {
 	model = "SAMSUNG SDM450 QRD MP4";
