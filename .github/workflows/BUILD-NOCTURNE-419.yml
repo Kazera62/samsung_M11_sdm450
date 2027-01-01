@@ -76,8 +76,6 @@ env:
   TCP_DEFAULT_CONGESTION: "${{ inputs.tcp_default_congestion }}"
   CONFIG_HZ_VALUE: "${{ inputs.config_hz }}"
   LTO_MODE: "${{ inputs.lto_mode }}"
-  KBUILD_BUILD_USER: "Zenith"
-  KBUILD_BUILD_HOST: "GitHub"
 
 jobs:
   build:
