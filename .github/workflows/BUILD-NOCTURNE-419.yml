@@ -111,6 +111,19 @@ jobs:
           mkdir -p "$HOME/clang"
           cd "$HOME/clang"
           curl -fsSL -o antman https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman
+          # Read the glibc version without a pipe that ldd reports as broken, and
+          # do not warn about a host glibc that the patch below takes care of.
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("antman")
+          text = path.read_text()
+          old = "ldd --version | head -n1 | grep -oE '[^ ]+$'"
+          assert text.count(old) == 2
+          text = text.replace(old, "getconf GNU_LIBC_VERSION | sed 's/glibc //'")
+          marker = 'msg_warn "Host glibc'
+          assert text.count(marker) == 1
+          path.write_text(text.replace(marker, 'msg_info "Host glibc', 1))
+          PY
           bash antman -S=latest
           bash antman --patch=glibc
           version="$("$HOME/clang/bin/clang" --version | head -n1)"
