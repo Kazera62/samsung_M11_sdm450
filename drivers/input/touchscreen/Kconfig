@@ -1355,6 +1355,20 @@ source "drivers/input/touchscreen/synaptics_tcm/Kconfig"
 source "drivers/input/touchscreen/focaltech_touch/Kconfig"
 source "drivers/input/touchscreen/focaltech_touch_1871/Kconfig"
 
+config TOUCHSCREEN_ILI
+	bool "Ilitek ILI7807G/ILI7806S touch panels (SPI)"
+	depends on SPI
+	help
+	  Say Y for the Ilitek TDDI touch panels of the Galaxy M11/A11.
+
+config TOUCHSCREEN_HIMAX_CHIPSET
+	bool "Himax touch panels"
+	depends on SPI
+	help
+	  Say Y for the Himax TDDI touch panels of the Galaxy M11/A11.
+
+source "drivers/input/touchscreen/hxchipset/Kconfig"
+
 #source "drivers/input/touchscreen/nt36xxx/Kconfig"
 
 config TOUCHSCREEN_SWEEP2WAKE

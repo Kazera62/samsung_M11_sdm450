@@ -45,6 +45,7 @@
 #define FTS_SUSPEND_LEVEL 1     /* Early-suspend level */
 #endif
 #include "focaltech_core.h"
+#include <linux/touchscreen_info.h>
 /* HS70 add for HS70-193 add tsp cmd feature and add gesture aot_enable by gaozhengwei at 2019/10/24 start */
 #include <linux/regulator/consumer.h>
 /* HS70 add for HS70-193 add tsp cmd feature and add gesture aot_enable by gaozhengwei at 2019/10/24 end */
@@ -2148,12 +2149,18 @@ static void fts_input_close(struct input_dev *dev)
 /*****************************************************************************
 * TP Driver
 *****************************************************************************/
+extern enum tp_module_used tp_is_used;
+
 static int fts_ts_probe(struct spi_device *spi)
 {
     int ret = 0;
     struct fts_ts_data *ts_data = NULL;
 
     FTS_INFO("Touch Screen(SPI BUS) driver probe...");
+    if (tp_is_used != UNKNOWN_TP) {
+        FTS_INFO("it is not focal TP\n");
+        return -ENODEV;
+    }
 
     spi->mode = SPI_MODE_1;
     spi->bits_per_word = 8;
@@ -2206,6 +2213,7 @@ static int fts_ts_probe(struct spi_device *spi)
     }
 #endif
 
+    tp_is_used = FOCALTECH;
     FTS_INFO("Touch Screen(SPI BUS) driver probe successfully");
     return 0;
 }

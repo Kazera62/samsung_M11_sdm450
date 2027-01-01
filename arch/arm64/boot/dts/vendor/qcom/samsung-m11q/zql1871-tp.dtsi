@@ -6,6 +6,23 @@
 &spi_3 {
 	status = "okay";
 
+	ilitek@0 {
+		compatible = "tchip,ilitek";
+		reg = <0x0>;
+		lcm_lab-supply = <&lcdb_ldo_vreg>;
+		lcm_ibb-supply = <&lcdb_ncp_vreg>;
+		spi-max-frequency = <10000000>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <65 0x02>;
+		touch,irq-gpio = <&tlmm 65 0x02>;
+		touch,reset-gpio = <&tlmm 64 0x01>;
+		pinctrl-names = "default","int-output-high","int-output-low","int-input";
+		pinctrl-0 = <&ts_int_default>;
+		pinctrl-1 = <&ts_int_output_high>;
+		pinctrl-2 = <&ts_int_output_low>;
+		pinctrl-3 = <&ts_int_input>;
+	};
+
 	focaltech@1 {
 		compatible = "focaltech,fts";
 		reg = <0x1>;
@@ -23,5 +40,71 @@
 		pinctrl-0 = <&ts_int_active &ts_reset_active>;
 		pinctrl-1 = <&ts_int_suspend &ts_reset_suspend>;
 		pinctrl-2 = <&ts_release>;
+	};
+
+	himax@2 {
+		compatible = "himax,hxcommon";
+		reg = <0x2>;
+		spi-max-frequency = <10000000>;
+		interrupt-parent = <&tlmm>;
+		lcm_lab-supply = <&lcdb_ldo_vreg>;
+		lcm_ibb-supply = <&lcdb_ncp_vreg>;
+		interrupts = <65 0x02>;
+		himax,panel-coords = <0 720 0 1560>;
+		himax,display-coords = <0 720 0 1560>;
+		himax,irq-gpio = <&tlmm 65 0x02>;
+		himax,rst-gpio = <&tlmm 64 0x01>;
+		himax,touch_info = <34 16 0 720 1560 10 0 1>;
+		himax,vdd_1v8_always_on;
+		report_type = <1>;
+	};
+
+	ili7806s@3 {
+		compatible = "tchip,ili7806s";
+		reg = <0x3>;
+		lcm_lab-supply = <&lcdb_ldo_vreg>;
+		lcm_ibb-supply = <&lcdb_ncp_vreg>;
+		spi-max-frequency = <10000000>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <65 0x02>;
+		touch,irq-gpio = <&tlmm 65 0x02>;
+		touch,reset-gpio = <&tlmm 64 0x01>;
+		pinctrl-names = "default","int-output-high","int-output-low","int-input";
+		pinctrl-0 = <&ts_int_default>;
+		pinctrl-1 = <&ts_int_output_high>;
+		pinctrl-2 = <&ts_int_output_low>;
+		pinctrl-3 = <&ts_int_input>;
+	};
+};
+
+&ts_int_default {
+	config {
+		drive-strength = <8>;
+		/delete-property/ bias-disable;
+		bias-pull-up;
+	};
+};
+
+&ts_int_output_high {
+	config {
+		drive-strength = <8>;
+		/delete-property/ bias-disable;
+		bias-pull-up;
+	};
+};
+
+&ts_int_output_low {
+	config {
+		drive-strength = <8>;
+		/delete-property/ bias-disable;
+		bias-pull-down;
+	};
+};
+
+&ts_int_input {
+	config {
+		drive-strength = <8>;
+		/delete-property/ bias-disable;
+		bias-pull-up;
 	};
 };

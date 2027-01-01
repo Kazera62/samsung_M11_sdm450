@@ -404,6 +404,9 @@ extern bool pullDownReset;
 static const bool pullDownReset = true;
 #endif
 
+/* set by the Himax driver so the panel reset line drops on shutdown */
+bool g_system_is_shutdown;
+
 int mdss_dsi_panel_reset(struct mdss_panel_data *pdata, int enable)
 {
     struct mdss_dsi_ctrl_pdata *ctrl_pdata = NULL;
@@ -535,7 +538,7 @@ int mdss_dsi_panel_reset(struct mdss_panel_data *pdata, int enable)
             gpio_set_value((ctrl_pdata->disp_en_gpio), 0);
             gpio_free(ctrl_pdata->disp_en_gpio);
         }
-        if (pinfo->reset_keephigh) {
+        if (pinfo->reset_keephigh && !g_system_is_shutdown) {
             gpio_set_value((ctrl_pdata->rst_gpio), 1);
         } else if (!is_vince || pullDownReset) {
             gpio_set_value((ctrl_pdata->rst_gpio), 0);

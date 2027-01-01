@@ -30,6 +30,13 @@
 #include "mdss_dsi_phy.h"
 #include "mdss_dba_utils.h"
 #include "mdss_livedisplay.h"
+#include <linux/touchscreen_info.h>
+
+enum tp_module_used tp_is_used = UNKNOWN_TP;
+#ifdef CONFIG_TOUCHSCREEN_ILI
+extern void ilitek_resume_by_ddi(void);
+extern void ili_resume_by_ddi(void);
+#endif
 
 #define CMDLINE_DSI_CTL_NUM_STRING_LEN 2
 
@@ -1682,6 +1689,12 @@ int mdss_dsi_on(struct mdss_panel_data *pdata)
 			pr_debug("reset enable: pinctrl not enabled\n");
 		mdss_dsi_panel_reset(pdata, 1);
 	}
+#ifdef CONFIG_TOUCHSCREEN_ILI
+	if (tp_is_used == ILITEK_ILI7807G)
+		ilitek_resume_by_ddi();
+	else if (tp_is_used == ILITEK_ILI7806S)
+		ili_resume_by_ddi();
+#endif
 
 	if (mipi->init_delay)
 		usleep_range(mipi->init_delay, mipi->init_delay);

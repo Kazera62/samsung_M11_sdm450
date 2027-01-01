@@ -113,7 +113,11 @@ obj-$(CONFIG_TOUCHSCREEN_ST)		+= st/
 #obj-$(CONFIG_TOUCHSCREEN_SYNAPTICS_DSX) += synaptics_dsx/
 obj-$(CONFIG_TOUCHSCREEN_SYNAPTICS_TCM)	+= synaptics_tcm/
 obj-$(CONFIG_TOUCHSCREEN_FTS)	+= focaltech_touch/
+# probe order matters: each driver leaves the panel it does not own
+obj-$(CONFIG_TOUCHSCREEN_ILI)	+= ILI_touch/
 obj-$(CONFIG_TOUCHSCREEN_FTS_1871)	+= focaltech_touch_1871/
+obj-$(CONFIG_TOUCHSCREEN_HIMAX_CHIPSET)	+= hxchipset/
+obj-$(CONFIG_TOUCHSCREEN_ILI)	+= ilitek_7806s_HS70/
 #obj-$(CONFIG_TOUCHSCREEN_NT36XXX)	+= nt36xxx/
 obj-$(CONFIG_TOUCHSCREEN_SWEEP2WAKE)	+= sweep2wake.o
 obj-$(CONFIG_TOUCHSCREEN_DOUBLETAP2WAKE)	+= doubletap2wake.o
