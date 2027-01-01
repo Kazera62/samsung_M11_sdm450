@@ -9,14 +9,6 @@ on:
         required: true
         type: string
         default: NOCTURNE
-      clang_tag:
-        description: "Neutron Clang release"
-        required: true
-        type: choice
-        default: "05012024"
-        options:
-          - "05012024"
-          - "10032024"
       send_zip_to_telegram:
         description: "Send ZIP to Telegram"
         required: true
@@ -79,7 +71,6 @@ env:
   AK3_SOURCE: "https://github.com/Kazera62/AnyKernel3.git"
   AK3_BRANCH: "master"
   KERNEL_NAME: "${{ inputs.kernel_name }}"
-  CLANG_TAG: "${{ inputs.clang_tag }}"
   CPU_DEFAULT_GOVERNOR: "${{ inputs.cpu_default_governor }}"
   ZRAM_COMPRESSION: "${{ inputs.compression_algorithm }}"
   TCP_DEFAULT_CONGESTION: "${{ inputs.tcp_default_congestion }}"
@@ -113,16 +104,20 @@ jobs:
       - name: "🧰 Install build packages"
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libelf-dev cpio zip unzip zstd \
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev cpio zip unzip zstd wget libarchive-tools \
             gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi device-tree-compiler
 
-      - name: "🔧 Set up Neutron Clang"
+      - name: "🔧 Set up latest Neutron Clang"
         run: |
           set -euo pipefail
           mkdir -p "$HOME/clang"
-          curl -fsSL "https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/$CLANG_TAG/neutron-clang-$CLANG_TAG.tar.zst" |
-            tar --zstd -xf - -C "$HOME/clang"
-          "$HOME/clang/bin/clang" --version
+          cd "$HOME/clang"
+          curl -fsSL -o antman https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman
+          bash antman -S=latest
+          bash antman --patch=glibc
+          version="$("$HOME/clang/bin/clang" --version | head -n1)"
+          echo "$version"
+          echo "CLANG_VERSION=$version" >> "$GITHUB_ENV"
           echo "$HOME/clang/bin" >> "$GITHUB_PATH"
 
       - name: "💾 Add swap for Full LTO"
@@ -183,7 +178,7 @@ jobs:
             echo "|---|---|"
             echo "| Kernel release | $KERNEL_RELEASE |"
             echo "| Source | $KERNEL_BRANCH @ $SOURCE_COMMIT |"
-            echo "| Clang | Neutron $CLANG_TAG |"
+            echo "| Clang | $CLANG_VERSION |"
             echo "| CPU governor | $CPU_DEFAULT_GOVERNOR |"
             echo "| zRAM compression | $ZRAM_COMPRESSION |"
             echo "| TCP congestion | $TCP_DEFAULT_CONGESTION |"
