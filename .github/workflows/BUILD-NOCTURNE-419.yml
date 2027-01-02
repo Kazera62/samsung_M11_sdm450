@@ -1,5 +1,5 @@
 name: NOCTURNE 4.19 SDM450 Build
-run-name: "${{ inputs.kernel_name }} 4.19 | LTO ${{ inputs.lto_mode }}"
+run-name: "${{ inputs.kernel_name }} 4.19 | ${{ inputs.root }} | LTO ${{ inputs.lto_mode }}"
 
 on:
   workflow_dispatch:
@@ -9,6 +9,14 @@ on:
         required: true
         type: string
         default: NOCTURNE
+      root:
+        description: "Root"
+        required: true
+        type: choice
+        default: "BakaSU + SUSFS"
+        options:
+          - "BakaSU + SUSFS"
+          - Non-root
       send_zip_to_telegram:
         description: "Send ZIP to Telegram"
         required: true
@@ -76,6 +84,7 @@ env:
   TCP_DEFAULT_CONGESTION: "${{ inputs.tcp_default_congestion }}"
   CONFIG_HZ_VALUE: "${{ inputs.config_hz }}"
   LTO_MODE: "${{ inputs.lto_mode }}"
+  ROOT_NAME: "${{ inputs.root }}"
 
 jobs:
   build:
@@ -138,6 +147,11 @@ jobs:
       - name: "📥 Fetch kernel source"
         run: git clone --depth=1 --branch "$KERNEL_BRANCH" "$KERNEL_SOURCE" kernel
 
+      - name: "🛡️ Add latest BakaSU and SUSFS"
+        if: env.ROOT_NAME != 'Non-root'
+        working-directory: kernel
+        run: bash ../builder/.github/scripts/root-419.sh
+
       - name: "⚙️ Configure"
         run: |
           set -euo pipefail
@@ -156,6 +170,10 @@ jobs:
         run: |
           set -euo pipefail
           read -ra make_args <<< "$MAKE_ARGS"
+          # BakaSU includes generated/compile.h, which init/ creates.
+          if [[ "$ROOT_NAME" != "Non-root" ]]; then
+            make "${make_args[@]}" -j"$(nproc)" init/
+          fi
           make "${make_args[@]}" -j"$(nproc)" Image.gz 2>&1 | tee ../build.log
           test -s out/arch/arm64/boot/Image.gz
           echo "KERNEL_RELEASE=$(cat out/include/config/kernel.release)" >> "$GITHUB_ENV"
@@ -177,7 +195,9 @@ jobs:
           rm -rf ak3/.git
           # The device tree is embedded in the kernel image, so no dtb is shipped.
           cp kernel/out/arch/arm64/boot/Image.gz ak3/Image.gz
-          PACK_NAME="$KERNEL_NAME-4.19-M11-A11.zip"
+          suffix="root"
+          [[ "$ROOT_NAME" != "Non-root" ]] || suffix="nonroot"
+          PACK_NAME="$KERNEL_NAME-4.19-M11-A11-$suffix.zip"
           (cd ak3 && zip -qr9 "../$PACK_NAME" .)
           unzip -tq "$PACK_NAME"
           unzip -Z1 "$PACK_NAME" | grep -Fxq Image.gz
@@ -190,6 +210,11 @@ jobs:
             echo "| Kernel release | $KERNEL_RELEASE |"
             echo "| Source | $KERNEL_BRANCH @ $SOURCE_COMMIT |"
             echo "| Clang | $CLANG_VERSION |"
+            echo "| Root | $ROOT_NAME |"
+            if [[ "$ROOT_NAME" != "Non-root" ]]; then
+              echo "| BakaSU commit | $BAKASU_COMMIT |"
+              echo "| SUSFS | $SUSFS_VERSION |"
+            fi
             echo "| CPU governor | $CPU_DEFAULT_GOVERNOR |"
             echo "| zRAM compression | $ZRAM_COMPRESSION |"
             echo "| TCP congestion | $TCP_DEFAULT_CONGESTION |"
@@ -219,8 +244,8 @@ jobs:
             echo "::notice::Telegram is not configured."
             exit 0
           fi
-          caption="$(printf '📦 Kernel: %s\n📱 Device: Samsung Galaxy M11/A11\n🐧 Linux: %s\n⏱️ HZ: %s\n🧬 LTO: %s' \
-            "$KERNEL_NAME" "$KERNEL_RELEASE" "$CONFIG_HZ_VALUE" "$LTO_MODE")"
+          caption="$(printf '📦 Kernel: %s\n📱 Device: Samsung Galaxy M11/A11\n🐧 Linux: %s\n🛡️ Root: %s\n⏱️ HZ: %s\n🧬 LTO: %s' \
+            "$KERNEL_NAME" "$KERNEL_RELEASE" "$ROOT_NAME" "$CONFIG_HZ_VALUE" "$LTO_MODE")"
           curl --fail-with-body --silent --show-error --retry 2 --max-time 300 \
             --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
             --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" \

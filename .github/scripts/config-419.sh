@@ -39,6 +39,10 @@ expect() {
   grep -Fqx "$1" "$O/.config" || { echo "::error::Config was not applied: $1"; exit 1; }
 }
 expect "CONFIG_ARM64_EMBEDDED_DTB_A11Q=y"
+if [[ "${ROOT_NAME:-Non-root}" != "Non-root" ]]; then
+  expect "CONFIG_KSU=y"
+  expect "CONFIG_KSU_SUSFS=y"
+fi
 expect "CONFIG_HZ=$CONFIG_HZ_VALUE"
 expect "CONFIG_CPU_FREQ_DEFAULT_GOV_$gov=y"
 expect "CONFIG_DEFAULT_TCP_CONG=\"$TCP_DEFAULT_CONGESTION\""
