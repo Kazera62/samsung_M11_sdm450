@@ -1,5 +1,5 @@
-name: NOCTURNE SDM450 Build
-run-name: "${{ inputs.kernel_name }} | ${{ inputs.clang_profile }} | ${{ inputs.root }}"
+name: NOCTURNE 4.9 SDM450 Build
+run-name: "${{ inputs.kernel_name }} 4.9 | ${{ inputs.root }} | LTO ${{ inputs.lto_mode }}"
 
 on:
   workflow_dispatch:
@@ -236,7 +236,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           path: ci-helper-src
-          sparse-checkout: .github/scripts
+          sparse-checkout: .github/scripts/4.9
           persist-credentials: false
           fetch-depth: 1
 
@@ -248,7 +248,7 @@ jobs:
           # clean or overwrite them.
           scripts="$RUNNER_TEMP/ci-scripts"
           rm -rf "$scripts"
-          cp -r ci-helper-src/.github/scripts "$scripts"
+          cp -r ci-helper-src/.github/scripts/4.9 "$scripts"
           chmod +x "$scripts"/*.sh
           rm -rf ci-helper-src
           echo "CI_SCRIPTS=$scripts" >> "$GITHUB_ENV"
@@ -937,7 +937,7 @@ jobs:
           done
           test -s "$meta"
 
-          PACK_FILE="${KERNEL_NAME}-M11-A11.zip"
+          PACK_FILE="${KERNEL_NAME}-4.9-M11-A11.zip"
           # Ship the full AnyKernel3 layout, without repository metadata such as .git or .github.
           items=(META-INF tools modules patch ramdisk anykernel.sh LICENSE README.md dtb)
           (cd AnyKernel3 && zip -qr9 "../$PACK_FILE" "${items[@]}" Image.gz.*)

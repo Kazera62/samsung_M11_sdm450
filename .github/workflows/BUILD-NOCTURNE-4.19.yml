@@ -1,0 +1,530 @@
+name: NOCTURNE 4.19 SDM450 Build
+run-name: "${{ inputs.kernel_name }} 4.19 | ${{ inputs.root }} | LTO ${{ inputs.lto_mode }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_branch:
+        description: "Kernel source branch"
+        required: true
+        type: choice
+        default: NOCTURNE-LIMITED-4.19
+        options:
+          - NOCTURNE-LIMITED-4.19
+      kernel_name:
+        description: "Kernel name"
+        required: true
+        type: string
+        default: NOCTURNE
+      root:
+        description: "Variant (both = one ZIP, pick at install)"
+        required: true
+        type: choice
+        default: both
+        options:
+          - Non-root
+          - BakaSU + SUSFS
+          - both
+      send_zip_to_telegram:
+        description: "Send ZIP to Telegram"
+        required: true
+        type: boolean
+        default: true
+      cpu_default_governor:
+        description: "CPU governor"
+        required: true
+        type: choice
+        default: schedutil
+        options:
+          - performance
+          - schedutil
+          - ondemand
+          - powersave
+      compression_algorithm:
+        description: "zRAM compressor"
+        required: true
+        type: choice
+        default: lz4
+        options:
+          - lz4
+          - lzo
+          - zstd
+          - lz4hc
+      tcp_default_congestion:
+        description: "TCP congestion control"
+        required: true
+        type: choice
+        default: bbr
+        options:
+          - bbr
+          - cubic
+          - westwood
+          - reno
+      config_hz:
+        description: "Timer frequency (HZ)"
+        required: true
+        type: choice
+        default: "300"
+        options:
+          - "100"
+          - "250"
+          - "300"
+          - "1000"
+      lto_mode:
+        description: "Link-Time Optimization (LTO)"
+        required: true
+        type: choice
+        default: none
+        options:
+          - none
+          - thin
+          - full
+
+permissions:
+  contents: read
+
+env:
+  KERNEL_NAME: "${{ inputs.kernel_name }}"
+  # Kernel source branch chosen at dispatch; this workflow lives on the builder branch.
+  KERNEL_BRANCH: "${{ inputs.kernel_branch }}"
+  SEND_ZIP_TO_TELEGRAM: "${{ inputs.send_zip_to_telegram && 'true' || 'false' }}"
+  CPU_DEFAULT_GOVERNOR: "${{ inputs.cpu_default_governor }}"
+  ZRAM_COMPRESSION: "${{ inputs.compression_algorithm }}"
+  TCP_DEFAULT_CONGESTION: "${{ inputs.tcp_default_congestion }}"
+  CONFIG_HZ_VALUE: "${{ inputs.config_hz }}"
+  LTO_MODE: "${{ inputs.lto_mode }}"
+
+  KERNEL_SOURCE: "https://github.com/Kazera62/samsung_M11_sdm450.git"
+
+  # Always use the user's own AnyKernel3 repository.
+  AK3_SOURCE: "https://github.com/Kazera62/AnyKernel3.git"
+  AK3_BRANCH: "master"
+
+jobs:
+  build:
+    name: "🚀 Build ${{ matrix.variant }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(inputs.root == 'both' && '["nonroot","root"]' || inputs.root == 'Non-root' && '["nonroot"]' || '["root"]') }}
+    env:
+      VARIANT: "${{ matrix.variant }}"
+      ROOT_NAME: "${{ matrix.variant == 'root' && 'BakaSU + SUSFS' || 'Non-root' }}"
+
+    steps:
+
+      - name: "✅ Validate build inputs"
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$KERNEL_NAME" =~ ^[A-Za-z0-9._-]{1,32}$ ]]; then
+            echo "::error::Kernel name must be 1-32 characters: letters, digits, dot, underscore, or hyphen."
+            exit 1
+          fi
+          if ! git check-ref-format --branch "$KERNEL_BRANCH" >/dev/null 2>&1; then
+            echo "::error::The kernel branch input is not a valid branch name: $KERNEL_BRANCH"
+            exit 1
+          fi
+          printf 'Kernel: %s\nBranch: %s\nRoot: %s\n' \
+            "$KERNEL_NAME" "$KERNEL_BRANCH" "$ROOT_NAME"
+
+      - name: "📥 Fetch CI helper scripts from the builder branch"
+        uses: actions/checkout@v6
+        with:
+          path: builder
+          sparse-checkout: .github/scripts/4.19
+          persist-credentials: false
+
+      - name: "🧰 Install build packages"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev cpio zip unzip zstd wget libarchive-tools \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi device-tree-compiler
+
+      - name: "🔧 Set up latest Neutron Clang"
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/clang"
+          cd "$HOME/clang"
+          curl -fsSL -o antman https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman
+          # Read the glibc version without a pipe that ldd reports as broken, and
+          # do not warn about a host glibc that the patch below takes care of.
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("antman")
+          text = path.read_text()
+          old = "ldd --version | head -n1 | grep -oE '[^ ]+$'"
+          assert text.count(old) == 2
+          text = text.replace(old, "getconf GNU_LIBC_VERSION | sed 's/glibc //'")
+          marker = 'msg_warn "Host glibc'
+          assert text.count(marker) == 1
+          path.write_text(text.replace(marker, 'msg_info "Host glibc', 1))
+          PY
+          bash antman -S=latest
+          bash antman --patch=glibc
+          version="$("$HOME/clang/bin/clang" --version | head -n1)"
+          echo "$version"
+          echo "CLANG_VERSION=$version" >> "$GITHUB_ENV"
+          echo "$HOME/clang/bin" >> "$GITHUB_PATH"
+
+      - name: "💾 Add swap for Full LTO"
+        if: env.LTO_MODE == 'full'
+        run: bash builder/.github/scripts/4.19/setup-swap.sh
+
+      - name: "📥 Fetch kernel source"
+        run: git clone --depth=1 --branch "$KERNEL_BRANCH" "$KERNEL_SOURCE" kernel
+
+      - name: "🛡️ Add latest BakaSU and SUSFS"
+        if: matrix.variant == 'root'
+        working-directory: kernel
+        run: bash ../builder/.github/scripts/4.19/root.sh
+
+      - name: "⚙️ Apply selected kernel defaults"
+        run: |
+          set -euo pipefail
+          # KCFLAGS=-Wno-error keeps warnings in the log without stopping the build.
+          args="O=out ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy"
+          args+=" OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_AR=llvm-ar LLVM_NM=llvm-nm"
+          args+=" CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
+          args+=" CLANG_TRIPLE=aarch64-linux-gnu- DTC_EXT=/usr/bin/dtc KCFLAGS=-Wno-error"
+          args+=" LOCALVERSION=-$KERNEL_NAME"
+          echo "MAKE_ARGS=$args" >> "$GITHUB_ENV"
+          cd kernel
+          O=out MAKE_ARGS="$args" bash ../builder/.github/scripts/4.19/config.sh
+
+      - name: "🔨 Compile kernel"
+        working-directory: kernel
+        run: |
+          set -euo pipefail
+          read -ra make_args <<< "$MAKE_ARGS"
+          # BakaSU includes generated/compile.h, which init/ creates.
+          if [[ "$ROOT_NAME" != "Non-root" ]]; then
+            make "${make_args[@]}" -j"$(nproc)" init/
+          fi
+          make "${make_args[@]}" -j"$(nproc)" Image.gz 2>&1 | tee ../build.log
+          test -s out/arch/arm64/boot/Image.gz
+
+      - name: "📤 Upload build log"
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log-4.19-${{ matrix.variant }}
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - name: "📋 Collect build metadata"
+        run: |
+          set -euo pipefail
+          source_dir="$GITHUB_WORKSPACE/kernel"
+          kernel_release="$(awk '
+            /^VERSION[[:space:]]*=/ { version=$3 }
+            /^PATCHLEVEL[[:space:]]*=/ { patchlevel=$3 }
+            /^SUBLEVEL[[:space:]]*=/ { sublevel=$3 }
+            END { printf "%s.%s.%s", version, patchlevel, sublevel }
+          ' "$source_dir/Makefile")"
+          kernel_commit="$(git -C "$source_dir" rev-parse --short=12 HEAD)"
+          build_time="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          SUSFS_ENABLE="false"
+          if [[ "$VARIANT" == "root" ]]; then
+            SUSFS_ENABLE="true"
+            SUSFS_VERSION="${SUSFS_VERSION#v}"
+          fi
+
+          # Reproduce BakaSU's own version calculation from the checked-out source.
+          # This reports the code and display version that its Kbuild derives at compile time.
+          bakasu_version="N/A"
+          bakasu_version_code="N/A"
+          if [[ "$ROOT_NAME" == "BakaSU + SUSFS" ]]; then
+            bakasu_repo="$source_dir/KernelSU"
+            if [[ -f "$bakasu_repo/kernel/Kbuild" && -e "$bakasu_repo/.git" ]]; then
+              bakasu_local_version="$(git -C "$bakasu_repo" rev-list --count HEAD 2>/dev/null || true)"
+              bakasu_commit_sha="$(git -C "$bakasu_repo" rev-parse --short=8 HEAD 2>/dev/null || true)"
+              bakasu_tag_name="$(git -C "$bakasu_repo" describe --abbrev=0 --tags 2>/dev/null || printf 'v4.1.0')"
+              bakasu_branch_name="$(git -C "$bakasu_repo" branch --show-current 2>/dev/null || true)"
+              [[ -n "$bakasu_branch_name" ]] || bakasu_branch_name="unknown"
+
+              if [[ "$bakasu_local_version" =~ ^[0-9]+$ && -n "$bakasu_commit_sha" ]]; then
+                # Matches Kbuild: 30000 + git rev-list --count HEAD + 700.
+                bakasu_version_code=$((30700 + bakasu_local_version))
+                if ! git -C "$bakasu_repo" diff-index --quiet HEAD; then
+                  bakasu_commit_sha="${bakasu_commit_sha}-dirty"
+                fi
+
+                bakasu_format="$(sed -n 's/^CONFIG_KSU_FULL_NAME_FORMAT="\([^"]*\)".*/\1/p' "$source_dir/out/.config" | head -n 1)"
+                [[ -n "$bakasu_format" ]] || bakasu_format="%TAG_NAME%-%COMMIT_SHA%"
+                bakasu_version="${bakasu_format//%TAG_NAME%/$bakasu_tag_name}"
+                bakasu_version="${bakasu_version//%COMMIT_SHA%/$bakasu_commit_sha}"
+                bakasu_version="${bakasu_version//%REPO_NAME%/BakaSU}"
+                bakasu_version="${bakasu_version//%BRANCH_NAME%/$bakasu_branch_name}"
+                bakasu_version="${bakasu_version//%KSU_VERSION%/$bakasu_version_code}"
+                echo "Detected BakaSU version: $bakasu_version (code $bakasu_version_code)"
+              else
+                bakasu_version="Not detected"
+                bakasu_version_code="Not detected"
+                echo "::warning::Could not derive BakaSU version from its checked-out Git metadata."
+              fi
+            else
+              bakasu_version="Not detected"
+              bakasu_version_code="Not detected"
+              echo "::warning::BakaSU Git source was not found at $bakasu_repo; version will be shown as not detected."
+            fi
+          fi
+
+          case "$ROOT_NAME" in
+            "Non-root")
+              root_version="Disabled"
+              manager_support="N/A"
+              susfs_summary="Disabled"
+              ;;
+            "BakaSU + SUSFS")
+              root_version="BakaSU"
+              manager_support="KernelSU Official, KOWSU, BakaSU"
+              if [[ "$SUSFS_ENABLE" == "true" ]]; then
+                susfs_summary="v$SUSFS_VERSION"
+              else
+                susfs_summary="Disabled"
+              fi
+              ;;
+            *)
+              root_version="$ROOT_NAME"
+              manager_support="Not specified for $root_version"
+              susfs_summary="Disabled"
+              ;;
+          esac
+
+          {
+            echo "BUILT_KERNEL_RELEASE=$kernel_release"
+            echo "KERNEL_SOURCE_COMMIT=$kernel_commit"
+            echo "BUILD_TIME_UTC=$build_time"
+            echo "CLANG_VERSION=$CLANG_VERSION"
+            echo "ROOT_VERSION=$root_version"
+            echo "MANAGER_SUPPORT=$manager_support"
+            echo "SUSFS_SUMMARY=$susfs_summary"
+            echo "BAKASU_VERSION=$bakasu_version"
+            echo "BAKASU_VERSION_CODE=$bakasu_version_code"
+          } > "$RUNNER_TEMP/variant-meta.env"
+
+      - name: "📦 Stage variant output"
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/stage"
+          rm -rf "$stage"; mkdir -p "$stage"
+          # The device tree is embedded in the kernel image, so no dtb is shipped.
+          cp kernel/out/arch/arm64/boot/Image.gz "$stage/Image.gz.$VARIANT"
+          cp "$RUNNER_TEMP/variant-meta.env" "$stage/meta.env"
+          ls -l "$stage"
+
+      - name: "📤 Upload variant output"
+        uses: actions/upload-artifact@v7
+        with:
+          name: variant-${{ matrix.variant }}
+          path: ${{ runner.temp }}/stage/*
+          if-no-files-found: error
+          retention-days: 1
+
+  package:
+    name: "📦 Package ZIP"
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+    steps:
+
+      - name: "📥 Download variant outputs"
+        uses: actions/download-artifact@v8
+        with:
+          pattern: variant-*
+          path: variants
+
+      - name: "📥 Checkout AnyKernel3"
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth=1 --branch "$AK3_BRANCH" "$AK3_SOURCE" AnyKernel3
+          test -s AnyKernel3/anykernel.sh
+          grep -q 'select_kernel' AnyKernel3/anykernel.sh || {
+            echo "::error::AnyKernel3 anykernel.sh has no variant selection (select_kernel)."
+            exit 1
+          }
+          rm -rf AnyKernel3/.git
+
+      - name: "📦 Assemble ZIP"
+        shell: bash
+        run: |
+          set -euo pipefail
+          find variants -type f | sort
+          # A single downloaded artifact is extracted straight into variants/ without
+          # a subfolder; move it into its own variant folder so both cases look the same.
+          if [[ -f variants/meta.env ]]; then
+            img=$(find variants -maxdepth 1 -type f -name 'Image.gz.*' | head -n1)
+            [[ -n "$img" ]] || { echo "::error::No kernel image in the downloaded variant."; exit 1; }
+            v="${img##*.}"
+            mkdir -p "variants/variant-$v"
+            find variants -maxdepth 1 -type f -exec mv {} "variants/variant-$v/" \;
+          fi
+          meta=""
+          for v in nonroot root; do
+            d="variants/variant-$v"
+            [[ -d "$d" ]] || continue
+            cp "$d/Image.gz.$v" AnyKernel3/
+            # The root variant's metadata is used for the report when present.
+            meta="$d/meta.env"
+          done
+          test -s "$meta"
+
+          PACK_FILE="${KERNEL_NAME}-4.19-M11-A11.zip"
+          # Ship the full AnyKernel3 layout, without repository metadata such as .git or .github.
+          items=(META-INF tools modules patch ramdisk anykernel.sh LICENSE README.md)
+          (cd AnyKernel3 && zip -qr9 "../$PACK_FILE" "${items[@]}" Image.gz.*)
+          unzip -tq "$PACK_FILE"
+          unzip -Z1 "$PACK_FILE" | grep -E '^Image' || true
+          echo "PACK_NAME=$PACK_FILE" >> "$GITHUB_ENV"
+
+          while IFS= read -r line; do
+            [[ "$line" == *=* ]] && echo "$line" >> "$GITHUB_ENV"
+          done < "$meta"
+          variants=""
+          [[ -d variants/variant-nonroot ]] && variants="Non-root"
+          [[ -d variants/variant-root ]] && variants="${variants:+$variants + }Root"
+          echo "ZIP_VARIANTS=$variants" >> "$GITHUB_ENV"
+
+      - name: "✅ Validate package"
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -Z1 "$PACK_NAME" | grep -Fxq anykernel.sh
+          if [[ "$ZIP_VARIANTS" == "Non-root + Root" ]]; then
+            unzip -Z1 "$PACK_NAME" | grep -Fxq 'Image.gz.nonroot'
+            unzip -Z1 "$PACK_NAME" | grep -Fxq 'Image.gz.root'
+          else
+            unzip -Z1 "$PACK_NAME" | grep -Eq '^Image\.gz\.(root|nonroot)$'
+          fi
+          for dir in META-INF tools modules patch ramdisk; do
+            unzip -Z1 "$PACK_NAME" | grep -q "^$dir/" || {
+              echo "::error::ZIP is missing the $dir folder."
+              exit 1
+            }
+          done
+          if unzip -Z1 "$PACK_NAME" | grep -Eq '^\.(git|github)/'; then
+            echo "::error::ZIP contains repository metadata."
+            exit 1
+          fi
+          get() { grep -m1 "^$2=" "$1" | cut -d= -f2-; }
+          nr="variants/variant-nonroot/meta.env"
+          rt="variants/variant-root/meta.env"
+          ref="$rt"; [[ -f "$ref" ]] || ref="$nr"
+          {
+            echo "## 📋 NOCTURNE build metadata"
+            echo
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Device | Samsung Galaxy M11 / A11 (SDM450) |"
+            echo "| Kernel name | $KERNEL_NAME |"
+            echo "| Kernel release | $(get "$ref" BUILT_KERNEL_RELEASE) |"
+            echo "| Source branch | $KERNEL_BRANCH |"
+            echo "| Source commit | $(get "$ref" KERNEL_SOURCE_COMMIT) |"
+            echo "| Build time | $(get "$ref" BUILD_TIME_UTC) |"
+            echo "| Clang | $(get "$ref" CLANG_VERSION) |"
+            echo "| Variants in ZIP | $ZIP_VARIANTS |"
+            if [[ -f "$nr" ]]; then
+              echo "| Non-root | $(get "$nr" ROOT_VERSION) |"
+            fi
+            if [[ -f "$rt" ]]; then
+              echo "| Root | $(get "$rt" ROOT_VERSION) |"
+              echo "| BakaSU version | $(get "$rt" BAKASU_VERSION) (code $(get "$rt" BAKASU_VERSION_CODE)) |"
+              echo "| Manager support | $(get "$rt" MANAGER_SUPPORT) |"
+              echo "| SUSFS | $(get "$rt" SUSFS_SUMMARY) |"
+            fi
+            echo "| CPU governor | $CPU_DEFAULT_GOVERNOR |"
+            echo "| zRAM compression | $ZRAM_COMPRESSION |"
+            echo "| TCP congestion | $TCP_DEFAULT_CONGESTION |"
+            echo "| CONFIG_HZ | $CONFIG_HZ_VALUE |"
+            echo "| LTO | $LTO_MODE |"
+            echo "| ZIP | $PACK_NAME |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "📤 Upload ZIP artifact"
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACK_NAME }}
+          path: ${{ env.PACK_NAME }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: "🧹 Remove intermediate variant artifacts"
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name | startswith("variant-")) | .id' |
+          while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            echo "Removed artifact $id"
+          done
+
+      - name: "📱 Send kernel ZIP with build report to Telegram (optional)"
+        continue-on-error: true
+        shell: bash
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          # Set this GitHub Actions secret to @public_channel or the channel ID (-100...).
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${TELEGRAM_CHANNEL_ID:-}" ]]; then
+            echo "::notice::Telegram bot token or channel destination is not configured; the GitHub Actions artifact is available instead."
+            exit 0
+          fi
+
+          if [[ "$SEND_ZIP_TO_TELEGRAM" == "true" ]]; then
+            : "${PACK_NAME:?Packaging did not export PACK_NAME}"
+            zip_path="$GITHUB_WORKSPACE/$PACK_NAME"
+            test -s "$zip_path"
+
+              report=$(cat <<EOF
+          📦 Kernel: $KERNEL_NAME
+          📱 Device: Samsung Galaxy M11/A11
+          🐧 Linux: $BUILT_KERNEL_RELEASE
+          🔐 Variants: $ZIP_VARIANTS (choose with volume keys at install)
+          🔑 Root: $ROOT_VERSION
+          🏷️ BakaSU Version: $BAKASU_VERSION (code $BAKASU_VERSION_CODE)
+          🧩 Manager Support: $MANAGER_SUPPORT
+          🛡️ SUSFS: $SUSFS_SUMMARY
+          🔨 Clang: $CLANG_VERSION
+          ⏱️ HZ: $CONFIG_HZ_VALUE
+          🧬 LTO: $LTO_MODE
+          💾 ZRAM: $ZRAM_COMPRESSION
+          🌐 TCP Congestion: $TCP_DEFAULT_CONGESTION
+          ⚙️ CPU Governor: $CPU_DEFAULT_GOVERNOR
+          EOF
+            )
+
+              document_response="$(curl --fail-with-body --silent --show-error --retry 2 --max-time 300 \
+              --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+              --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" \
+              --form-string "caption=$report" \
+              --form "document=@${zip_path};type=application/zip")"
+
+            printf '%s' "$document_response" | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          if not data.get("ok"):
+              print("Telegram kernel ZIP upload failed: " + str(data.get("description", "unknown API error")), file=sys.stderr)
+              sys.exit(1)
+          print("Telegram accepted the kernel ZIP with build report caption.")
+          '
+
+          else
+            echo "Telegram kernel ZIP/report skipped because SEND_ZIP_TO_TELEGRAM=false."
+          fi

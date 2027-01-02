@@ -13,8 +13,11 @@ make "${make_args[@]}" nocturne_defconfig
 for hz in 100 250 300 1000; do "${cfg[@]}" --disable "HZ_$hz"; done
 "${cfg[@]}" --enable "HZ_$CONFIG_HZ_VALUE"
 
+# Every choice offered by the workflow is built in, as on Linux 4.9.
+"${cfg[@]}" --enable CPU_FREQ_GOV_ONDEMAND --enable CRYPTO_LZ4HC
+
 gov="${CPU_DEFAULT_GOVERNOR^^}"
-for g in PERFORMANCE POWERSAVE SCHEDUTIL; do "${cfg[@]}" --disable "CPU_FREQ_DEFAULT_GOV_$g"; done
+for g in PERFORMANCE POWERSAVE ONDEMAND SCHEDUTIL; do "${cfg[@]}" --disable "CPU_FREQ_DEFAULT_GOV_$g"; done
 "${cfg[@]}" --enable "CPU_FREQ_GOV_$gov" --enable "CPU_FREQ_DEFAULT_GOV_$gov"
 
 tcp="${TCP_DEFAULT_CONGESTION^^}"

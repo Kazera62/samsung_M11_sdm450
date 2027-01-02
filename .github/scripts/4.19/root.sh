@@ -15,9 +15,9 @@ git clone -q --depth=1 --branch mainline https://github.com/JackA1ltman/NonGKI_K
 susfs_patch="$framework/Patches/Patch/susfs_patch_to_4.19.patch"
 test -s "$susfs_patch"
 
-# Hunks that do not fit are checked and placed by root-419-rejects.py.
+# Hunks that do not fit are checked and placed by root-rejects.py.
 patch -p1 --no-backup-if-mismatch < "$susfs_patch" || true
-python3 "$SCRIPT_DIR/root-419-rejects.py"
+python3 "$SCRIPT_DIR/root-rejects.py"
 cp "$framework/Patches/susfs_inline_hook_patches.sh" "$framework/hooks.sh"
 bash "$framework/hooks.sh" ./
 
