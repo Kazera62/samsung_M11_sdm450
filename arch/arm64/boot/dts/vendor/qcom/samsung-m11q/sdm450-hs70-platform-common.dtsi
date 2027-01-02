@@ -11,5 +11,6 @@
 #include "sdcard-hs70.dtsi"
 #include "zql187x-sdhc1.dtsi"
 #include "zql187x-usb-eye-diagram.dtsi"
+#include "sdm450-hs70-thermal.dtsi"
 #include "sdm450-hs70-afc.dtsi"
 #include "sdm450-sec-pm.dtsi"
